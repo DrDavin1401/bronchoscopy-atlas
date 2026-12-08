@@ -1,0 +1,495 @@
+/* Home, scope, atlas, inspection, CT, lymph nodes, variants, help. */
+(function () {
+  const { h, s, store, t, L, sound, tree, views, card, branch, label, short, segments, shuffle, pick, toast, navIcon } = UI;
+  const { Model, Scope, pointOn, RAD } = Airway;
+  const { sub, dot, len, norm, add, mul } = Airway.V;
+
+  /* ---------- facts calculated from the 3D geometry ---------- */
+  let model = null, clockList = null;
+  const normal = () => model || (model = new Model('normal'));
+  const hourOf = ang => { const x = Math.round(ang / (Math.PI / 6)); return ((x % 12) + 12) % 12 || 12; };
+  function clockFacts() {
+    if (clockList) return clockList;
+    const m = normal(), sc = new Scope(m);
+    clockList = [];
+    ['trachea', 'rmb', 'rul', 'bi', 'rml', 'rll', 'rbasal', 'lmb', 'lul', 'lud', 'ling', 'lll', 'lbasal'].forEach(from => {
+      sc.goTo(from, 1);
+      const cam = sc.camera(sc.total() - sc.D);
+      (m.kids[from] || []).forEach(to => {
+        const b = m.byId[to], d = norm(sub(pointOn(b, Math.min(0.9, b.length)), cam.pos));
+        const x = dot(d, cam.right), y = dot(d, cam.up);
+        clockList.push({ from, to, off: Math.hypot(x, y), angle: Math.atan2(x, y), hour: hourOf(Math.atan2(x, y)) });
+      });
+    });
+    return clockList;
+  }
+  function routeText(id) {
+    const m = normal(), b = m.byId[id];
+    if (!b) return null;
+    const sc = new Scope(m);
+    const path = sc.chain(id).filter(x => x !== 'mouth').map(short);
+    if (!b.parent) return { path, step: 'The starting point of the ' + (id === 'nose' ? 'nasal' : 'oral') + ' route.' };
+    if ((m.kids[b.parent] || []).length < 2) return { path, step: 'Keep the lumen in the centre and advance from the ' + short(b.parent).toLowerCase() + '.' };
+    sc.goTo(b.parent, 1);
+    const st = sc.steer(id);
+    const roll = Math.round(st.roll / RAD / 15) * 15, flex = Math.round(st.flex / RAD / 10) * 10;
+    const fact = clockFacts().find(c => c.to === id);
+    const where = !fact || fact.off < 0.3 ? 'The opening is almost straight ahead.' : 'The opening is at about ' + fact.hour + ' o\'clock (behind the head, scope not rotated).';
+    const turn = Math.abs(roll) < 15 ? 'No rotation needed' : 'Rotate the scope about ' + Math.abs(roll) + '° ' + (roll > 0 ? 'clockwise' : 'anticlockwise');
+    const bend = Math.abs(flex) < 15 ? 'keep the tip nearly straight' : 'flex ' + (flex > 0 ? 'up (lever down)' : 'down (lever up)') + ' about ' + Math.abs(flex) + '°';
+    return { path, step: where + ' From the ' + card(b.parent).name.toLowerCase() + ': ' + turn.charAt(0).toLowerCase() + turn.slice(1) + ', ' + bend + ', then advance.' };
+  }
+  window.Facts = { normal, clockFacts, routeText, hourOf };
+
+  const mastered = () => segments().filter(b => (store.db.items['seg:' + b.id] || {}).box >= 3).length;
+  const head = (title, sub2) => h('header', { class: 'page-head' }, h('h1', {}, title), sub2 ? h('p', {}, sub2) : null);
+  /* rotate and flex the scope toward a point; part < 1 keeps some of the lumen in view */
+  function lookAt(scope, point, part) {
+    scope.roll = 0; scope.flex = 0;
+    const cam = scope.camera(), d = norm(sub(point, cam.pos));
+    scope.roll = Math.atan2(dot(d, cam.right), dot(d, cam.up));
+    scope.flex = Math.min(1.25, Math.acos(Math.max(-1, Math.min(1, dot(d, cam.f))))) * part;
+  }
+
+  function clockDial(onPick) {
+    const dial = h('div', { class: 'dial' }, h('span', { class: 'dial-mid' }));
+    for (let i = 1; i <= 12; i++) {
+      const a = i * Math.PI / 6;
+      const b = h('button', { style: `left:${50 + 40 * Math.sin(a)}%;top:${50 - 40 * Math.cos(a)}%`, 'data-hour': i, 'aria-label': i + ' o\'clock', onclick: () => onPick(i, b, dial) }, i);
+      dial.appendChild(b);
+    }
+    return dial;
+  }
+  const hourGap = (a, b) => Math.min((a - b + 12) % 12, (b - a + 12) % 12);
+  function clockQuestion(seed, facing) {
+    const list = clockFacts().filter(c => c.off >= 0.45);
+    const c = seed === undefined ? pick(list) : list[seed % list.length];
+    const hour = facing ? ((c.hour + 6) % 12 || 12) : c.hour;
+    const text = `You are in the ${card(c.from).name.toLowerCase()}, ${facing ? 'FACING the patient' : 'behind the head'}, scope not rotated. Where is ${short(c.to)}?`;
+    return { text, hour, from: c.from, to: c.to };
+  }
+  Object.assign(window.Facts, { clockDial, clockQuestion, hourGap });
+
+  /* ---------- home ---------- */
+  views.home = main => {
+    const done = mastered(), C = 2 * Math.PI * 42;
+    const ring = s('svg', { viewBox: '0 0 100 100', class: 'ring' },
+      s('circle', { cx: 50, cy: 50, r: 42, class: 'bg' }),
+      s('circle', { cx: 50, cy: 50, r: 42, class: 'fg', 'stroke-dasharray': `${C * done / 18} ${C}`, transform: 'rotate(-90 50 50)' }),
+      s('text', { x: 50, y: 56, 'text-anchor': 'middle' }, done + '/18'));
+    const today = new Date().toISOString().slice(0, 10);
+    const q = clockQuestion(Math.floor(Date.now() / 86400000) * 7);
+    const answer = h('p', { class: 'answer' });
+    const dial = clockDial((hr, btn, d) => {
+      if (d.dataset.done) return;
+      d.dataset.done = 1;
+      const ok = hourGap(hr, q.hour) <= 1;
+      btn.classList.add(ok ? 'good' : 'bad');
+      d.querySelector(`[data-hour="${q.hour}"]`).classList.add('good');
+      answer.textContent = (ok ? t('correct') : t('wrong')) + '. ' + short(q.to) + ' is at about ' + q.hour + ' o\'clock.';
+      sound.play(ok ? 'good' : 'bad');
+      if (branch(q.to) && branch(q.to).seg) store.mark('seg:' + q.to, ok);
+      store.db.daily = today; store.save();
+    });
+    const link = (name, text) => h('a', { class: 'tile', href: '#/' + name }, navIcon(name), h('b', {}, t(name)), h('span', {}, text));
+    const scene = PatientScene.stage('insert');
+    let turn = 0;
+    const scenes = ['insert', 'consent', 'monitor', 'spray', 'cough', 'recover'];
+    const rotate = setInterval(() => { turn = (turn + 1) % scenes.length; scene.set(scenes[turn]); }, 6000);
+    main.append(
+      h('section', { class: 'hero' },
+        h('div', {}, h('p', { class: 'kicker' }, 'Dr.Share'), h('h1', {}, 'Bronchoscopy Atlas'), h('p', {}, 'Know the airway before you enter it.'), h('p', { class: 'muted' }, 'Host: Dr. KHOEURN Davin, Pulmonologist'),
+          h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/sim' }, t('openScope')), h('a', { class: 'btn accent', href: '#/games' }, t('games')))),
+        h('div', { class: 'ring-box' }, ring, h('span', {}, t('mastered')))),
+      h('section', { class: 'card promo' }, h('div', { class: 'promo-stage' }, scene.el),
+        h('div', {}, h('h2', {}, 'Explain it to your patient'), h('p', {}, 'Words and audio in three languages'), h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/patient' }, 'Open the patient guide'), h('a', { class: 'btn', href: '#/patho/quiz' }, 'Pathology quizzes')))),
+      store.db.last ? h('a', { class: 'strip', href: '#/atlas/' + store.db.last }, h('b', {}, t('continue')), h('span', {}, label(store.db.last))) : null,
+      h('section', { class: 'card daily' }, h('div', {}, h('h2', {}, t('daily')), h('p', {}, q.text), answer), dial),
+      h('div', { class: 'tiles' },
+        link('patho', 'Pictures, quizzes and cases'), link('patient', 'Words and audio in three languages'), link('live', 'Show a real scope picture beside the map'), link('library', 'Books, videos and games'), link('install', 'On phone, tablet and computer'),
+        link('sim', 'Drive from the mouth to every segment'), link('games', 'Rescue, speed naming, clock reflex'), link('atlas', 'Route, view and relations'),
+        link('inspect', 'Never miss a segment'), link('nodes', 'IASLC stations and EBUS reach'), link('ct', 'Follow the bronchus to the lesion'),
+        link('variants', 'Variants and abnormal airways'), link('quiz', 'Test and review weak spots'), link('report', 'Structured airway report')));
+    return () => { clearInterval(rotate); scene.stop(); };
+  };
+
+  /* ---------- scope ---------- */
+  const PLACES = [['mouth', 0.05, 'Mouth'], ['nose', 0.05, 'Nose'], ['pharynx', 0.45, 'Above the larynx'], ['trachea', 0.05, 'Below the cords'], ['trachea', 0.86, 'Main carina'], ['rmb', 0.35, 'Right main bronchus'], ['bi', 0.4, 'Bronchus intermedius'], ['rll', 0.3, 'Right lower lobe'], ['lmb', 0.3, 'Left main bronchus'], ['lmb', 0.82, 'Second left carina'], ['lll', 0.3, 'Left lower lobe']];
+  const TOUR = ['pharynx', 'larynx', 'trachea', 'rmb', 'rul', 'rb1', 'rb2', 'rb3', 'bi', 'rml', 'rb4', 'rb5', 'rb6', 'rll', 'rb7', 'rb8', 'rb9', 'rb10', 'lmb', 'lul', 'lb12', 'lb3', 'lb4', 'lb5', 'lb6', 'lb78', 'lb9', 'lb10'];
+  const segSelect = (value, onchange) => {
+    const el = h('select', { 'aria-label': 'Segment', onchange }, h('option', { value: '' }, 'Choose…'), segments().map(b => h('option', { value: b.id }, b.code + ' · ' + card(b.id).name)));
+    el.value = value || '';
+    return el;
+  };
+
+  views.sim = (main, arg) => {
+    let sim = null, mode = 'free', goal = null;
+    if (arg && arg.startsWith('target-') && branch(arg.slice(7))) { mode = 'target'; goal = arg.slice(7); }
+    else if (arg === 'tour' || arg === 'lost' || arg === 'target') mode = arg;
+    const startId = arg && branch(arg) ? arg : null;
+    const tabs = h('div', { class: 'tabs' });
+    const host = h('div', {});
+    main.append(tabs, host);
+    const MODES = ['free', 'tour', 'target', 'lost'];
+
+    function run(next, keepGoal) {
+      mode = next;
+      if (!keepGoal) goal = null;
+      tabs.textContent = '';
+      tabs.append(...MODES.map(m => h('button', { class: 'tab' + (m === mode ? ' on' : ''), onclick: () => run(m) }, t(m))));
+      if (sim) sim.close();
+      host.textContent = '';
+      ({ free, tour, target, lost })[mode]();
+    }
+
+    function free() {
+      sim = Sim.open(host, { start: startId ? { b: startId, f: 0.3 } : { b: 'trachea', f: 0.1 } });
+      const start = h('select', { 'aria-label': t('startAt') }, h('option', { value: '' }, t('startAt') + '…'), PLACES.map((p, i) => h('option', { value: i }, p[2])));
+      start.addEventListener('change', () => { const p = PLACES[start.value]; if (p) sim.setStart(p[0], p[1]); start.value = ''; start.blur(); });
+      const way = segSelect('', () => { if (way.value) { sim.autoTo(way.value, () => sim.flash(label(way.value), 2500)); way.blur(); } });
+      way.options[0].textContent = t('goTo') + '…';
+      sim.panel.append(h('div', { class: 'row' }, start, way),
+        h('p', { class: 'muted small' }, 'Keys: ↑ ↓ advance and withdraw, ← → rotate, A tip up, Z tip down. Or drag the picture.'));
+    }
+
+    function tour() {
+      let i = 0;
+      sim = Sim.open(host, { start: { b: 'pharynx', f: 0.2 }, info: false });
+      const title = h('h2'), text = h('p'), more = h('p', { class: 'muted' }), count = h('span', { class: 'muted' });
+      const show = () => {
+        const id = TOUR[i], c = card(id), r = routeText(id);
+        count.textContent = (i + 1) + ' / ' + TOUR.length;
+        title.textContent = (branch(id).code ? branch(id).code + ' · ' : '') + c.name;
+        text.textContent = c.look;
+        more.textContent = (r ? r.step + ' ' : '') + (c.outside ? t('outside') + ': ' + c.outside : '');
+        sim.autoTo(id);
+      };
+      sim.panel.append(h('div', { class: 'card' }, count, title, text, more,
+        h('div', { class: 'row' },
+          h('button', { class: 'btn', onclick: () => { i = Math.max(0, i - 1); show(); } }, '‹'),
+          h('button', { class: 'btn primary', onclick: () => { i = (i + 1) % TOUR.length; show(); } }, t('next') + ' ›'))));
+      sim.ready.then(show);
+    }
+
+    function target() {
+      const id = goal || pick(segments()).id;
+      let started = null, over = false;
+      sim = Sim.open(host, { start: { b: 'trachea', f: 0.45 }, info: false, onTick: api => {
+        if (over) return;
+        if (started === null) started = api.state.time;
+        const secs = api.state.time - started;
+        stat.textContent = `${t('time')} ${secs.toFixed(0)} s · ${t('contacts')} ${api.state.contacts}`;
+        if (api.scope.current() === id) {
+          over = true; sound.play('win'); store.mark('seg:' + id, api.state.contacts < 3);
+          result.textContent = `Reached ${short(id)} in ${secs.toFixed(0)} seconds with ${api.state.contacts} wall contact(s).`;
+          api.flash('Reached ' + short(id) + '!', 3000);
+        }
+      } });
+      const stat = h('p', { class: 'muted' }), result = h('p', { class: 'answer' });
+      sim.panel.append(h('div', { class: 'card' }, h('h2', {}, 'Go to ' + label(id)), stat, result,
+        h('div', { class: 'row' },
+          h('button', { class: 'btn', onclick: () => { over = true; sim.autoTo(id, null, 1); result.textContent = 'Watch the route. This round is not scored.'; } }, t('goTo')),
+          h('button', { class: 'btn primary', onclick: () => run('target') }, t('next') + ' ›'))));
+    }
+
+    function lost() {
+      const spots = ['trachea', 'rmb', 'rul', 'bi', 'rml', 'rll', 'rbasal', 'lmb', 'lul', 'lud', 'ling', 'lll', 'lbasal', 'larynx'];
+      const id = pick(spots);
+      sim = Sim.open(host, { start: { b: id, f: 0.55 }, hideNames: true, labels: false, compass: false, lockAids: true, info: false, mapLabels: false });
+      sim.ready.then(api => { api.scope.roll = pick([-90, -45, 0, 45, 90, 180]) * RAD; api.map.el.style.visibility = 'hidden'; });
+      const options = shuffle([id].concat(shuffle(spots.filter(x => x !== id)).slice(0, 3)));
+      const result = h('p', { class: 'answer' });
+      let answered = false;
+      sim.panel.append(h('div', { class: 'card' }, h('h2', {}, t('lost')), h('p', {}, 'You may move and rotate the scope before answering.'),
+        h('div', { class: 'choices' }, options.map(o => h('button', { class: 'choice', onclick: e => {
+          if (answered) return;
+          answered = true;
+          const ok = o === id;
+          e.currentTarget.classList.add(ok ? 'good' : 'bad');
+          result.textContent = (ok ? t('correct') : t('wrong')) + '. This was the ' + card(id).name.toLowerCase() + '.';
+          sound.play(ok ? 'good' : 'bad');
+          sim.map.el.style.visibility = '';
+        } }, label(o)))), result,
+        h('button', { class: 'btn primary', onclick: () => run('lost') }, t('next') + ' ›')));
+    }
+
+    run(mode, true);
+    return () => { if (sim) sim.close(); };
+  };
+
+  /* ---------- atlas ---------- */
+  const GROUPS = [['upper', ['nose', 'naso', 'mouth', 'pharynx', 'larynx']], ['central', ['trachea', 'rmb', 'bi', 'lmb']], ['RUL', ['rul', 'rb1', 'rb2', 'rb3']], ['RML', ['rml', 'rb4', 'rb5']], ['RLL', ['rll', 'rb6', 'rb7', 'rbasal', 'rb8', 'rb9', 'rb10']], ['LUL', ['lul', 'lud', 'lb12', 'lb3']], ['LING', ['ling', 'lb4', 'lb5']], ['LLL', ['lll', 'lb6', 'lbasal', 'lb78', 'lb9', 'lb10']]];
+  window.Facts.GROUPS = GROUPS;
+
+  views.atlas = (main, arg) => {
+    const m = normal();
+    const id = arg && branch(arg) ? arg : null;
+    const diagram = tree(m, { onPick: x => { location.hash = '#/atlas/' + x; } });
+    if (id) diagram.flag(id, 'sel');
+    const list = h('div', { class: 'seg-list' }, GROUPS.map(([lobe, ids]) => h('div', {},
+      h('h3', {}, h('i', { style: 'background:' + AIRWAY.LOBES[lobe].color }), AIRWAY.LOBES[lobe].name),
+      h('div', { class: 'wrap' }, ids.map(x => h('a', { class: 'chip' + (x === id ? ' on' : ''), href: '#/atlas/' + x }, short(x)))))));
+    let detail;
+    if (id) {
+      store.db.last = id; store.save();
+      const c = card(id), r = routeText(id), rv = store.db.reviewed[id] || (window.PUBLISHED && PUBLISHED.reviewed && PUBLISHED.reviewed[id]);
+      const field = (name, text) => text ? [h('h3', {}, name), h('p', {}, text)] : null;
+      detail = h('article', { class: 'card detail' },
+        h('div', { class: 'row between' }, h('h2', {}, label(id)), h('span', { class: 'tag ' + (rv ? 'ok' : 'draft') }, rv ? `${t('reviewed')}: ${rv.by}, ${rv.date}` : t('draft'))),
+        c.km ? h('p', { class: 'km', lang: 'km' }, c.km) : null,
+        h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/sim/' + id }, t('openScope')), branch(id).seg ? h('a', { class: 'btn accent', href: '#/sim/target-' + id }, 'Drive there yourself') : null),
+        h('h3', {}, t('route')), h('p', { class: 'path' }, r.path.join(' › ')), h('p', {}, r.step),
+        field(t('look'), c.look), field(t('outside'), c.outside), field(t('ctpos'), c.ct), field(t('problems'), c.problems), field(t('variants'), c.variants),
+        c.nodes ? [h('h3', {}, t('nodes')), h('p', {}, h('a', { href: '#/nodes' }, c.nodes))] : null,
+        h('p', { class: 'source' }, c.source, ' ', Auth.isAdmin() ? h('a', { href: '#/edit/' + id }, t('edit')) : null));
+    } else {
+      detail = h('article', { class: 'card detail' }, h('h2', {}, 'Pick a branch'), h('p', {}, 'Tap the tree or a code. Dashed lines point backward (posterior). The diagram is a front view, so the patient\'s right is on your left.'));
+    }
+    main.append(head(t('atlas')), h('div', { class: 'split' }, h('div', {}, h('div', { class: 'card' }, diagram.el), list), detail));
+    if (id && window.innerWidth < 900) setTimeout(() => detail.scrollIntoView({ block: 'start' }), 0);
+  };
+
+  /* ---------- systematic inspection ---------- */
+  views.inspect = main => {
+    let sim = null, side = 'none';
+    const body = h('div', {});
+    main.append(head(t('inspect'), 'Same order every time. Look at the side without the suspected lesion first.'), body);
+    const RIGHT = ['rb1', 'rb2', 'rb3', 'rb4', 'rb5', 'rb6', 'rb7', 'rb8', 'rb9', 'rb10'];
+    const LEFT = ['lb12', 'lb3', 'lb4', 'lb5', 'lb6', 'lb78', 'lb9', 'lb10'];
+    const order = () => side === 'right' ? [['Left side', LEFT], ['Right side (suspected)', RIGHT]] : side === 'left' ? [['Right side', RIGHT], ['Left side (suspected)', LEFT]] : [['Right side', RIGHT], ['Left side', LEFT]];
+
+    function list() {
+      if (sim) { sim.close(); sim = null; }
+      body.textContent = '';
+      const select = h('select', { onchange: e => { side = e.target.value; list(); } }, h('option', { value: 'none' }, 'No known lesion'), h('option', { value: 'right' }, 'Suspected on the right'), h('option', { value: 'left' }, 'Suspected on the left'));
+      select.value = side;
+      const item = text => h('li', {}, h('label', {}, h('input', { type: 'checkbox' }), h('span', {}, text)));
+      body.append(
+        h('div', { class: 'row noprint' }, select,
+          h('button', { class: 'btn primary', onclick: drive }, 'Start inspection drive'),
+          h('button', { class: 'btn', onclick: () => window.print() }, 'Print checklist')),
+        h('div', { class: 'card checklist' },
+          h('h2', {}, 'Bronchoscopy inspection checklist'),
+          h('ol', {}, LEARN.inspection.map(x => item(x.text))),
+          order().map(([title, ids]) => [h('h3', {}, title), h('ul', {}, ids.map(x => item(label(x))))]),
+          h('p', { class: 'source' }, t('disclaimer'))));
+    }
+
+    function drive() {
+      body.textContent = '';
+      const seen = new Set();
+      let finished = false;
+      const count = h('h2', {}, '0 / 18 segments seen'), clock = h('p', { class: 'muted' });
+      const chips = {};
+      const board = h('div', {}, order().map(([title, ids]) => [h('h3', {}, title), h('div', { class: 'wrap' }, ids.map(x => (chips[x] = h('span', { class: 'chip' }, short(x)))))]));
+      const marks = {};
+      const steps = h('div', { class: 'wrap' }, [['larynx', 'Cords'], ['trachea', 'Trachea'], ['carina', 'Carina']].map(([k, n]) => (marks[k] = h('span', { class: 'chip' }, n))));
+      const note = key => { if (marks[key] && !seen.has(key)) { seen.add(key); marks[key].classList.add('on'); } };
+      sim = Sim.open(body, { start: { b: 'pharynx', f: 0.25 }, info: false,
+        onSeen: (id, api) => {
+          if (finished) return;
+          if (id === 'larynx' || id === 'trachea') note(id);
+          if (id === 'trachea' && api.scope.here().f > 0.72) note('carina');
+          if (chips[id] && !seen.has(id)) {
+            seen.add(id); chips[id].classList.add('on'); api.map.flag(id, 'seen'); sound.play('tick');
+            count.textContent = Object.keys(chips).filter(x => seen.has(x)).length + ' / 18 segments seen';
+          }
+        },
+        onTick: api => { if (!finished) clock.textContent = `${t('time')} ${Math.floor(api.state.time / 60)}:${String(Math.floor(api.state.time % 60)).padStart(2, '0')} · ${t('contacts')} ${api.state.contacts}`; } });
+      const result = h('div', {});
+      sim.panel.append(h('div', { class: 'card' }, count, clock, steps, board,
+        h('div', { class: 'row' }, h('button', { class: 'btn accent', onclick: () => {
+          finished = true;
+          const missed = Object.keys(chips).filter(x => !seen.has(x));
+          const stepsMissed = Object.keys(marks).filter(x => !seen.has(x)).map(x => marks[x].textContent);
+          Object.keys(chips).forEach(x => { if (!seen.has(x)) chips[x].classList.add('miss'); });
+          store.addScore('Inspection', 18 - missed.length, 18);
+          result.textContent = '';
+          result.append(h('p', { class: 'answer' }, missed.length || stepsMissed.length ? 'Missed: ' + stepsMissed.concat(missed.map(short)).join(', ') : 'Complete inspection. Every segment was seen.'));
+          sound.play(missed.length ? 'bad' : 'win');
+        } }, 'Finish'), h('button', { class: 'btn', onclick: list }, 'Back to checklist')), result));
+    }
+    list();
+    return () => { if (sim) sim.close(); };
+  };
+
+  /* ---------- CT to bronchoscope ---------- */
+  function ctView(m, plane, lesion) {
+    const svg = s('svg', { viewBox: '0 0 124 126', class: 'ctsvg' });
+    const X = p => 60 + p[0] * 8.4;
+    const Y = plane === 'coronal' ? p => 40 - p[1] * 8.4 : p => 66 - p[2] * 10;
+    if (plane === 'coronal') svg.append(s('path', { class: 'lung', d: 'M50 4 C20 8 2 60 6 118 C24 124 40 118 52 108 C56 80 56 30 50 4 Z M70 4 C100 8 122 60 118 118 C100 124 84 120 72 112 C66 90 70 30 70 4 Z' }));
+    else svg.append(s('ellipse', { class: 'body', cx: 62, cy: 66, rx: 60, ry: 46 }), s('ellipse', { class: 'lung', cx: 30, cy: 66, rx: 24, ry: 35 }), s('ellipse', { class: 'lung', cx: 94, cy: 66, rx: 24, ry: 35 }), s('circle', { class: 'spine', cx: 62, cy: 101, r: 8 }), s('ellipse', { class: 'heart', cx: 68, cy: 42, rx: 15, ry: 11 }));
+    m.branches.filter(b => b.map && b.lobe !== 'upper').forEach(b => {
+      const a = b.pts[0], z = b.pts[b.pts.length - 1];
+      const near = plane === 'coronal' || Math.abs((a[1] + z[1]) / 2 - lesion[1]) < 1.4;
+      const pts = b.pts.filter(p => p[1] < 5).concat();
+      if (pts.length < 2) pts.unshift([a[0], 5, a[2]]);
+      svg.append(s('polyline', { class: 'air', points: pts.map(p => X(p) + ',' + Y(p)).join(' '), 'stroke-width': Math.max(1.2, b.r[0] * 6), opacity: near ? 1 : 0.18 }));
+    });
+    svg.append(s('circle', { class: 'lesion', cx: X(lesion), cy: Y(lesion), r: 7 }));
+    svg.append(s('text', { x: 3, y: 10, class: 'side' }, 'R'), s('text', { x: 116, y: 10, class: 'side' }, 'L'), s('text', { x: 62, y: 124, class: 'side', 'text-anchor': 'middle' }, plane === 'coronal' ? 'Coronal (front)' : 'Axial (seen from the feet)'));
+    return svg;
+  }
+
+  views.ct = main => {
+    const m = normal();
+    const body = h('div', {});
+    main.append(head(t('ct'), 'Find the bronchus that leads to the lesion, then drive there.'), body);
+
+    function round() {
+      body.textContent = '';
+      const mine = store.db.ct.length && Math.random() < 0.4 ? pick(store.db.ct) : null;
+      const id = mine ? mine.seg : pick(segments()).id;
+      const b = m.byId[id], end = b.pts[b.pts.length - 1];
+      const lesion = add(end, mul(norm(sub(end, b.pts[0])), 0.7));
+      const result = h('div', {});
+      let answered = false;
+      body.append(
+        mine ? h('div', { class: 'card ct-own' }, h('img', { src: mine.img, alt: 'Your CT image' })) : h('div', { class: 'ct-pair' }, h('div', { class: 'card' }, ctView(m, 'coronal', lesion)), h('div', { class: 'card' }, ctView(m, 'axial', lesion))),
+        h('div', { class: 'card' }, h('h2', {}, 'Which segmental bronchus leads to the lesion?'),
+          h('div', { class: 'wrap' }, segments().map(x => h('button', { class: 'chip', onclick: e => {
+            if (answered) return;
+            answered = true;
+            const ok = x.id === id;
+            e.currentTarget.classList.add(ok ? 'good' : 'miss');
+            sound.play(ok ? 'good' : 'bad');
+            store.mark('seg:' + id, ok);
+            result.append(h('p', { class: 'answer' }, (ok ? t('correct') : t('wrong')) + ': ' + label(id) + '. ' + card(id).ct),
+              h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/sim/target-' + id }, 'Drive there'), h('button', { class: 'btn', onclick: round }, t('next') + ' ›')));
+          } }, x.code))), result));
+      body.append(
+        h('div', { class: 'card' }, h('h3', {}, 'The CT bronchus sign'), h('p', {}, 'A bronchus that leads into or runs through a lesion. When it is present, a bronchoscopic route to the lesion is more likely. These diagrams are simplified drawings, not real CT scans.'), h('p', { class: 'source' }, 'Standard teaching, needs your source.')),
+        uploader());
+    }
+
+    function uploader() {
+      const file = h('input', { type: 'file', accept: 'image/*' });
+      const seg = segSelect('');
+      const add2 = h('button', { class: 'btn', onclick: () => {
+        const f = file.files[0];
+        if (!f || !seg.value) { toast('Choose an image and its segment first.'); return; }
+        const img = new Image(), url = URL.createObjectURL(f);
+        img.onload = () => {
+          const k = Math.min(1, 900 / Math.max(img.width, img.height));
+          const c = h('canvas', { width: Math.round(img.width * k), height: Math.round(img.height * k) });
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          store.db.ct.push({ img: c.toDataURL('image/jpeg', 0.82), seg: seg.value });
+          if (!store.save()) { store.db.ct.pop(); toast('This browser has no room for more images.'); return; }
+          toast('Image added on this device only.');
+          round();
+        };
+        img.src = url;
+      } }, 'Add');
+      return h('div', { class: 'card' }, h('h3', {}, 'Use your own CT images (' + store.db.ct.length + ')'),
+        h('p', {}, 'Remove names, numbers and dates from the picture BEFORE adding it. Use only images you have permission to use. They stay in this browser.'),
+        h('div', { class: 'row' }, file, seg, add2, store.db.ct.length ? h('button', { class: 'btn', onclick: () => { if (confirm('Remove all your added images?')) { store.db.ct = []; store.save(); round(); } } }, 'Remove all') : null));
+    }
+    round();
+  };
+
+  /* ---------- lymph node stations ---------- */
+  views.nodes = main => {
+    let sim = null, quizOn = false, asked = null;
+    const m = normal();
+    const diagram = tree(m, { labels: false, upper: false });
+    const detail = h('div', { class: 'card detail' });
+    const viewer = h('div', {});
+    const dots = {};
+    const closeSim = () => { if (sim) { sim.close(); sim = null; } };
+    LEARN.stations.forEach(st => {
+      const g = s('g', { class: 'node ' + (st.ebus === 'Yes' ? 'yes' : st.ebus === 'No' ? 'no' : 'some'), tabindex: 0, role: 'button' },
+        s('circle', { cx: st.map[0], cy: st.map[1], r: 3.6 }), s('text', { x: st.map[0], y: st.map[1] + 1.2, 'text-anchor': 'middle' }, st.id));
+      g.addEventListener('click', () => { if (!quizOn) show(st); });
+      g.addEventListener('keydown', e => { if (e.key === 'Enter' && !quizOn) show(st); });
+      dots[st.id] = g;
+      diagram.marks.appendChild(g);
+    });
+    const select = id => { for (const k in dots) dots[k].classList.toggle('sel', k === id); };
+
+    function show(st) {
+      closeSim();
+      select(st.id);
+      detail.textContent = '';
+      const row = (a, b) => [h('h3', {}, a), h('p', {}, b)];
+      detail.append(h('div', { class: 'row between' }, h('h2', {}, 'Station ' + st.id + ' · ' + st.name), h('span', { class: 'tag draft' }, t('draft'))),
+        h('div', { class: 'row' }, h('span', { class: 'tag' }, 'EBUS: ' + st.ebus), h('span', { class: 'tag' }, 'EUS: ' + st.eus)),
+        row('Upper border', st.upper), row('Lower border', st.lower), row('Side rule', st.side), row('Where to look with ultrasound', st.us),
+        h('button', { class: 'btn primary', onclick: () => {
+          closeSim();
+          viewer.textContent = '';
+          sim = Sim.open(viewer, { start: st.view, nodes: st.id, vessels: true, info: false });
+          sim.ready.then(api => { if (api.scope) lookAt(api.scope, st.pos, 1); });
+          viewer.scrollIntoView({ behavior: 'smooth' });
+        } }, 'Show it through the wall'),
+        h('p', { class: 'source' }, st.source));
+    }
+
+    function ask() {
+      closeSim();
+      viewer.textContent = '';
+      quizOn = true;
+      asked = pick(LEARN.stations.filter(x => !asked || x.id !== asked.id));
+      select(asked.id);
+      for (const k in dots) dots[k].classList.add('blank');
+      const options = shuffle([asked].concat(shuffle(LEARN.stations.filter(x => x !== asked)).slice(0, 3)));
+      const result = h('p', { class: 'answer' });
+      let done = false;
+      detail.textContent = '';
+      detail.append(h('h2', {}, 'Which station is highlighted?'), h('div', { class: 'choices' }, options.map(o => h('button', { class: 'choice', onclick: e => {
+        if (done) return;
+        done = true;
+        const ok = o === asked;
+        e.currentTarget.classList.add(ok ? 'good' : 'bad');
+        result.textContent = (ok ? t('correct') : t('wrong')) + ': station ' + asked.id + ', ' + asked.name + '. EBUS: ' + asked.ebus + '.';
+        for (const k in dots) dots[k].classList.remove('blank');
+        sound.play(ok ? 'good' : 'bad');
+        store.mark('node:' + asked.id, ok);
+      } }, o.id + ' · ' + o.name))), result,
+        h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: ask }, t('next') + ' ›'), h('button', { class: 'btn', onclick: () => { quizOn = false; for (const k in dots) dots[k].classList.remove('blank'); show(asked); } }, t('done'))));
+    }
+
+    main.append(head(t('nodes'), 'Green: usually reached by EBUS. Amber: sometimes. Grey: not by EBUS.'),
+      h('div', { class: 'row' }, h('button', { class: 'btn accent', onclick: ask }, 'Which station is this?')),
+      h('div', { class: 'split' }, h('div', { class: 'card' }, diagram.el), detail), viewer);
+    show(LEARN.stations.find(x => x.id === '7'));
+    return closeSim;
+  };
+
+  /* ---------- variants and abnormal airways ---------- */
+  views.variants = (main, arg) => {
+    let sim = null;
+    const info = h('div', { class: 'card' });
+    const host = h('div', {});
+    const chips = {};
+    function show(v) {
+      if (sim) sim.close();
+      for (const k in chips) chips[k].classList.toggle('on', k === v.id);
+      info.textContent = '';
+      info.append(h('div', { class: 'row between' }, h('h2', {}, v.name), h('span', { class: 'tag draft' }, 'Simulation · ' + t('draft'))), h('p', {}, v.text));
+      host.textContent = '';
+      sim = Sim.open(host, { variant: v.id, info: false });
+      if (v.look) sim.ready.then(api => { if (api.scope) lookAt(api.scope, v.look, 0.7); });
+    }
+    const group = (g, title) => [h('h3', {}, title), h('div', { class: 'wrap' }, LEARN.variants.filter(v => v.group === g).map(v => (chips[v.id] = h('button', { class: 'chip', onclick: () => show(v) }, v.name))))];
+    main.append(head(t('variants'), 'Computer-generated views for learning. These are not patient images.'),
+      group('variant', 'Anatomical variants'), group('abnormal', 'Abnormal appearances'), group('normal', 'Compare'), info, host);
+    show(LEARN.variants.find(v => v.id === arg) || LEARN.variants[1]);
+    return () => { if (sim) sim.close(); };
+  };
+
+  /* ---------- help ---------- */
+  views.about = main => {
+    const li = x => h('li', {}, x);
+    main.append(head(t('about')),
+      h('div', { class: 'card' }, h('h2', {}, 'Driving the scope'), h('ul', {},
+        li('Advance and withdraw: buttons, ↑ ↓ keys, or the mouse wheel.'),
+        li('Rotate the whole scope: buttons, ← → keys, or drag the picture sideways.'),
+        li('Flex the tip: the lever (down = tip up), keys A and Z, or drag the picture up and down.'),
+        li('At a carina: rotate until the opening is at 12 o\'clock, flex toward it, then advance. There is no sideways flexion.'))),
+      h('div', { class: 'card' }, h('h2', {}, 'What this app is'), h('p', {}, t('disclaimer')), h('p', {}, 'The airway is a schematic computer model. Sizes and angles are teaching approximations. Games and scores do not certify procedural skill. Cards marked "draft" have not been checked by a pulmonologist.'), h('p', {}, 'Progress, edits and images stay in this browser. No patient names or identifiers are asked for.'), h('p', {}, 'Pathology pictures are computer simulations. Books and photographs protected by copyright are not included.')),
+      h('div', { class: 'card' }, h('h2', {}, 'Install on a phone'), h('p', {}, h('a', { href: '#/install' }, 'Steps for Android, iPhone and computers'))),
+      h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/selftest' }, 'Run self-test'), h('button', { class: 'btn', onclick: () => { if (confirm('Delete all progress, edits and added images in this browser?')) { store.reset(); UI.chrome(); toast('Cleared.'); } } }, 'Reset my data')));
+  };
+})();

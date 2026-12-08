@@ -1,0 +1,184 @@
+/* Sign-in, premium locking and the content the admin adds. There is no server:
+   premium content is encrypted (AES-GCM, key made from each member's password with PBKDF2) into members.js. */
+(function () {
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const ITER = 250000;
+  const ADMIN_KEY = 'drshare-bronch-admin', SESSION = 'drshare-bronch-session', CONTENT = 'drshare-bronch-content', TEAM = 'drshare-bronch-team';
+  const read = (store, key) => { try { return JSON.parse(store.getItem(key)); } catch (e) { return null; } };
+  const write = (store, key, v) => { try { if (v === null) store.removeItem(key); else store.setItem(key, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  const isLocal = () => location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
+  const b64 = buf => { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const random = n => crypto.getRandomValues(new Uint8Array(n));
+  async function derive(pass, salt) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
+    return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ITER }, base, 256));
+  }
+  const aes = bytes => crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  async function seal(keyBytes, bytes) { const iv = random(12); return { iv: b64(iv), ct: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aes(keyBytes), bytes)) }; }
+  async function open(keyBytes, box) { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, await aes(keyBytes), unb64(box.ct))); }
+  const userId = async name => b64(await crypto.subtle.digest('SHA-256', enc.encode('drshare-bronch:' + name.trim().toLowerCase())));
+
+  let session = null;
+  const listeners = [];
+  const changed = () => listeners.forEach(f => f());
+  const members = () => window.MEMBERS || null;
+
+  async function unlockData(keyBytes) { return JSON.parse(dec.decode(await open(keyBytes, members().data))); }
+
+  const Auth = {
+    isLocal,
+    user: () => session,
+    isAdmin: () => !!session && session.role === 'admin',
+    premium: () => !!session,
+    premiumData() {
+      if (!session) return null;
+      const source = session.data || window.PREMIUM_SOURCE || { patho: [], cases: [] };
+      return { patho: source.patho || [], cases: source.cases || [], items: source.items || [] };
+    },
+    onChange(f) { listeners.push(f); },
+    hasMembers: () => !!members(),
+    hasDeviceAdmin: () => !!read(localStorage, ADMIN_KEY),
+
+    async setupAdmin(name, pass) {
+      if (!isLocal()) throw new Error('Create the admin account on your own computer.');
+      if (name.trim().length < 3) throw new Error('The username needs at least 3 characters.');
+      if (pass.length < 8) throw new Error('The password needs at least 8 characters.');
+      const salt = random(16);
+      write(localStorage, ADMIN_KEY, { name: name.trim(), salt: b64(salt), hash: b64(await derive(pass, salt)) });
+      session = { name: name.trim(), role: 'admin', data: null };
+      write(sessionStorage, SESSION, { name: session.name, role: 'admin', device: true });
+      changed();
+    },
+
+    async signIn(name, pass) {
+      const m = members();
+      if (m) {
+        const id = await userId(name);
+        for (const u of m.users.filter(x => x.id === id)) {
+          try {
+            const content = await open(await derive(pass, unb64(u.salt)), u.key);
+            session = { name: name.trim(), role: u.role, data: await unlockData(content) };
+            write(sessionStorage, SESSION, { name: session.name, role: u.role, key: b64(content) });
+            changed();
+            return true;
+          } catch (e) { /* wrong password */ }
+        }
+      }
+      const a = isLocal() && read(localStorage, ADMIN_KEY);
+      if (a && a.name.toLowerCase() === name.trim().toLowerCase() && b64(await derive(pass, unb64(a.salt))) === a.hash) {
+        session = { name: a.name, role: 'admin', data: null };
+        write(sessionStorage, SESSION, { name: a.name, role: 'admin', device: true });
+        changed();
+        return true;
+      }
+      return false;
+    },
+
+    signOut() { session = null; write(sessionStorage, SESSION, null); changed(); },
+
+    /* restore after a page reload (until the tab is closed) */
+    async restore() {
+      const s = read(sessionStorage, SESSION);
+      if (!s) return;
+      try {
+        if (s.device && isLocal()) session = { name: s.name, role: s.role, data: null };
+        else if (s.key && members()) session = { name: s.name, role: s.role, data: await unlockData(unb64(s.key)) };
+      } catch (e) { write(sessionStorage, SESSION, null); }
+      if (session) changed();
+    },
+
+    /* ---------- members, kept on the admin's computer ---------- */
+    team: () => read(localStorage, TEAM) || [],
+    async addMember(name, pass, role) {
+      if (name.trim().length < 3) throw new Error('The username needs at least 3 characters.');
+      if (pass.length < 8) throw new Error('The password needs at least 8 characters.');
+      const salt = random(16), list = Auth.team().filter(x => x.name.toLowerCase() !== name.trim().toLowerCase());
+      list.push({ name: name.trim(), role: role === 'admin' ? 'admin' : 'premium', salt: b64(salt), bits: b64(await derive(pass, salt)) });
+      write(localStorage, TEAM, list);
+    },
+    removeMember(name) { write(localStorage, TEAM, Auth.team().filter(x => x.name !== name)); },
+    async buildMembersFile(data) {
+      const list = Auth.team();
+      if (!list.length) throw new Error('Add at least one member first.');
+      const content = random(32);
+      const users = [];
+      for (const u of list) users.push({ id: await userId(u.name), role: u.role, salt: u.salt, key: await seal(unb64(u.bits), content) });
+      const out = { v: 1, made: new Date().toISOString().slice(0, 10), users, data: await seal(content, enc.encode(JSON.stringify(data))) };
+      return '/* Made by Admin > Members & publish. Premium content is encrypted. */\nwindow.MEMBERS = ' + JSON.stringify(out) + ';\n';
+    }
+  };
+
+  /* ---------- content added or edited by the admin ---------- */
+  const empty = () => ({ items: [], text: {}, hidden: [] });
+  let local = Object.assign(empty(), read(localStorage, CONTENT) || {});
+  const published = () => Object.assign(empty(), window.PUBLISHED || {});
+  function fileDb() {
+    return new Promise((res, rej) => {
+      const q = indexedDB.open('drshare-bronch-files', 1);
+      q.onupgradeneeded = () => q.result.createObjectStore('files');
+      q.onsuccess = () => res(q.result);
+      q.onerror = () => rej(q.error);
+    });
+  }
+  const tx = async (mode, work) => {
+    const db = await fileDb();
+    return new Promise((res, rej) => {
+      const t = db.transaction('files', mode), q = work(t.objectStore('files'));
+      t.oncomplete = () => res(q.result);
+      t.onerror = t.onabort = () => rej(t.error);
+    });
+  };
+  const Content = {
+    local: () => local,
+    save() { return write(localStorage, CONTENT, local); },
+    replace(data) { local = Object.assign(empty(), data); return Content.save(); },
+    hidden: () => published().hidden.concat(local.hidden),
+    /* wording changes made by the admin: text['patho:tumour'] = {name:[..], clue:[..]} */
+    text: key => Object.assign({}, published().text[key], local.text[key]),
+    setText(key, value) { if (value) local.text[key] = value; else delete local.text[key]; return Content.save(); },
+    items(type) {
+      const byId = new Map();
+      const paid = Auth.premiumData();
+      published().items.concat(paid ? paid.items : [], local.items).forEach(x => byId.set(x.id, x));
+      const gone = new Set(Content.hidden());
+      return [...byId.values()].filter(x => (!type || x.type === type) && !gone.has(x.id) && (!x.premium || Auth.premium()));
+    },
+    put(item) {
+      const i = local.items.findIndex(x => x.id === item.id);
+      if (i < 0) local.items.push(item); else local.items[i] = item;
+      local.hidden = local.hidden.filter(x => x !== item.id);
+      return Content.save();
+    },
+    remove(id) {
+      local.items = local.items.filter(x => x.id !== id);
+      if (published().items.some(x => x.id === id) && !local.hidden.includes(id)) local.hidden.push(id);
+      return Content.save();
+    },
+    hide(id, on) { local.hidden = local.hidden.filter(x => x !== id); if (on) local.hidden.push(id); return Content.save(); },
+    publishedFile(extra) {
+      const p = published(), items = new Map();
+      p.items.concat(local.items.filter(x => !x.premium)).forEach(x => items.set(x.id, x));
+      const hidden = [...new Set(Content.hidden())];
+      const out = { items: [...items.values()].filter(x => !hidden.includes(x.id) && !x.premium).map(x => Object.assign({}, x, { file: undefined })), text: Object.assign({}, p.text, local.text), hidden, cards: extra.cards, reviewed: extra.reviewed };
+      return '/* Made by Admin > Members & publish. Free content that everyone sees. */\nwindow.PUBLISHED = ' + JSON.stringify(out) + ';\n';
+    },
+    premiumItems: () => local.items.filter(x => x.premium),
+    async putFile(file) { const key = 'f' + Date.now() + Math.floor(Math.random() * 1e6); await tx('readwrite', s => s.put(file, key)); return key; },
+    getFile: key => tx('readonly', s => s.get(key)),
+    removeFile: key => tx('readwrite', s => s.delete(key))
+  };
+
+  if (isLocal()) {
+    /* only on the admin's own computer: the unlocked premium source is never on the website */
+    const tag = document.createElement('script');
+    tag.src = 'premium-source.js';
+    tag.onerror = () => tag.remove();
+    tag.onload = changed;
+    document.head.appendChild(tag);
+  }
+
+  window.Auth = Auth;
+  window.Content = Content;
+})();

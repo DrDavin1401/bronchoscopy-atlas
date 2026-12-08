@@ -1,0 +1,42 @@
+/* Offline copy of the app. Newest files are fetched when online; the saved copy is used when offline.
+   Raise VERSION after changing any file. */
+const VERSION = 'bronch-v6';
+const FILES = ['./', 'index.html', 'style.css', 'published.js', 'members.js', 'data-airway.js', 'data-learn.js', 'data-patho.js', 'data-guide.js', 'i18n.js', 'airway.js', 'render.js', 'paint.js', 'ui.js', 'auth.js', 'sim.js', 'views.js', 'games.js', 'quiz.js', 'tools.js', 'patho.js', 'patient.js', 'live.js', 'admin.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+/* patient audio is saved too, but a missing file must not stop the install */
+const AUDIO = [];
+['en', 'km', 'fr'].forEach(lang => {
+  for (let i = 1; i <= 10; i++) { const n = String(i).padStart(2, '0'); AUDIO.push(lang + '_s' + n + '.mp3', lang + '_p' + n + '.mp3'); }
+});
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES).then(() => Promise.all(AUDIO.map(f => c.add(f).catch(() => {}))))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('bronch-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+/* Safari asks for audio in pieces: answer from the saved copy with the requested piece. */
+function piece(response, range) {
+  return response.arrayBuffer().then(buf => {
+    const m = /bytes=(\d*)-(\d*)/.exec(range) || [];
+    const start = m[1] ? Number(m[1]) : Math.max(0, buf.byteLength - Number(m[2] || 0));
+    const end = m[1] && m[2] ? Math.min(Number(m[2]), buf.byteLength - 1) : buf.byteLength - 1;
+    return new Response(buf.slice(start, end + 1), { status: 206, headers: { 'Content-Type': response.headers.get('Content-Type') || 'audio/mpeg', 'Content-Range': 'bytes ' + start + '-' + end + '/' + buf.byteLength, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' } });
+  });
+}
+
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  const range = e.request.headers.get('range');
+  if (range) {
+    e.respondWith(caches.match(url.href, { ignoreSearch: true }).then(hit => hit ? piece(hit, range) : fetch(e.request)));
+    return;
+  }
+  e.respondWith(
+    fetch(e.request).then(res => {
+      if (res.status === 200) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); }
+      return res;
+    }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(hit => hit || (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error())))
+  );
+});
