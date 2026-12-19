@@ -61,6 +61,8 @@ main { padding: 18px; max-width: 1180px; width: 100%; margin: 0 auto; }
 
 .hero { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; align-items: center; padding: 22px; border-radius: 20px; background: linear-gradient(135deg, #0b1f3a, #0d3b46); color: #eaf2fb; margin-bottom: 14px; }
 .hero h1 { font-size: 34px; } .hero .muted { color: #a9c4d6; }
+.host-line { display: flex; align-items: center; gap: 12px; margin: 10px 0 14px; } .host-line p { margin: 0; }
+.host-photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: center 20%; border: 2px solid var(--teal); flex: none; background: var(--panel2); }
 .kicker { color: #5eead4; font-weight: 700; margin: 0; letter-spacing: .08em; }
 .ring-box { display: grid; justify-items: center; gap: 4px; }
 .ring { width: 118px; height: 118px; }

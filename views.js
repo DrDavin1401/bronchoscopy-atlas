@@ -98,7 +98,8 @@
     const rotate = setInterval(() => { turn = (turn + 1) % scenes.length; scene.set(scenes[turn]); }, 6000);
     main.append(
       h('section', { class: 'hero' },
-        h('div', {}, h('p', { class: 'kicker' }, 'Dr.Share'), h('h1', {}, 'Bronchoscopy Atlas'), h('p', {}, 'Know the airway before you enter it.'), h('p', { class: 'muted' }, 'Host: Dr. KHOEURN Davin, Pulmonologist'),
+        h('div', {}, h('p', { class: 'kicker' }, 'Dr.Share'), h('h1', {}, 'Bronchoscopy Atlas'), h('p', {}, 'Know the airway before you enter it.'),
+          h('div', { class: 'host-line' }, h('img', { class: 'host-photo', src: 'host.jpg', alt: 'Dr. KHOEURN Davin', width: 72, height: 72, onerror: e => e.target.remove() }), h('p', { class: 'muted' }, 'Host: Dr. KHOEURN Davin, Pulmonologist')),
           h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/sim' }, t('openScope')), h('a', { class: 'btn accent', href: '#/games' }, t('games')))),
         h('div', { class: 'ring-box' }, ring, h('span', {}, t('mastered')))),
       h('section', { class: 'card promo' }, h('div', { class: 'promo-stage' }, scene.el),
