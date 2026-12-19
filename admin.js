@@ -201,7 +201,10 @@
     };
     section('picture', 'Pictures');
     section('book', 'PDFs and documents');
-    main.append(h('div', { class: 'card' }, h('h3', {}, 'Suggested reading'), h('p', {}, 'Trosini-Désert V, Buemi A. Bronchoscopie descriptive: thésaurus et atlas. GELF / SPLF, Elsevier Masson. Get it from the publisher or your library; the book is protected by copyright and is not included here.')));
+    main.append(h('div', { class: 'card' }, h('h3', {}, 'Suggested reading'),
+      h('p', { 'data-notr': true }, 'Trosini-Désert V, Buemi A. Bronchoscopie descriptive: thésaurus et atlas. Rev Mal Respir Actual 2011;3(1S1):1-169. GELF / SPLF, Elsevier Masson.'),
+      h('p', { class: 'muted small' }, 'The publisher lists it as a free article (a free EM-consulte account may be needed). The book is protected by copyright and is not included here.'),
+      h('div', { class: 'row' }, h('a', { class: 'btn accent', href: 'https://www.em-consulte.com/article/687973/actualites-bronchoscopie-descriptive-thesaurus-et-', target: '_blank', rel: 'noopener' }, 'Open on EM-consulte'))));
     section('video', 'Videos');
     section('game', 'Games');
     main.append(h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/games' }, 'Built-in anatomy games'), Auth.isAdmin() ? h('a', { class: 'btn accent', href: '#/admin' }, 'Add content') : null));
