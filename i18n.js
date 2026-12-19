@@ -2,7 +2,7 @@
 window.I18N = {
   en: {
     home: 'Home', sim: 'Scope', atlas: 'Atlas', inspect: 'Inspection', ct: 'CT to scope', nodes: 'Lymph nodes', variants: 'Variants', games: 'Games', quiz: 'Anatomy quiz', report: 'Report', edit: 'Review & edit', more: 'More', about: 'Help',
-    patho: 'Pathology', patient: 'Patient guide', live: 'Live scope', library: 'Library', install: 'Install app', account: 'Account', admin: 'Admin',
+    patho: 'Pathology', patient: 'Patient guide', live: 'Live scope', library: 'Library', install: 'Install app', account: 'Account', buy: 'Get premium', admin: 'Admin',
     learn: 'Learn', practise: 'Practise', clinic: 'In the clinic', settings: 'My app',
     advance: 'Advance', withdraw: 'Withdraw', rotL: 'Rotate left', rotR: 'Rotate right', lever: 'Lever', tipUp: 'Tip up', tipDown: 'Tip down',
     labels: 'Labels', compass: 'Compass', vessels: 'See through wall', breathing: 'Breathing', sound: 'Sound', cough: 'Cough', phonate: 'Say "eee"',
@@ -13,7 +13,7 @@ window.I18N = {
   },
   km: {
     home: 'ទំព័រដើម', sim: 'កែវឆ្លុះ', atlas: 'ផែនទីកាយវិភាគ', inspect: 'ការពិនិត្យតាមលំដាប់', ct: 'ពី CT ទៅកែវឆ្លុះ', nodes: 'កូនកណ្ដុរ', variants: 'ទម្រង់ខុសប្លែក', games: 'ល្បែង', quiz: 'តេស្តកាយវិភាគ', report: 'របាយការណ៍', edit: 'ពិនិត្យ និងកែ', more: 'ផ្សេងៗ', about: 'ជំនួយ',
-    patho: 'រោគសញ្ញា', patient: 'ណែនាំអ្នកជំងឺ', live: 'កែវឆ្លុះផ្ទាល់', library: 'បណ្ណាល័យ', install: 'ដំឡើងកម្មវិធី', account: 'គណនី', admin: 'អ្នកគ្រប់គ្រង',
+    patho: 'រោគសញ្ញា', patient: 'ណែនាំអ្នកជំងឺ', live: 'កែវឆ្លុះផ្ទាល់', library: 'បណ្ណាល័យ', install: 'ដំឡើងកម្មវិធី', account: 'គណនី', buy: 'ទិញ Premium', admin: 'អ្នកគ្រប់គ្រង',
     learn: 'សិក្សា', practise: 'អនុវត្ត', clinic: 'ក្នុងគ្លីនិក', settings: 'កម្មវិធីរបស់ខ្ញុំ',
     advance: 'ចូលទៅមុខ', withdraw: 'ដកថយ', rotL: 'បង្វិលឆ្វេង', rotR: 'បង្វិលស្តាំ', lever: 'ដងបញ្ជា', tipUp: 'ចុងកែវឡើង', tipDown: 'ចុងកែវចុះ',
     labels: 'ឈ្មោះ', compass: 'ទិសដៅ', vessels: 'មើលឆ្លុះជញ្ជាំង', breathing: 'ការដកដង្ហើម', sound: 'សំឡេង', cough: 'ក្អក', phonate: 'និយាយ «អ៊ី»',
@@ -24,7 +24,7 @@ window.I18N = {
   },
   fr: {
     home: 'Accueil', sim: 'Endoscope', atlas: 'Atlas', inspect: 'Inspection', ct: 'Du scanner à la bronche', nodes: 'Ganglions', variants: 'Variantes', games: 'Jeux', quiz: 'Quiz d\'anatomie', report: 'Compte rendu', edit: 'Relire et modifier', more: 'Plus', about: 'Aide',
-    patho: 'Pathologies', patient: 'Patient', live: 'Endoscope en direct', library: 'Bibliothèque', install: 'Installer', account: 'Compte', admin: 'Administration',
+    patho: 'Pathologies', patient: 'Patient', live: 'Endoscope en direct', library: 'Bibliothèque', install: 'Installer', account: 'Compte', buy: 'Obtenir Premium', admin: 'Administration',
     learn: 'Apprendre', practise: 'S\'entraîner', clinic: 'En clinique', settings: 'Mon application',
     advance: 'Avancer', withdraw: 'Reculer', rotL: 'Tourner à gauche', rotR: 'Tourner à droite', lever: 'Manette', tipUp: 'Béquiller en haut', tipDown: 'Béquiller en bas',
     labels: 'Noms', compass: 'Repères', vessels: 'Voir à travers la paroi', breathing: 'Respiration', sound: 'Son', cough: 'Toux', phonate: 'Dire « i »',
@@ -76,6 +76,9 @@ window.PHRASES = {
   'Quick phrases during the procedure': ['ឃ្លាខ្លីៗ ក្នុងពេលពិនិត្យ', 'Phrases utiles pendant l\'examen'], 'Show or play this to your patient before, during and after bronchoscopy.': ['បង្ហាញ ឬចាក់ឲ្យអ្នកជំងឺស្តាប់ មុន ក្នុងពេល និងក្រោយការឆ្លុះ។', 'À montrer ou faire écouter au patient avant, pendant et après l\'examen.'],
   'Books and documents': ['សៀវភៅ និងឯកសារ', 'Livres et documents'], 'Videos': ['វីដេអូ', 'Vidéos'], 'Nothing added yet.': ['មិនទាន់មានអ្វីបន្ថែមទេ។', 'Rien pour le moment.'], 'Suggested reading': ['សៀវភៅគួរអាន', 'Lecture conseillée'], 'Built-in anatomy games': ['ល្បែងកាយវិភាគក្នុងកម្មវិធី', 'Jeux d\'anatomie intégrés'],
   'Books, videos and games chosen by your course administrator.': ['សៀវភៅ វីដេអូ និងល្បែង ដែលគ្រូជ្រើសរើស។', 'Ressources choisies par votre enseignant.'],
+  'Pictures': ['រូបភាព', 'Images'], 'PDFs and documents': ['ឯកសារ PDF និងឯកសារផ្សេងៗ', 'PDF et documents'], 'Pictures, PDFs, videos and games chosen by your course administrator.': ['រូបភាព PDF វីដេអូ និងល្បែង ដែលគ្រូជ្រើសរើស។', 'Images, PDF, vidéos et jeux choisis par votre enseignant.'],
+  'Full size': ['ទំហំពេញ', 'Taille réelle'], 'Save original': ['រក្សាទុករូបដើម', 'Enregistrer l\'original'], 'Save a copy': ['រក្សាទុកច្បាប់ចម្លង', 'Enregistrer une copie'], 'Close': ['បិទ', 'Fermer'],
+  'Tap the picture to see it at full size.': ['ចុចលើរូប ដើម្បីមើលទំហំពេញ។', 'Touchez l\'image pour la voir en taille réelle.'],
   'Open': ['បើក', 'Ouvrir'], 'Play': ['លេង', 'Jouer'],
   'The link to share': ['តំណសម្រាប់ចែករំលែក', 'Le lien à partager'], 'Copy link': ['ចម្លងតំណ', 'Copier le lien'], 'Share': ['ចែករំលែក', 'Partager'], 'Install now': ['ដំឡើងឥឡូវ', 'Installer maintenant'], 'This device': ['ឧបករណ៍នេះ', 'Cet appareil'],
   'Android phone or tablet': ['ទូរស័ព្ទ ឬថេប្លេត Android', 'Téléphone ou tablette Android'], 'iPhone or iPad': ['iPhone ឬ iPad', 'iPhone ou iPad'], 'Windows, Mac or Linux computer': ['កុំព្យូទ័រ Windows, Mac ឬ Linux', 'Ordinateur Windows, Mac ou Linux'],
@@ -87,7 +90,26 @@ window.PHRASES = {
   'Learn the airway by playing. Turn the sound on.': ['រៀនផ្លូវដង្ហើមតាមការលេង។ សូមបើកសំឡេង។', 'Apprendre en jouant. Activez le son.'], 'Foreign Body Rescue': ['ជួយយកវត្ថុចម្លែកចេញ', 'Sauvetage : corps étranger'], 'Name That Opening': ['ដាក់ឈ្មោះប្រហោង', 'Nommez l\'orifice'], 'Clock Reflex': ['ទិសនាឡិកាលឿន', 'Réflexe horaire'],
   'Clinical questions': ['សំណួរគ្លីនិក', 'Questions cliniques'], '10 questions with explanations': ['១០ សំណួរ មានការពន្យល់', '10 questions expliquées'], 'Clock face': ['ទិសនាឡិកា', 'Repères horaires'], 'Segment names': ['ឈ្មោះកំណាត់', 'Noms des segments'], 'Label the tree: right': ['ដាក់ឈ្មោះ៖ ខាងស្តាំ', 'Légender l\'arbre : droit'], 'Label the tree: left': ['ដាក់ឈ្មោះ៖ ខាងឆ្វេង', 'Légender l\'arbre : gauche'], 'Review weak spots': ['រំលឹកចំណុចខ្សោយ', 'Revoir les points faibles'], 'Your scores': ['ពិន្ទុរបស់អ្នក', 'Vos scores'], 'Knowledge by lobe': ['ចំណេះដឹងតាមសន្លឹកសួត', 'Connaissances par lobe'],
   'Questions you get wrong come back sooner.': ['សំណួរដែលឆ្លើយខុស នឹងត្រឡប់មកឆាប់។', 'Les questions ratées reviennent plus vite.'],
-  'Install on a phone': ['ដំឡើងលើទូរស័ព្ទ', 'Installer sur un téléphone']
+  'Install on a phone': ['ដំឡើងលើទូរស័ព្ទ', 'Installer sur un téléphone'],
+  /* Buy page (draft wording, needs a native review) */
+  'Get premium': ['ទិញ Premium', 'Obtenir Premium'], 'Do you want premium?': ['តើអ្នកចង់បាន Premium ទេ?', 'Vous voulez Premium ?'],
+  'Make your account and pay. The administrator then opens it for you.': ['បង្កើតគណនី ហើយបង់ប្រាក់។ បន្ទាប់មកអ្នកគ្រប់គ្រងនឹងបើកគណនីឲ្យអ្នក។', 'Créez votre compte et payez. L\'administrateur l\'ouvre ensuite pour vous.'],
+  'More pictures (tumours, infections, rare airway diseases, after-treatment views), clinical cases and a timed practice exam.': ['រូបភាពច្រើនទៀត (ដុំមហារីក ការឆ្លង រោគកម្រនៃផ្លូវដង្ហើម រូបក្រោយព្យាបាល) ករណីព្យាបាល និងការប្រឡងហាត់ដែលមានកំណត់ពេល។', 'Plus d\'images (tumeurs, infections, maladies rares des voies aériennes, aspects après traitement), cas cliniques et examen blanc chronométré.'],
+  'You already have premium.': ['អ្នកមាន Premium រួចហើយ។', 'Vous avez déjà Premium.'], 'Account': ['គណនី', 'Compte'],
+  'You are signed in as the administrator. This is the page your buyers see.': ['អ្នកបានចូលជាអ្នកគ្រប់គ្រង។ នេះជាទំព័រដែលអ្នកទិញឃើញ។', 'Vous êtes connecté comme administrateur. Voici la page que voient vos acheteurs.'],
+  'Price': ['តម្លៃ', 'Prix'], 'Ask the course administrator for the price.': ['សូមសួរអ្នកគ្រប់គ្រងមុខវិជ្ជាអំពីតម្លៃ។', 'Demandez le prix à l\'administrateur du cours.'],
+  '1. Make your account': ['១. បង្កើតគណនីរបស់អ្នក', '1. Créez votre compte'],
+  'Choose your own username and password. They are not sent anywhere: this only makes a code to give to the administrator.': ['ជ្រើសរើសឈ្មោះ និងពាក្យសម្ងាត់ផ្ទាល់ខ្លួន។ វាមិនត្រូវបានផ្ញើទៅណាទេ គ្រាន់តែបង្កើតលេខកូដដើម្បីឲ្យអ្នកគ្រប់គ្រង។', 'Choisissez votre identifiant et votre mot de passe. Ils ne sont envoyés nulle part : cela crée seulement un code à remettre à l\'administrateur.'],
+  'Password (8 characters or more)': ['ពាក្យសម្ងាត់ (៨ តួអក្សរ ឬច្រើនជាងនេះ)', 'Mot de passe (8 caractères ou plus)'], 'Repeat password': ['វាយពាក្យសម្ងាត់ម្តងទៀត', 'Répéter le mot de passe'],
+  'Make my request code': ['បង្កើតលេខកូដស្នើសុំ', 'Créer mon code de demande'], 'Your request code': ['លេខកូដស្នើសុំរបស់អ្នក', 'Votre code de demande'],
+  'Copy code': ['ចម្លងលេខកូដ', 'Copier le code'], 'Share code': ['ចែករំលែកលេខកូដ', 'Partager le code'],
+  'Send this code to the administrator, together with your payment. Then wait for the message that your account is ready.': ['ផ្ញើលេខកូដនេះទៅអ្នកគ្រប់គ្រង ជាមួយការបង់ប្រាក់។ បន្ទាប់មករង់ចាំសារប្រាប់ថាគណនីរួចរាល់។', 'Envoyez ce code à l\'administrateur avec votre paiement, puis attendez le message indiquant que votre compte est prêt.'],
+  'Write your username and password on paper now. The administrator cannot see or recover your password.': ['សូមកត់ឈ្មោះ និងពាក្យសម្ងាត់លើក្រដាសឥឡូវនេះ។ អ្នកគ្រប់គ្រងមិនអាចមើល ឬស្តារពាក្យសម្ងាត់របស់អ្នកបានទេ។', 'Notez dès maintenant votre identifiant et votre mot de passe sur papier. L\'administrateur ne peut ni les voir ni les retrouver.'],
+  '2. Pay': ['២. បង់ប្រាក់', '2. Payer'], 'The administrator will tell you how to pay.': ['អ្នកគ្រប់គ្រងនឹងប្រាប់អ្នកពីរបៀបបង់ប្រាក់។', 'L\'administrateur vous dira comment payer.'],
+  '3. Open premium': ['៣. បើក Premium', '3. Ouvrir Premium'],
+  'After you pay, the administrator adds your account. When they tell you it is ready, close the app, open it again, and sign in with your username and password.': ['បន្ទាប់ពីបង់ប្រាក់ អ្នកគ្រប់គ្រងនឹងបន្ថែមគណនីរបស់អ្នក។ ពេលគេប្រាប់ថារួចរាល់ សូមបិទកម្មវិធី បើកម្តងទៀត ហើយចូលដោយឈ្មោះ និងពាក្យសម្ងាត់។', 'Après votre paiement, l\'administrateur ajoute votre compte. Quand il vous dit que c\'est prêt, fermez l\'application, rouvrez-la et connectez-vous.'],
+  'The request code does not contain your password, but treat it like one: send it only to the administrator in a private message, and choose a password you do not use anywhere else. For medical education only.': ['លេខកូដស្នើសុំមិនមានពាក្យសម្ងាត់របស់អ្នកទេ ប៉ុន្តែសូមរក្សាដូចពាក្យសម្ងាត់៖ ផ្ញើទៅអ្នកគ្រប់គ្រងតែម្នាក់ក្នុងសារឯកជន ហើយជ្រើសរើសពាក្យសម្ងាត់ដែលមិនប្រើកន្លែងផ្សេង។ សម្រាប់ការអប់រំវេជ្ជសាស្ត្រប៉ុណ្ណោះ។', 'Le code ne contient pas votre mot de passe, mais traitez-le comme tel : envoyez-le seulement à l\'administrateur en message privé et choisissez un mot de passe que vous n\'utilisez nulle part ailleurs. À but éducatif uniquement.'],
+  'The two passwords are not the same.': ['ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នាទេ។', 'Les deux mots de passe ne sont pas identiques.'], 'Working…': ['កំពុងដំណើរការ…', 'En cours…']
 };
 
 /* Translate page text as it appears, so every screen follows the chosen language. */

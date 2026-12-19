@@ -162,6 +162,7 @@
     ['library', 'M5 4h4v16H5zM11 4h4v16h-4zM17 5l3 .8-3 14-3-.8'],
     ['install', 'M12 3v12M8 11l4 4 4-4M5 21h14'],
     ['account', 'M12 12m-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M6.500 19c1-3 3-4 5.500-4s4.500 1 5.500 4'],
+    ['buy', 'M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z'],
     ['admin', 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4'],
     ['sim', 'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0'],
     ['atlas', 'M12 3v8M12 11l-5 5v5M12 11l5 5v5M7 16l-4 1M17 16l4 1'],
@@ -175,7 +176,7 @@
     ['edit', 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4'],
     ['about', 'M12 12m-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 11v6M12 7h.01']
   ];
-  const MENU = [['', ['home']], ['learn', ['patho', 'sim', 'atlas', 'inspect', 'nodes', 'variants', 'ct']], ['practise', ['quiz', 'games', 'library']], ['clinic', ['patient', 'live', 'report']], ['settings', ['account', 'admin', 'edit', 'install', 'about']]];
+  const MENU = [['', ['home']], ['learn', ['patho', 'sim', 'atlas', 'inspect', 'nodes', 'variants', 'ct']], ['practise', ['quiz', 'games', 'library']], ['clinic', ['patient', 'live', 'report']], ['settings', ['account', 'buy', 'admin', 'edit', 'install', 'about']]];
   const icon = d => s('svg', { viewBox: '0 0 24 24', class: 'ic', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, s('path', { d }));
   const navIcon = name => icon((NAV.find(n => n[0] === name) || NAV[0])[1]);
 
@@ -199,7 +200,7 @@
     const admin = !!(window.Auth && Auth.isAdmin());
     const side = document.getElementById('side'), bar = document.getElementById('bar');
     side.textContent = ''; bar.textContent = '';
-    side.append(...MENU.map(([group, names]) => [group ? h('b', { class: 'nav-group' }, t(group)) : null, names.filter(n => admin || (n !== 'admin' && n !== 'edit')).map(link)]));
+    side.append(...MENU.map(([group, names]) => [group ? h('b', { class: 'nav-group' }, t(group)) : null, names.filter(n => (admin || (n !== 'admin' && n !== 'edit')) && (n !== 'buy' || !(window.Auth && Auth.user()))).map(link)]));
     bar.append(...['home', 'patho', 'patient', 'sim'].map(link), h('button', { onclick: () => document.body.classList.toggle('menu-open') }, icon('M4 6h16M4 12h16M4 18h16'), h('span', {}, t('more'))));
     const tools = document.getElementById('tools');
     tools.textContent = '';

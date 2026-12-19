@@ -25,7 +25,7 @@
 
   function lockCard(text) {
     return h('div', { class: 'card lock' }, h('div', { class: 'lock-mark', 'aria-hidden': 'true' }, '🔒'), h('div', {}, h('h2', {}, 'Premium'), h('p', {}, text),
-      h('a', { class: 'btn accent', href: '#/account' }, 'Sign in')));
+      h('div', { class: 'row' }, h('a', { class: 'btn accent', href: '#/account' }, 'Sign in'), h('a', { class: 'btn', href: '#/buy' }, 'Get premium'))));
   }
 
   /* ---------- question runner ---------- */

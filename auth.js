@@ -3,6 +3,7 @@
 (function () {
   const enc = new TextEncoder(), dec = new TextDecoder();
   const ITER = 250000;
+  const REQUEST = 'DSB1.';
   const ADMIN_KEY = 'drshare-bronch-admin', SESSION = 'drshare-bronch-session', CONTENT = 'drshare-bronch-content', TEAM = 'drshare-bronch-team';
   const read = (store, key) => { try { return JSON.parse(store.getItem(key)); } catch (e) { return null; } };
   const write = (store, key, v) => { try { if (v === null) store.removeItem(key); else store.setItem(key, JSON.stringify(v)); return true; } catch (e) { return false; } };
@@ -99,6 +100,35 @@
       write(localStorage, TEAM, list);
     },
     removeMember(name) { write(localStorage, TEAM, Auth.team().filter(x => x.name !== name)); },
+
+    /* ---------- buying: the buyer makes a request code, the admin adds it after payment ----------
+       The code holds the username, a random salt and the key made from the password (never the password itself).
+       A code can only ever make a Premium member, never an administrator. */
+    async makeRequest(name, pass) {
+      name = name.trim();
+      if (name.length < 3 || name.length > 40) throw new Error('The username needs 3 to 40 characters.');
+      if (/[\u0000-\u001f\u007f]/.test(name)) throw new Error('The username has a character that is not allowed.');
+      if (pass.length < 8) throw new Error('The password needs at least 8 characters.');
+      const salt = random(16);
+      return REQUEST + b64(enc.encode(JSON.stringify({ n: name, s: b64(salt), b: b64(await derive(pass, salt)) })));
+    },
+    readRequest(code) {
+      const clean = String(code || '').replace(/\s+/g, '');
+      if (!clean.startsWith(REQUEST)) throw new Error('This is not a request code. It starts with ' + REQUEST);
+      let r;
+      try { r = JSON.parse(dec.decode(unb64(clean.slice(REQUEST.length)))); } catch (e) { throw new Error('The code is damaged. Ask the buyer to copy it again, all of it.'); }
+      let ok = r && typeof r.n === 'string' && r.n.trim().length >= 3 && r.n.length <= 40 && !/[\u0000-\u001f\u007f]/.test(r.n) && typeof r.s === 'string' && typeof r.b === 'string';
+      try { ok = ok && unb64(r.s).length === 16 && unb64(r.b).length === 32; } catch (e) { ok = false; }
+      if (!ok) throw new Error('The code is damaged. Ask the buyer to copy it again, all of it.');
+      return { name: r.n.trim(), salt: r.s, bits: r.b };
+    },
+    addFromRequest(code) {
+      const r = Auth.readRequest(code), list = Auth.team();
+      if (list.some(x => x.name.toLowerCase() === r.name.toLowerCase())) throw new Error('"' + r.name + '" is already a member. To replace it, remove that member first, or ask the buyer for a request with another username.');
+      list.push({ name: r.name, role: 'premium', salt: r.salt, bits: r.bits });
+      write(localStorage, TEAM, list);
+      return r.name;
+    },
     async buildMembersFile(data) {
       const list = Auth.team();
       if (!list.length) throw new Error('Add at least one member first.');
@@ -111,7 +141,7 @@
   };
 
   /* ---------- content added or edited by the admin ---------- */
-  const empty = () => ({ items: [], text: {}, hidden: [] });
+  const empty = () => ({ items: [], text: {}, hidden: [], shop: {} });
   let local = Object.assign(empty(), read(localStorage, CONTENT) || {});
   const published = () => Object.assign(empty(), window.PUBLISHED || {});
   function fileDb() {
@@ -135,6 +165,9 @@
     save() { return write(localStorage, CONTENT, local); },
     replace(data) { local = Object.assign(empty(), data); return Content.save(); },
     hidden: () => published().hidden.concat(local.hidden),
+    /* what the Buy page shows: price, how to pay, contact link (written by the admin, never invented) */
+    shop: () => Object.assign({}, published().shop, local.shop),
+    setShop(value) { local.shop = value; return Content.save(); },
     /* wording changes made by the admin: text['patho:tumour'] = {name:[..], clue:[..]} */
     text: key => Object.assign({}, published().text[key], local.text[key]),
     setText(key, value) { if (value) local.text[key] = value; else delete local.text[key]; return Content.save(); },
@@ -161,7 +194,7 @@
       const p = published(), items = new Map();
       p.items.concat(local.items.filter(x => !x.premium)).forEach(x => items.set(x.id, x));
       const hidden = [...new Set(Content.hidden())];
-      const out = { items: [...items.values()].filter(x => !hidden.includes(x.id) && !x.premium).map(x => Object.assign({}, x, { file: undefined })), text: Object.assign({}, p.text, local.text), hidden, cards: extra.cards, reviewed: extra.reviewed };
+      const out = { items: [...items.values()].filter(x => !hidden.includes(x.id) && !x.premium).map(x => Object.assign({}, x, { file: undefined })), text: Object.assign({}, p.text, local.text), hidden, shop: Content.shop(), cards: extra.cards, reviewed: extra.reviewed };
       return '/* Made by Admin > Members & publish. Free content that everyone sees. */\nwindow.PUBLISHED = ' + JSON.stringify(out) + ';\n';
     },
     premiumItems: () => local.items.filter(x => x.premium),
