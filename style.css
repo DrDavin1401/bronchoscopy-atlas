@@ -20,7 +20,7 @@ textarea { width: 100%; min-height: 84px; }
 
 .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: calc(8px + env(safe-area-inset-top)) 14px 8px; background: linear-gradient(100deg, #0b2a4a, #0d4a5c); color: #fff; box-shadow: 0 2px 12px #0003; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 700; letter-spacing: -.01em; min-width: 0; }
-.brand img { width: 34px; height: 34px; border-radius: 9px; box-shadow: 0 0 0 1px #ffffff40; }
+.brand img { width: 34px; height: 34px; border-radius: 9px; box-shadow: 0 0 0 1px #ffffff40; background: #fff; object-fit: contain; flex: none; }
 .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand small { display: block; font-size: 11.5px; font-weight: 500; line-height: 1.2; opacity: .75; overflow: hidden; text-overflow: ellipsis; }
 #tools { margin-left: auto; display: flex; gap: 6px; }
@@ -64,7 +64,9 @@ main { padding: 18px; max-width: 1180px; width: 100%; margin: 0 auto; }
 .hero { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; align-items: center; padding: 22px; border-radius: 20px; background: linear-gradient(135deg, #0b1f3a, #0d3b46); color: #eaf2fb; margin-bottom: 14px; }
 .hero h1 { font-size: 34px; } .hero .muted { color: #a9c4d6; }
 .host-line { display: flex; align-items: center; gap: 12px; margin: 10px 0 14px; } .host-line p { margin: 0; }
-.host-photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: center 20%; border: 2px solid var(--teal); flex: none; background: var(--panel2); }
+.host-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(440px, calc(100vw - 76px)); margin: 4px 0 14px; }
+.host-photos button { display: block; padding: 0; border: 2px solid #ffffff55; border-radius: 12px; overflow: hidden; background: var(--panel2); cursor: zoom-in; line-height: 0; }
+.host-photos img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 .kicker { color: #5eead4; font-weight: 700; margin: 0; letter-spacing: .08em; }
 .ring-box { display: grid; justify-items: center; gap: 4px; }
 .ring { width: 118px; height: 118px; }

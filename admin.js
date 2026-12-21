@@ -130,6 +130,7 @@
     document.addEventListener('keydown', onKey);
     document.body.append(box);
   }
+  window.zoomPicture = zoom; /* the Home page photos use the same viewer */
   function pictureBox(item) {
     const holder = h('div', { class: 'pic-box' });
     sources(item).then(s => {

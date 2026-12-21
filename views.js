@@ -92,6 +92,8 @@
       store.db.daily = today; store.save();
     });
     const link = (name, text) => h('a', { class: 'tile', href: '#/' + name }, navIcon(name), h('b', {}, t(name)), h('span', {}, text));
+    /* a conference photo on Home: tap it to see it big (same viewer as the picture library) */
+    const hostPhoto = (src, alt) => h('button', { type: 'button', 'aria-label': alt, onclick: () => (window.zoomPicture ? window.zoomPicture(src, alt) : window.open(src, '_blank', 'noopener')) }, h('img', { src, alt, width: 600, height: 400, onerror: e => { const b = e.target.closest('button'); if (b) b.remove(); } }));
     const scene = PatientScene.stage('insert');
     let turn = 0;
     const scenes = ['insert', 'consent', 'monitor', 'spray', 'cough', 'recover'];
@@ -99,7 +101,8 @@
     main.append(
       h('section', { class: 'hero' },
         h('div', {}, h('p', { class: 'kicker' }, 'Dr.Share'), h('h1', {}, 'Bronchoscopy Atlas'), h('p', {}, 'Know the airway before you enter it.'),
-          h('div', { class: 'host-line' }, h('img', { class: 'host-photo', src: 'host.jpg', alt: 'Dr. KHOEURN Davin', width: 72, height: 72, onerror: e => e.target.remove() }), h('p', { class: 'muted' }, 'Host: Dr. KHOEURN Davin, Pulmonologist')),
+          h('div', { class: 'host-line' }, h('p', { class: 'muted' }, 'Host: Dr. KHOEURN Davin, Pulmonologist')),
+          h('div', { class: 'host-photos' }, hostPhoto('conf1.jpg', 'Conference photo: Dr. KHOEURN Davin with colleagues'), hostPhoto('conf2.jpg', 'Conference photo: Dr. KHOEURN Davin with colleagues at the Cambodian Pulmonology Association backdrop')),
           h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/sim' }, t('openScope')), h('a', { class: 'btn accent', href: '#/games' }, t('games')))),
         h('div', { class: 'ring-box' }, ring, h('span', {}, t('mastered')))),
       h('section', { class: 'card promo' }, h('div', { class: 'promo-stage' }, scene.el),
