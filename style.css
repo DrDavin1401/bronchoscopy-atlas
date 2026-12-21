@@ -1,10 +1,12 @@
 /* Noto Sans Khmer (Khmer letters only), (c) The Noto Project Authors, SIL Open Font License 1.1: see NotoSansKhmer-LICENSE.txt */
 @font-face { font-family: "Noto Sans Khmer"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("NotoSansKhmer.woff2") format("woff2"); unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC; }
+/* Libre Baskerville (English and French letters), (c) The Libre Baskerville Project Authors, SIL Open Font License 1.1: see LibreBaskerville-OFL.txt */
+@font-face { font-family: "Libre Baskerville"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("LibreBaskerville.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 :root { --bg: #0a111f; --panel: #111c2f; --panel2: #1a2942; --line: #283a58; --text: #e8eef7; --muted: #9aabc4; --teal: #2dd4bf; --orange: #fb923c; --yellow: #facc15; --good: #22c55e; --bad: #ef4444; --shadow: 0 1px 2px #0005, 0 8px 24px #0004; color-scheme: dark; }
 :root[data-theme="light"] { --bg: #f3f6fa; --panel: #ffffff; --panel2: #eef3f9; --line: #d8e1ec; --text: #10233f; --muted: #55677f; --teal: #0b6e7f; --orange: #b4530a; --yellow: #8a5a00; --shadow: 0 1px 2px #10233f12, 0 8px 24px #10233f0f; color-scheme: light; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
-body { background: var(--bg); color: var(--text); font: 15px/1.6 "Noto Sans Khmer", Inter, "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", "Khmer UI", "Leelawadee UI", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+body { background: var(--bg); color: var(--text); font: 15px/1.6 "Libre Baskerville", "Noto Sans Khmer", Georgia, "Times New Roman", "Khmer UI", "Leelawadee UI", serif; -webkit-font-smoothing: antialiased; }
 :lang(km) body, body :lang(km) { line-height: 1.9; }
 a { color: var(--teal); }
 h1, h2, h3 { line-height: 1.35; margin: 0 0 8px; }
@@ -186,7 +188,7 @@ table.tests { width: 100%; border-collapse: collapse; font-size: 13.5px; } table
   #side { display: none; }
   body.menu-open #side { display: grid; grid-template-columns: 1fr 1fr; position: fixed; left: 8px; right: 8px; bottom: 72px; z-index: 40; border: 1px solid var(--line); border-radius: 16px; max-height: 70vh; overflow: auto; box-shadow: 0 10px 40px #000a; }
   #bar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; background: var(--panel); border-top: 1px solid var(--line); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
-  #bar a, #bar button { flex-direction: column; gap: 1px; font-size: 11px; padding: 5px 2px; min-height: 50px; }
+  #bar a, #bar button { flex-direction: column; gap: 1px; font-size: 11px; padding: 5px 2px; min-height: 50px; line-height: 1.2; text-align: center; justify-content: center; }
   #bar a.on { color: var(--teal); }
   main { padding: 12px 10px; }
   #foot { grid-column: 1; padding-bottom: 82px; }
