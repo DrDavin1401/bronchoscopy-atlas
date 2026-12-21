@@ -102,7 +102,7 @@
       h('section', { class: 'hero' },
         h('div', {}, h('p', { class: 'kicker' }, 'Dr.Share'), h('h1', {}, 'Bronchoscopy Atlas'), h('p', {}, 'Know the airway before you enter it.'),
           h('div', { class: 'host-line' }, h('p', { class: 'muted' }, 'Host: Dr. KHOEURN Davin, Pulmonologist')),
-          h('div', { class: 'host-photos' }, hostPhoto('conf1.jpg', 'Conference photo: Dr. KHOEURN Davin with colleagues'), hostPhoto('conf2.jpg', 'Conference photo: Dr. KHOEURN Davin with colleagues at the Cambodian Pulmonology Association backdrop')),
+          h('div', { class: 'host-photos' }, hostPhoto('conf1.jpg', 'Conference photo: Dr. KHOEURN Davin with colleagues'), hostPhoto('conf2.jpg', 'Conference photo: Dr. KHOEURN Davin with colleagues at the Cambodian Pulmonology Association backdrop'), hostPhoto('conf3.jpg', 'Conference photo: a colleague holding the Cambodian Pulmonology Association sign')),
           h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/sim' }, t('openScope')), h('a', { class: 'btn accent', href: '#/games' }, t('games')))),
         h('div', { class: 'ring-box' }, ring, h('span', {}, t('mastered')))),
       h('section', { class: 'card promo' }, h('div', { class: 'promo-stage' }, scene.el),
