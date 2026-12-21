@@ -486,6 +486,7 @@
   /* ---------- orientation rules (own summary; credit to LITFL at the bottom) ---------- */
   views.orient = main => {
     const list = (tag, items) => h(tag, {}, items.map(x => h('li', {}, x)));
+    const facts = rows => h('ul', {}, rows.map(([a, b]) => h('li', {}, h('b', {}, a), h('br'), b)));
     main.append(head(t('orient'), 'Five rules that stop you getting lost in the airway.'),
       h('div', { class: 'row' }, h('span', { class: 'tag draft' }, t('draft'))),
       h('div', { class: 'card' }, h('h2', {}, 'Five rules'), list('ol', [
@@ -515,6 +516,20 @@
         h('h3', {}, 'If the patient is intubated'),
         h('p', {}, 'These landmarks are hidden. You see the inside of the tube instead: a clear plastic lumen, sometimes depth markings, and the Murphy eye near the tip.'),
         h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/atlas/larynx' }, 'Open the larynx in the atlas'))),
+      h('div', { class: 'card' }, h('h2', {}, 'The trachea at a glance'), list('ul', [
+        'It runs from the cricoid cartilage to the carina.',
+        'In adults it is about 10 to 12 cm long and has about 16 to 20 cartilage rings.',
+        'For the bronchoscopist four things matter: cartilage in front, membrane behind, a slight lean to the right near the carina, and movement with breathing and cough.',
+        'The back wall moves in a little when the patient breathes out. Too much collapse is abnormal and can mean tracheobronchomalacia or excessive dynamic airway collapse.',
+        'A tracheal bronchus (“pig bronchus”) leaves the trachea above the carina and usually supplies part of the right upper lobe. It is found in about 0.1 to 2% of people, usually by chance. It matters for tube position, one-lung ventilation and navigation.']),
+        h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/atlas/trachea' }, 'Open the trachea in the atlas'))),
+      h('div', { class: 'card' }, h('h2', {}, 'What lies next to the trachea'), facts([
+        ['In front of the upper chest trachea', 'The brachiocephalic artery crosses in front of it. The brachiocephalic vein passes in front of it in the upper mediastinum.'],
+        ['Around the lower trachea', 'The aortic arch lies in front and to the left. The superior vena cava lies in front of and beside the right side. The pulmonary trunk lies in front of the lower trachea and the carina.'],
+        ['Along the sides', 'The recurrent laryngeal nerves run along both sides. The thyroid lobes lie either side of the upper trachea.'],
+        ['In the neck, in front', 'The thyroid isthmus crosses the 2nd to 4th tracheal rings. The inferior thyroid veins run down in front of the upper trachea. A thyroid ima artery, when present, runs up the front.'],
+        ['Behind the trachea', 'The oesophagus.']]),
+        h('p', {}, 'Goitre, tumours, enlarged nodes, scarring, past surgery and enlarged vessels (such as an aneurysm or SVC obstruction) can squeeze or distort the airway.')),
       h('div', { class: 'card' }, h('h2', {}, 'Landmarks that help'), list('ul', [
         'Bronchus intermedius: the front wall leads to the middle lobe and the back wall to the lower lobe.',
         'The superior segment of each lower lobe opens at the back.',
@@ -530,6 +545,17 @@
           ['Fixed carina', 'Infiltrative disease.'],
           ['Shifted carina', 'Loss of lung volume, or the mediastinum displaced to one side.']].map(([a, b]) => h('li', {}, h('b', {}, a), h('br'), b))),
         h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/variants/wide' }, 'See a widened carina (simulation)'))),
+      h('div', { class: 'card' }, h('h2', {}, 'What lies around the carina'), facts([
+        ['In front of the carina', 'The pulmonary trunk and the origins of the right and left pulmonary arteries.'],
+        ['Behind the carina', 'The oesophagus and the descending thoracic aorta.'],
+        ['Below the carina', 'The subcarinal space (station 7), one of the most often sampled node stations. The left atrium lies below it.'],
+        ['To the right of the carina', 'The arch of the azygos vein and the right paratracheal nodes.'],
+        ['To the left of the carina', 'The aortic arch, the aortopulmonary window and the left paratracheal nodes.']]),
+        h('h3', {}, 'Vessel landmarks'), list('ul', [
+          'The azygos vein arches over the right main bronchus before it joins the superior vena cava. It is a landmark for station 4R.',
+          'The aortopulmonary window lies between the aortic arch and the left pulmonary artery. It holds stations 5 and 6.',
+          'The left pulmonary artery passes above the left main bronchus. The right pulmonary artery lies in front of the right main bronchus.']),
+        h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/nodes' }, t('nodes')))),
       h('div', { class: 'card warn' }, h('h2', {}, 'If you are lost'), list('ol', [
         'Stop. Do not push the scope further.',
         'Go back to the main carina if you need to.',
