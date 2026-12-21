@@ -502,6 +502,16 @@
         'The superior segment of each lower lobe opens at the back.',
         'The lingula is the left-sided partner of the middle lobe. Its two segments are superior and inferior, not lateral and medial.',
         'In the left upper lobe the apical and posterior openings are often joined into one.'])),
+      h('div', { class: 'card warn' }, h('h2', {}, 'Carina red flags'),
+        h('p', {}, 'A normal main carina is a sharp edge between the two main bronchi.'),
+        h('p', { class: 'muted small' }, 'These are clues, not diagnoses.'),
+        h('ul', {}, [
+          ['Widened carinal angle', 'Enlarged subcarinal nodes, or other disease outside the airway.'],
+          ['Blunted carina', 'Possible malignancy.'],
+          ['Distorted anatomy', 'A mediastinal mass.'],
+          ['Fixed carina', 'Infiltrative disease.'],
+          ['Shifted carina', 'Loss of lung volume, or the mediastinum displaced to one side.']].map(([a, b]) => h('li', {}, h('b', {}, a), h('br'), b))),
+        h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/variants/wide' }, 'See a widened carina (simulation)'))),
       h('div', { class: 'card warn' }, h('h2', {}, 'If you are lost'), list('ol', [
         'Stop. Do not push the scope further.',
         'Go back to the main carina if you need to.',
