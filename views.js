@@ -535,6 +535,25 @@
         'Go back to the main carina if you need to.',
         'Check the picture again: cartilage in front, flat muscle wall behind.',
         'Move forward slowly and name each landmark as you pass it.'])),
+      h('div', { class: 'card' }, h('h2', {}, 'Common ICU bronchoscopy targets'),
+        h('p', {}, 'Most ICU bronchoscopies look for secretions, aspiration, bleeding or an airway problem. Knowing the usual sites helps you search efficiently.'),
+        h('ul', {}, [
+          ['Aspiration', 'Right lower lobe, bronchus intermedius and the dependent segments.', 'Find and clear the aspirated material, and see how far it has spread.'],
+          ['Mucus and secretions', 'Bronchus intermedius, right middle lobe and the lower lobes.', 'Find and remove the plugs, and check for collapse beyond them.'],
+          ['Haemoptysis (coughing up blood)', 'It can come from any lung, lobe or segment.', 'Pin down the bleeding lung, lobe and segment before any further intervention.'],
+          ['Difficult airway assessment', 'Vocal cords, subglottic region, trachea and main bronchi.', 'Look for obstruction, narrowing, injury or distorted anatomy.']
+        ].map(([a, b, c]) => h('li', {}, h('b', {}, a), h('br'), b, h('br'), h('span', { class: 'muted' }, c))))),
+      h('div', { class: 'card' }, h('h2', {}, 'Which anatomy matters for each procedure'),
+        h('ul', {}, [
+          ['Intubation', 'Epiglottis, cords and cricoid.'],
+          ['Tracheostomy placement', 'Cricoid and tracheal rings.'],
+          ['Foreign body removal', 'Right main bronchus and bronchus intermedius.'],
+          ['EBUS-guided needle sampling (EBUS-TBNA)', 'Carina and nodes at stations 4R, 4L, 7, 10 and 11.'],
+          ['Transbronchial lung biopsy', 'Segmental bronchi.'],
+          ['Endobronchial biopsy (airway wall)', 'Carinae and visible lesions.'],
+          ['Bronchial blocker placement', 'Main bronchi and lobar openings.']
+        ].map(([a, b]) => h('li', {}, h('b', {}, a), h('br'), b))),
+        h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/nodes' }, t('nodes')))),
       h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/sim' }, 'Practise in the scope'), h('a', { class: 'btn', href: '#/inspect' }, t('inspect')), h('a', { class: 'btn', href: '#/variants' }, t('variants'))),
       h('div', { class: 'card' }, h('h3', {}, 'Further reading'),
         h('p', { 'data-notr': true }, 'Nickson C. Anatomy for bronchoscopy. LITFL (Life in the Fast Lane), Critical Care Compendium, 10 July 2026.'),
