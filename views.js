@@ -497,6 +497,24 @@
       h('div', { class: 'card' }, h('h2', {}, 'Usual order of the examination'), h('p', { class: 'muted small' }, 'Most examinations follow this order. Local practice may differ.'), list('ol', [
         'Vocal cords (if not intubated)', 'Trachea', 'Carina', 'Right main bronchus', 'Right upper lobe', 'Bronchus intermedius', 'Right middle lobe', 'Right lower lobe',
         'Left main bronchus', 'Left upper lobe', 'Lingula', 'Left lower lobe'])),
+      h('div', { class: 'card' }, h('h2', {}, 'Upper airway and larynx'),
+        h('p', {}, 'When secretions, blood or odd anatomy hide the landmarks, follow this route: uvula, epiglottis, larynx.'),
+        h('h3', {}, 'The laryngeal inlet is framed by'), list('ul', [
+          'The epiglottis in front.',
+          'The arytenoids, with the notch between them, at the back.',
+          'The aryepiglottic folds at the sides.']),
+        h('h3', {}, 'Landmarks on the way down'), list('ul', [
+          'The vallecula is the pocket in front of the epiglottis. In laryngoscopy the blade tip sits there and lifts the epiglottis to show the cords.',
+          'The vocal cords form the glottis and divide the upper airway from the lower airway. Unless they are paralysed, they open and close, and the scope has to pass through them.',
+          'The cricoid cartilage lies just below the cords and above the first tracheal ring. It is the only complete cartilage ring in the airway.',
+          'The cricothyroid membrane lies in front, between the cricoid and thyroid cartilages.']),
+        h('h3', {}, 'Common normal variants'), list('ul', [
+          'An omega-shaped epiglottis.',
+          'Prominent arytenoids.',
+          'Differences in the size of the glottis.']),
+        h('h3', {}, 'If the patient is intubated'),
+        h('p', {}, 'These landmarks are hidden. You see the inside of the tube instead: a clear plastic lumen, sometimes depth markings, and the Murphy eye near the tip.'),
+        h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/atlas/larynx' }, 'Open the larynx in the atlas'))),
       h('div', { class: 'card' }, h('h2', {}, 'Landmarks that help'), list('ul', [
         'Bronchus intermedius: the front wall leads to the middle lobe and the back wall to the lower lobe.',
         'The superior segment of each lower lobe opens at the back.',
