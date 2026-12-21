@@ -1,7 +1,7 @@
 /* Words in English, Khmer and French. Khmer and French wording needs a native medical review. */
 window.I18N = {
   en: {
-    home: 'Home', sim: 'Scope', atlas: 'Atlas', inspect: 'Inspection', ct: 'CT to scope', nodes: 'Lymph nodes', variants: 'Variants', games: 'Games', quiz: 'Anatomy quiz', report: 'Report', edit: 'Review & edit', more: 'More', about: 'Help',
+    home: 'Home', orient: 'Orientation', sim: 'Scope', atlas: 'Atlas', inspect: 'Inspection', ct: 'CT to scope', nodes: 'Lymph nodes', variants: 'Variants', games: 'Games', quiz: 'Anatomy quiz', report: 'Report', edit: 'Review & edit', more: 'More', about: 'Help',
     patho: 'Pathology', patient: 'Patient guide', live: 'Live scope', library: 'Library', install: 'Install app', account: 'Account', buy: 'Get premium', admin: 'Admin',
     learn: 'Learn', practise: 'Practise', clinic: 'In the clinic', settings: 'My app',
     advance: 'Advance', withdraw: 'Withdraw', rotL: 'Rotate left', rotR: 'Rotate right', lever: 'Lever', tipUp: 'Tip up', tipDown: 'Tip down',
@@ -12,7 +12,7 @@ window.I18N = {
     language: 'Language', theme: 'Light / dark', disclaimer: 'For medical education only. Not a substitute for supervised bronchoscopy training or clinical judgement.'
   },
   km: {
-    home: 'ទំព័រដើម', sim: 'កែវឆ្លុះ', atlas: 'ផែនទីកាយវិភាគ', inspect: 'ការពិនិត្យតាមលំដាប់', ct: 'ពី CT ទៅកែវឆ្លុះ', nodes: 'កូនកណ្ដុរ', variants: 'ទម្រង់ខុសប្លែក', games: 'ល្បែង', quiz: 'តេស្តកាយវិភាគ', report: 'របាយការណ៍', edit: 'ពិនិត្យ និងកែ', more: 'ផ្សេងៗ', about: 'ជំនួយ',
+    home: 'ទំព័រដើម', orient: 'ការកំណត់ទិស', sim: 'កែវឆ្លុះ', atlas: 'ផែនទីកាយវិភាគ', inspect: 'ការពិនិត្យតាមលំដាប់', ct: 'ពី CT ទៅកែវឆ្លុះ', nodes: 'កូនកណ្ដុរ', variants: 'ទម្រង់ខុសប្លែក', games: 'ល្បែង', quiz: 'តេស្តកាយវិភាគ', report: 'របាយការណ៍', edit: 'ពិនិត្យ និងកែ', more: 'ផ្សេងៗ', about: 'ជំនួយ',
     patho: 'រោគសញ្ញា', patient: 'ណែនាំអ្នកជំងឺ', live: 'កែវឆ្លុះផ្ទាល់', library: 'បណ្ណាល័យ', install: 'ដំឡើងកម្មវិធី', account: 'គណនី', buy: 'ទិញ Premium', admin: 'អ្នកគ្រប់គ្រង',
     learn: 'សិក្សា', practise: 'អនុវត្ត', clinic: 'ក្នុងគ្លីនិក', settings: 'កម្មវិធីរបស់ខ្ញុំ',
     advance: 'ចូលទៅមុខ', withdraw: 'ដកថយ', rotL: 'បង្វិលឆ្វេង', rotR: 'បង្វិលស្តាំ', lever: 'ដងបញ្ជា', tipUp: 'ចុងកែវឡើង', tipDown: 'ចុងកែវចុះ',
@@ -23,7 +23,7 @@ window.I18N = {
     language: 'ភាសា', theme: 'ភ្លឺ / ងងឹត', disclaimer: 'សម្រាប់ការអប់រំវេជ្ជសាស្ត្រប៉ុណ្ណោះ។ មិនជំនួសការបណ្តុះបណ្តាលដោយមានគ្រូ ឬការវិនិច្ឆ័យគ្លីនិកឡើយ។'
   },
   fr: {
-    home: 'Accueil', sim: 'Endoscope', atlas: 'Atlas', inspect: 'Inspection', ct: 'Du scanner à la bronche', nodes: 'Ganglions', variants: 'Variantes', games: 'Jeux', quiz: 'Quiz d\'anatomie', report: 'Compte rendu', edit: 'Relire et modifier', more: 'Plus', about: 'Aide',
+    home: 'Accueil', orient: 'Orientation', sim: 'Endoscope', atlas: 'Atlas', inspect: 'Inspection', ct: 'Du scanner à la bronche', nodes: 'Ganglions', variants: 'Variantes', games: 'Jeux', quiz: 'Quiz d\'anatomie', report: 'Compte rendu', edit: 'Relire et modifier', more: 'Plus', about: 'Aide',
     patho: 'Pathologies', patient: 'Patient', live: 'Endoscope en direct', library: 'Bibliothèque', install: 'Installer', account: 'Compte', buy: 'Obtenir Premium', admin: 'Administration',
     learn: 'Apprendre', practise: 'S\'entraîner', clinic: 'En clinique', settings: 'Mon application',
     advance: 'Avancer', withdraw: 'Reculer', rotL: 'Tourner à gauche', rotR: 'Tourner à droite', lever: 'Manette', tipUp: 'Béquiller en haut', tipDown: 'Béquiller en bas',
@@ -111,6 +111,35 @@ window.PHRASES = {
   'The request code does not contain your password, but treat it like one: send it only to the administrator in a private message, and choose a password you do not use anywhere else. For medical education only.': ['លេខកូដស្នើសុំមិនមានពាក្យសម្ងាត់របស់អ្នកទេ ប៉ុន្តែសូមរក្សាដូចពាក្យសម្ងាត់៖ ផ្ញើទៅអ្នកគ្រប់គ្រងតែម្នាក់ក្នុងសារឯកជន ហើយជ្រើសរើសពាក្យសម្ងាត់ដែលមិនប្រើកន្លែងផ្សេង។ សម្រាប់ការអប់រំវេជ្ជសាស្ត្រប៉ុណ្ណោះ។', 'Le code ne contient pas votre mot de passe, mais traitez-le comme tel : envoyez-le seulement à l\'administrateur en message privé et choisissez un mot de passe que vous n\'utilisez nulle part ailleurs. À but éducatif uniquement.'],
   'Open on EM-consulte': ['បើកនៅ EM-consulte', 'Ouvrir sur EM-consulte'],
   'The publisher lists it as a free article (a free EM-consulte account may be needed). The book is protected by copyright and is not included here.': ['អ្នកបោះពុម្ពចុះបញ្ជីថាជាអត្ថបទឥតគិតថ្លៃ (ប្រហែលត្រូវមានគណនី EM-consulte ឥតគិតថ្លៃ)។ សៀវភៅនេះមានការការពារកម្មសិទ្ធិបញ្ញា ហើយមិនរួមបញ្ចូលនៅទីនេះទេ។', 'L\'éditeur le propose comme article gratuit (un compte EM-consulte gratuit peut être nécessaire). Le livre est protégé par le droit d\'auteur et n\'est pas inclus ici.'],
+  'Compass, D-shape and what to do when lost': ['ទិសដៅ រាងអក្សរ D និងអ្វីដែលត្រូវធ្វើពេលវង្វេង', 'La boussole, la forme en D et que faire quand on est perdu'],
+  'Five rules that stop you getting lost in the airway.': ['ច្បាប់ប្រាំយ៉ាង ដែលជួយកុំឲ្យវង្វេងក្នុងផ្លូវដង្ហើម។', 'Cinq règles pour ne pas se perdre dans les bronches.'],
+  'Five rules': ['ច្បាប់ប្រាំយ៉ាង', 'Cinq règles'],
+  'The carina is your compass. When in doubt, go back to it.': ['ការីណាជាទិសដៅរបស់អ្នក។ ពេលសង្ស័យ សូមត្រឡប់ទៅកាន់ការីណាវិញ។', 'La carène est votre boussole. Dans le doute, revenez-y.'],
+  'The trachea is D-shaped: cartilage rings at the front, a flat muscular wall at the back with long stripes.': ['បំពង់ខ្យល់មានរាងអក្សរ D៖ ក្រវាត់ឆ្អឹងខ្ចីនៅខាងមុខ ហើយជញ្ជាំងសាច់ដុំរាបស្មើមានឆ្នូតបណ្តោយនៅខាងក្រោយ។', 'La trachée a la forme d\'un D : des anneaux de cartilage devant, une paroi musculaire plate derrière, avec de longues stries.'],
+  'Upper lobe bronchi leave upward. Lower lobe bronchi leave downward.': ['ទងសួតផ្លែលើចេញទៅលើ។ ទងសួតផ្លែក្រោមចេញទៅក្រោម។', 'Les bronches des lobes supérieurs partent vers le haut, celles des lobes inférieurs vers le bas.'],
+  'The right main bronchus is shorter, wider and more vertical. The left is longer, narrower and more horizontal.': ['ទងសួតធំខាងស្តាំខ្លីជាង ធំទូលាយជាង និងឈរត្រង់ជាង។ ខាងឆ្វេងវែងជាង តូចជាង និងផ្ដេកជាង។', 'La bronche souche droite est plus courte, plus large et plus verticale. La gauche est plus longue, plus étroite et plus horizontale.'],
+  'Normal variation is common. Many odd-looking branches are normal.': ['ភាពខុសគ្នាធម្មតាមានញឹកញាប់។ មែកដែលមើលទៅចម្លែកច្រើនតែជារឿងធម្មតា។', 'Les variantes normales sont fréquentes. Beaucoup de branches d\'aspect inhabituel sont normales.'],
+  'Usual order of the examination': ['លំដាប់ធម្មតានៃការពិនិត្យ', 'Ordre habituel de l\'examen'],
+  'Most examinations follow this order. Local practice may differ.': ['ការពិនិត្យភាគច្រើនធ្វើតាមលំដាប់នេះ។ ការអនុវត្តក្នុងមូលដ្ឋានអាចខុសគ្នា។', 'La plupart des examens suivent cet ordre. La pratique locale peut différer.'],
+  'Vocal cords (if not intubated)': ['ខ្សែសំឡេង (បើមិនបានដាក់បំពង់)', 'Cordes vocales (si le patient n\'est pas intubé)'],
+  'Trachea': ['បំពង់ខ្យល់', 'Trachée'], 'Carina': ['ការីណា', 'Carène'],
+  'Right main bronchus': ['ទងសួតធំខាងស្តាំ', 'Bronche souche droite'], 'Right upper lobe': ['ផ្លែលើខាងស្តាំ', 'Lobe supérieur droit'],
+  'Bronchus intermedius': ['ទងសួតកណ្ដាល', 'Bronche intermédiaire'], 'Right middle lobe': ['ផ្លែកណ្ដាលខាងស្តាំ', 'Lobe moyen'], 'Right lower lobe': ['ផ្លែក្រោមខាងស្តាំ', 'Lobe inférieur droit'],
+  'Left main bronchus': ['ទងសួតធំខាងឆ្វេង', 'Bronche souche gauche'], 'Left upper lobe': ['ផ្លែលើខាងឆ្វេង', 'Lobe supérieur gauche'], 'Lingula': ['លីងគុយឡា', 'Lingula'], 'Left lower lobe': ['ផ្លែក្រោមខាងឆ្វេង', 'Lobe inférieur gauche'],
+  'Landmarks that help': ['ចំណុចសម្គាល់ដែលជួយ', 'Repères utiles'],
+  'Bronchus intermedius: the front wall leads to the middle lobe and the back wall to the lower lobe.': ['ទងសួតកណ្ដាល៖ ជញ្ជាំងខាងមុខនាំទៅផ្លែកណ្ដាល ហើយជញ្ជាំងខាងក្រោយនាំទៅផ្លែក្រោម។', 'Bronche intermédiaire : la paroi antérieure mène au lobe moyen et la paroi postérieure au lobe inférieur.'],
+  'The superior segment of each lower lobe opens at the back.': ['កំណាត់លើនៃផ្លែក្រោមនីមួយៗបើកនៅខាងក្រោយ។', 'Le segment supérieur de chaque lobe inférieur s\'ouvre en arrière.'],
+  'The lingula is the left-sided partner of the middle lobe. Its two segments are superior and inferior, not lateral and medial.': ['លីងគុយឡាជាគូរបស់ផ្លែកណ្ដាលខាងឆ្វេង។ កំណាត់ទាំងពីររបស់វាជាកំណាត់លើ និងកំណាត់ក្រោម មិនមែនខាងក្រៅ និងខាងក្នុងទេ។', 'La lingula est l\'équivalent gauche du lobe moyen. Ses deux segments sont supérieur et inférieur, et non latéral et médial.'],
+  'In the left upper lobe the apical and posterior openings are often joined into one.': ['នៅផ្លែលើខាងឆ្វេង ច្រកកំពូល និងច្រកក្រោយច្រើនតែរួមជាមួយគ្នាមួយ។', 'Dans le lobe supérieur gauche, les orifices apical et postérieur sont souvent réunis en un seul.'],
+  'If you are lost': ['បើអ្នកវង្វេង', 'Si vous êtes perdu'],
+  'Stop. Do not push the scope further.': ['ឈប់។ កុំរុញកែវឆ្លុះទៅមុខទៀត។', 'Arrêtez. Ne poussez pas l\'endoscope plus loin.'],
+  'Go back to the main carina if you need to.': ['ត្រឡប់ទៅការីណាធំវិញ បើចាំបាច់។', 'Revenez à la carène principale si nécessaire.'],
+  'Check the picture again: cartilage in front, flat muscle wall behind.': ['មើលរូបម្តងទៀត៖ ឆ្អឹងខ្ចីនៅខាងមុខ ជញ្ជាំងសាច់ដុំរាបស្មើនៅខាងក្រោយ។', 'Revérifiez l\'image : cartilage devant, paroi musculaire plate derrière.'],
+  'Move forward slowly and name each landmark as you pass it.': ['ទៅមុខយឺតៗ ហើយហៅឈ្មោះចំណុចសម្គាល់នីមួយៗពេលអ្នកឆ្លងកាត់។', 'Avancez lentement et nommez chaque repère au passage.'],
+  'Practise in the scope': ['អនុវត្តក្នុងកែវឆ្លុះ', 'S\'exercer à l\'endoscope'],
+  'Further reading': ['អានបន្ថែម', 'Pour aller plus loin'],
+  'These notes are short summaries written for this app. They do not include the article\'s text or pictures. The article is published by LITFL under a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 licence.': ['កំណត់ចំណាំទាំងនេះជាសេចក្តីសង្ខេបខ្លីៗ ដែលសរសេរសម្រាប់កម្មវិធីនេះ។ វាមិនរួមបញ្ចូលអត្ថបទ ឬរូបភាពរបស់អត្ថបទនោះទេ។ អត្ថបទនេះបោះពុម្ពដោយ LITFL ក្រោមអាជ្ញាប័ណ្ណ Creative Commons Attribution-NonCommercial-ShareAlike 4.0។', 'Ces notes sont de courts résumés rédigés pour cette application. Elles ne reprennent ni le texte ni les images de l\'article. L\'article est publié par LITFL sous licence Creative Commons Attribution - Pas d\'utilisation commerciale - Partage dans les mêmes conditions 4.0.'],
+  'Open the article on LITFL': ['បើកអត្ថបទនៅ LITFL', 'Ouvrir l\'article sur LITFL'],
   'The two passwords are not the same.': ['ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នាទេ។', 'Les deux mots de passe ne sont pas identiques.'], 'Working…': ['កំពុងដំណើរការ…', 'En cours…']
 };
 

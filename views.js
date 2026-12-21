@@ -111,7 +111,7 @@
       h('section', { class: 'card daily' }, h('div', {}, h('h2', {}, t('daily')), h('p', {}, q.text), answer), dial),
       h('div', { class: 'tiles' },
         link('patho', 'Pictures, quizzes and cases'), link('patient', 'Words and audio in three languages'), link('live', 'Show a real scope picture beside the map'), link('library', 'Books, videos and games'), link('install', 'On phone, tablet and computer'),
-        link('sim', 'Drive from the mouth to every segment'), link('games', 'Rescue, speed naming, clock reflex'), link('atlas', 'Route, view and relations'),
+        link('orient', 'Compass, D-shape and what to do when lost'), link('sim', 'Drive from the mouth to every segment'), link('games', 'Rescue, speed naming, clock reflex'), link('atlas', 'Route, view and relations'),
         link('inspect', 'Never miss a segment'), link('nodes', 'IASLC stations and EBUS reach'), link('ct', 'Follow the bronchus to the lesion'),
         link('variants', 'Variants and abnormal airways'), link('quiz', 'Test and review weak spots'), link('report', 'Structured airway report')));
     return () => { clearInterval(rotate); scene.stop(); };
@@ -481,6 +481,37 @@
       group('variant', 'Anatomical variants'), group('abnormal', 'Abnormal appearances'), group('normal', 'Compare'), info, host);
     show(LEARN.variants.find(v => v.id === arg) || LEARN.variants[1]);
     return () => { if (sim) sim.close(); };
+  };
+
+  /* ---------- orientation rules (own summary; credit to LITFL at the bottom) ---------- */
+  views.orient = main => {
+    const list = (tag, items) => h(tag, {}, items.map(x => h('li', {}, x)));
+    main.append(head(t('orient'), 'Five rules that stop you getting lost in the airway.'),
+      h('div', { class: 'row' }, h('span', { class: 'tag draft' }, t('draft'))),
+      h('div', { class: 'card' }, h('h2', {}, 'Five rules'), list('ol', [
+        'The carina is your compass. When in doubt, go back to it.',
+        'The trachea is D-shaped: cartilage rings at the front, a flat muscular wall at the back with long stripes.',
+        'Upper lobe bronchi leave upward. Lower lobe bronchi leave downward.',
+        'The right main bronchus is shorter, wider and more vertical. The left is longer, narrower and more horizontal.',
+        'Normal variation is common. Many odd-looking branches are normal.'])),
+      h('div', { class: 'card' }, h('h2', {}, 'Usual order of the examination'), h('p', { class: 'muted small' }, 'Most examinations follow this order. Local practice may differ.'), list('ol', [
+        'Vocal cords (if not intubated)', 'Trachea', 'Carina', 'Right main bronchus', 'Right upper lobe', 'Bronchus intermedius', 'Right middle lobe', 'Right lower lobe',
+        'Left main bronchus', 'Left upper lobe', 'Lingula', 'Left lower lobe'])),
+      h('div', { class: 'card' }, h('h2', {}, 'Landmarks that help'), list('ul', [
+        'Bronchus intermedius: the front wall leads to the middle lobe and the back wall to the lower lobe.',
+        'The superior segment of each lower lobe opens at the back.',
+        'The lingula is the left-sided partner of the middle lobe. Its two segments are superior and inferior, not lateral and medial.',
+        'In the left upper lobe the apical and posterior openings are often joined into one.'])),
+      h('div', { class: 'card warn' }, h('h2', {}, 'If you are lost'), list('ol', [
+        'Stop. Do not push the scope further.',
+        'Go back to the main carina if you need to.',
+        'Check the picture again: cartilage in front, flat muscle wall behind.',
+        'Move forward slowly and name each landmark as you pass it.'])),
+      h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/sim' }, 'Practise in the scope'), h('a', { class: 'btn', href: '#/inspect' }, t('inspect')), h('a', { class: 'btn', href: '#/variants' }, t('variants'))),
+      h('div', { class: 'card' }, h('h3', {}, 'Further reading'),
+        h('p', { 'data-notr': true }, 'Nickson C. Anatomy for bronchoscopy. LITFL (Life in the Fast Lane), Critical Care Compendium, 10 July 2026.'),
+        h('p', { class: 'muted small' }, 'These notes are short summaries written for this app. They do not include the article\'s text or pictures. The article is published by LITFL under a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 licence.'),
+        h('div', { class: 'row' }, h('a', { class: 'btn accent', href: 'https://litfl.com/bronchoscopic-anatomy/', target: '_blank', rel: 'noopener' }, 'Open the article on LITFL'))));
   };
 
   /* ---------- help ---------- */
