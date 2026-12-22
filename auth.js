@@ -3,6 +3,10 @@
 (function () {
   const enc = new TextEncoder(), dec = new TextDecoder();
   const ITER = 250000;
+  /* Password first: on the public website nothing opens until someone signs in (only Account and Buy stay open).
+     Your own computer (localhost or a file) stays open. Add ?visitor to the address there to preview what visitors see.
+     This is a front-end lock: the free lessons are still ordinary files. Only Premium content is truly encrypted. */
+  const GATE = true;
   const REQUEST = 'DSB1.';
   const ADMIN_KEY = 'drshare-bronch-admin', SESSION = 'drshare-bronch-session', CONTENT = 'drshare-bronch-content', TEAM = 'drshare-bronch-team';
   const read = (store, key) => { try { return JSON.parse(store.getItem(key)); } catch (e) { return null; } };
@@ -41,6 +45,7 @@
     onChange(f) { listeners.push(f); },
     hasMembers: () => !!members(),
     hasDeviceAdmin: () => !!read(localStorage, ADMIN_KEY),
+    gateOn: () => GATE && !session && (!isLocal() || /[?&]visitor\b/.test(location.search)),
 
     async setupAdmin(name, pass) {
       if (!isLocal()) throw new Error('Create the admin account on your own computer.');

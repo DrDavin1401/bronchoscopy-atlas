@@ -38,6 +38,8 @@
           h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/patho/quiz' }, 'Premium quizzes'), Auth.isAdmin() ? h('a', { class: 'btn accent', href: '#/admin' }, 'Open admin') : null, h('button', { class: 'btn', onclick: () => { Auth.signOut(); show(); } }, 'Sign out'))));
         return;
       }
+      const gated = Auth.gateOn();
+      if (gated) host.append(h('div', { class: 'card' }, h('h2', {}, 'Sign in to open the app'), h('p', {}, 'Use the username and password you were given. Then every item, the scope, the games and the quizzes are open.')));
       const name = text({ autocomplete: 'username', required: true }), pass = h('input', { type: 'password', autocomplete: 'current-password', required: true });
       const msg = h('p', { class: 'answer', role: 'alert' });
       const form = h('form', { class: 'card form', onsubmit: async e => {
@@ -47,7 +49,7 @@
         if (ok) { sound.play('good'); show(); } else { msg.textContent = 'Wrong username or password.'; sound.play('bad'); }
       } }, h('h2', {}, 'Sign in'), field('Username', name), field('Password', pass), h('button', { class: 'btn primary', type: 'submit' }, 'Sign in'), msg);
       host.append(form);
-      if (Auth.isLocal() && !Auth.hasDeviceAdmin()) {
+      if (Auth.isLocal() && !Auth.hasDeviceAdmin() && !gated) {
         const n = text({ autocomplete: 'username' }), p1 = h('input', { type: 'password', autocomplete: 'new-password' }), p2 = h('input', { type: 'password', autocomplete: 'new-password' });
         const m2 = h('p', { class: 'answer', role: 'alert' });
         host.append(h('form', { class: 'card form', onsubmit: async e => {
@@ -57,8 +59,8 @@
         } }, h('h2', {}, 'First time: create your admin account'), h('p', { class: 'muted' }, 'Choose your own username and password. They are saved on this computer only. Write the password down.'),
           field('Admin username', n), field('Password (8 characters or more)', p1), field('Repeat password', p2), h('button', { class: 'btn accent', type: 'submit' }, 'Create admin account'), m2));
       }
-      host.append(h('div', { class: 'card' }, h('h2', {}, 'Do you want premium?'), h('p', {}, 'Make your account and pay. The administrator then opens it for you.'), h('a', { class: 'btn accent', href: '#/buy' }, 'Get premium')));
-      host.append(h('p', { class: 'muted small' }, 'No account is needed for the free lessons, games and quizzes.'));
+      host.append(h('div', { class: 'card' }, h('h2', {}, gated ? 'No password yet?' : 'Do you want premium?'), h('p', {}, 'Make your account and pay. The administrator then opens it for you.'), h('a', { class: 'btn accent', href: '#/buy' }, 'Get premium')));
+      if (!gated) host.append(h('p', { class: 'muted small' }, 'No account is needed for the free lessons, games and quizzes.'));
     }
     show();
   };

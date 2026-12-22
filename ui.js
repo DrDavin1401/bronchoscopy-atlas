@@ -183,6 +183,12 @@
 
   function route() {
     const [name, arg] = location.hash.replace(/^#\/?/, '').split('/');
+    /* password first: until someone signs in, only Account and Buy open; remember the page they wanted */
+    if (window.Auth && Auth.gateOn() && name !== 'account' && name !== 'buy') {
+      try { if (name && name !== 'home') sessionStorage.setItem('drshare-bronch-next', location.hash); } catch (e) { /* private mode */ }
+      location.replace('#/account');
+      return;
+    }
     const view = views[name] ? name : 'home';
     if (cleanup) { cleanup(); cleanup = null; }
     const main = document.getElementById('main');
@@ -199,10 +205,11 @@
     document.documentElement.lang = db.lang;
     const link = name => h('a', { href: '#/' + name, 'data-nav': name }, navIcon(name), h('span', {}, t(name)));
     const admin = !!(window.Auth && Auth.isAdmin());
+    const gated = !!(window.Auth && Auth.gateOn());
     const side = document.getElementById('side'), bar = document.getElementById('bar');
     side.textContent = ''; bar.textContent = '';
-    side.append(...MENU.map(([group, names]) => [group ? h('b', { class: 'nav-group' }, t(group)) : null, names.filter(n => (admin || (n !== 'admin' && n !== 'edit')) && (n !== 'buy' || !(window.Auth && Auth.user()))).map(link)]));
-    bar.append(...['home', 'patho', 'patient', 'sim'].map(link), h('button', { onclick: () => document.body.classList.toggle('menu-open') }, icon('M4 6h16M4 12h16M4 18h16'), h('span', {}, t('more'))));
+    side.append(...(gated ? [['', ['account', 'buy']]] : MENU).map(([group, names]) => [group ? h('b', { class: 'nav-group' }, t(group)) : null, names.filter(n => (admin || (n !== 'admin' && n !== 'edit')) && (n !== 'buy' || !(window.Auth && Auth.user()))).map(link)]));
+    bar.append(...(gated ? ['account', 'buy'] : ['home', 'patho', 'patient', 'sim']).map(link), ...(gated ? [] : [h('button', { onclick: () => document.body.classList.toggle('menu-open') }, icon('M4 6h16M4 12h16M4 18h16'), h('span', {}, t('more')))]));
     const tools = document.getElementById('tools');
     tools.textContent = '';
     const langSelect = h('select', { class: 'chip lang', title: t('language'), 'aria-label': t('language'), onchange: e => { db.lang = e.target.value; save(); chrome(); route(); } },
