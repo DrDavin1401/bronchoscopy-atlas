@@ -1,9 +1,9 @@
 /* Offline copy of the app. Newest files are fetched when online; the saved copy is used when offline.
    Raise VERSION after changing any file. */
-const VERSION = 'bronch-v21';
+const VERSION = 'bronch-v22';
 const FILES = ['./', 'index.html', 'style.css', 'published.js', 'members.js', 'data-airway.js', 'data-learn.js', 'data-patho.js', 'data-guide.js', 'i18n.js', 'airway.js', 'render.js', 'paint.js', 'ui.js', 'auth.js', 'sim.js', 'views.js', 'perform.js', 'games.js', 'quiz.js', 'tools.js', 'patho.js', 'patient.js', 'live.js', 'admin.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 /* patient audio and the Khmer font are saved too, but a missing file must not stop the install */
-const AUDIO = ['NotoSansKhmer.woff2', 'LibreBaskerville.woff2', 'logo.png', 'conf1.jpg', 'conf2.jpg', 'conf3.jpg'];
+const AUDIO = ['NotoSansKhmer.woff2', 'LibreBaskerville.woff2', 'logo.png', 'rigid-scope.png', 'conf3.jpg'];
 ['en', 'km', 'fr'].forEach(lang => {
   for (let i = 1; i <= 10; i++) { const n = String(i).padStart(2, '0'); AUDIO.push(lang + '_s' + n + '.mp3', lang + '_p' + n + '.mp3'); }
 });

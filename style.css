@@ -67,6 +67,8 @@ main { padding: 18px; max-width: 1180px; width: 100%; margin: 0 auto; }
 .host-photos { display: flex; gap: 8px; width: min(540px, calc(100vw - 76px)); margin: 4px 0 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding-bottom: 2px; }
 .host-photos button { display: block; flex: 0 0 170px; scroll-snap-align: start; padding: 0; border: 2px solid #ffffff55; border-radius: 12px; overflow: hidden; background: var(--panel2); cursor: zoom-in; line-height: 0; }
 .host-photos img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.host-photos button.art { background: #fff; }
+.host-photos button.art img { object-fit: contain; }
 .kicker { color: #5eead4; font-weight: 700; margin: 0; letter-spacing: .08em; }
 .ring-box { display: grid; justify-items: center; gap: 4px; }
 .ring { width: 118px; height: 118px; }
