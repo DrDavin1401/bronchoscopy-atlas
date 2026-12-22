@@ -346,3 +346,23 @@ textarea.code { font-family: Consolas, "Courier New", monospace; font-size: 12.5
   .certificate { border: 3px double #0b6e7f; }
   .certificate .row, .noprint { display: none !important; }
 }
+/* Lung ultrasound 3D */
+.lus-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.lus-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.lus-3d { display: block; width: 100%; height: auto; aspect-ratio: 1 / 0.86; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); touch-action: none; cursor: grab; }
+.lus-3d:active { cursor: grabbing; }
+.lus-3d:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.lus-us, .lus-m { display: block; width: 100%; height: auto; border-radius: 10px; background: #000; border: 1px solid var(--line); margin: 6px 0; }
+.lus-credit { margin: 4px 0 8px; font-size: 13px; font-weight: 700; color: var(--teal); }
+.lus-zones { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.lus-zones .chip { min-height: 36px; font-size: 13px; padding: 4px 10px; }
+.lus-find ul { margin: 6px 0 10px; padding-left: 20px; }
+.lus-find li { margin-bottom: 4px; }
+.lus-q { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.lus-q .btn { min-height: 40px; padding: 6px 12px; font-size: 14px; }
+.lus-ok { color: var(--good); font-weight: 700; }
+.lus-no { color: var(--bad); font-weight: 700; }
+.lus-real { margin-top: 22px; }
+.lus-realgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.lus-real .figure-pic img { background: #000; }
+@media (max-width: 860px) { .lus-split, .lus-realgrid { grid-template-columns: minmax(0, 1fr); } }

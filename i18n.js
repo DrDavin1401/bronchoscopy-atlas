@@ -2,7 +2,7 @@
 window.I18N = {
   en: {
     home: 'Home', orient: 'Orientation', sim: 'Scope', atlas: 'Atlas', inspect: 'Inspection', ct: 'CT to scope', nodes: 'Lymph nodes', variants: 'Variants', games: 'Games', quiz: 'Anatomy quiz', report: 'Report', edit: 'Review & edit', more: 'More', about: 'Help',
-    patho: 'Pathology', patient: 'Patient guide', live: 'Live scope', library: 'Library', install: 'Install app', account: 'Account', buy: 'Get premium', admin: 'Admin',
+    lungus: 'Lung ultrasound 3D', patho: 'Pathology', patient: 'Patient guide', live: 'Live scope', library: 'Library', install: 'Install app', account: 'Account', buy: 'Get premium', admin: 'Admin',
     learn: 'Learn', practise: 'Practise', clinic: 'In the clinic', settings: 'My app',
     advance: 'Advance', withdraw: 'Withdraw', rotL: 'Rotate left', rotR: 'Rotate right', lever: 'Lever', tipUp: 'Tip up', tipDown: 'Tip down',
     labels: 'Labels', compass: 'Compass', vessels: 'See through wall', breathing: 'Breathing', sound: 'Sound', cough: 'Cough', phonate: 'Say "eee"',
@@ -13,7 +13,7 @@ window.I18N = {
   },
   km: {
     home: 'ទំព័រដើម', orient: 'ការកំណត់ទិស', sim: 'កែវឆ្លុះ', atlas: 'ផែនទីកាយវិភាគ', inspect: 'ការពិនិត្យតាមលំដាប់', ct: 'ពី CT ទៅកែវឆ្លុះ', nodes: 'កូនកណ្ដុរ', variants: 'ទម្រង់ខុសប្លែក', games: 'ល្បែង', quiz: 'តេស្តកាយវិភាគ', report: 'របាយការណ៍', edit: 'ពិនិត្យ និងកែ', more: 'ផ្សេងៗ', about: 'ជំនួយ',
-    patho: 'រោគសញ្ញា', patient: 'ណែនាំអ្នកជំងឺ', live: 'កែវឆ្លុះផ្ទាល់', library: 'បណ្ណាល័យ', install: 'ដំឡើងកម្មវិធី', account: 'គណនី', buy: 'ទិញ Premium', admin: 'អ្នកគ្រប់គ្រង',
+    lungus: 'អ៊ុលត្រាសោនសួត 3D', patho: 'រោគសញ្ញា', patient: 'ណែនាំអ្នកជំងឺ', live: 'កែវឆ្លុះផ្ទាល់', library: 'បណ្ណាល័យ', install: 'ដំឡើងកម្មវិធី', account: 'គណនី', buy: 'ទិញ Premium', admin: 'អ្នកគ្រប់គ្រង',
     learn: 'សិក្សា', practise: 'អនុវត្ត', clinic: 'ក្នុងគ្លីនិក', settings: 'កម្មវិធីរបស់ខ្ញុំ',
     advance: 'ចូលទៅមុខ', withdraw: 'ដកថយ', rotL: 'បង្វិលឆ្វេង', rotR: 'បង្វិលស្តាំ', lever: 'ដងបញ្ជា', tipUp: 'ចុងកែវឡើង', tipDown: 'ចុងកែវចុះ',
     labels: 'ឈ្មោះ', compass: 'ទិសដៅ', vessels: 'មើលឆ្លុះជញ្ជាំង', breathing: 'ការដកដង្ហើម', sound: 'សំឡេង', cough: 'ក្អក', phonate: 'និយាយ «អ៊ី»',
@@ -24,7 +24,7 @@ window.I18N = {
   },
   fr: {
     home: 'Accueil', orient: 'Orientation', sim: 'Endoscope', atlas: 'Atlas', inspect: 'Inspection', ct: 'Du scanner à la bronche', nodes: 'Ganglions', variants: 'Variantes', games: 'Jeux', quiz: 'Quiz d\'anatomie', report: 'Compte rendu', edit: 'Relire et modifier', more: 'Plus', about: 'Aide',
-    patho: 'Pathologies', patient: 'Patient', live: 'Endoscope en direct', library: 'Bibliothèque', install: 'Installer', account: 'Compte', buy: 'Obtenir Premium', admin: 'Administration',
+    lungus: 'Échographie pulmonaire 3D', patho: 'Pathologies', patient: 'Patient', live: 'Endoscope en direct', library: 'Bibliothèque', install: 'Installer', account: 'Compte', buy: 'Obtenir Premium', admin: 'Administration',
     learn: 'Apprendre', practise: 'S\'entraîner', clinic: 'En clinique', settings: 'Mon application',
     advance: 'Avancer', withdraw: 'Reculer', rotL: 'Tourner à gauche', rotR: 'Tourner à droite', lever: 'Manette', tipUp: 'Béquiller en haut', tipDown: 'Béquiller en bas',
     labels: 'Noms', compass: 'Repères', vessels: 'Voir à travers la paroi', breathing: 'Respiration', sound: 'Son', cough: 'Toux', phonate: 'Dire « i »',
@@ -112,7 +112,8 @@ window.PHRASES = {
   'Copy code': ['ចម្លងលេខកូដ', 'Copier le code'], 'Share code': ['ចែករំលែកលេខកូដ', 'Partager le code'],
   'Send this code to the administrator, together with your payment. Then wait for the message that your account is ready.': ['ផ្ញើលេខកូដនេះទៅអ្នកគ្រប់គ្រង ជាមួយការបង់ប្រាក់។ បន្ទាប់មករង់ចាំសារប្រាប់ថាគណនីរួចរាល់។', 'Envoyez ce code à l\'administrateur avec votre paiement, puis attendez le message indiquant que votre compte est prêt.'],
   'Write your username and password on paper now. The administrator cannot see or recover your password.': ['សូមកត់ឈ្មោះ និងពាក្យសម្ងាត់លើក្រដាសឥឡូវនេះ។ អ្នកគ្រប់គ្រងមិនអាចមើល ឬស្តារពាក្យសម្ងាត់របស់អ្នកបានទេ។', 'Notez dès maintenant votre identifiant et votre mot de passe sur papier. L\'administrateur ne peut ni les voir ni les retrouver.'],
-  '2. Pay': ['២. បង់ប្រាក់', '2. Payer'], 'The administrator will tell you how to pay.': ['អ្នកគ្រប់គ្រងនឹងប្រាប់អ្នកពីរបៀបបង់ប្រាក់។', 'L\'administrateur vous dira comment payer.'],
+  '2. Pay': ['២. បង់ប្រាក់', '2. Payer'], 'In Cambodia': ['នៅកម្ពុជា', 'Au Cambodge'], 'From another country': ['ពីប្រទេសផ្សេង', 'Depuis un autre pays'],
+  'Living outside Cambodia? Send your request code first. The administrator will tell you how to pay from your country.': ['រស់នៅក្រៅកម្ពុជា? សូមផ្ញើកូដសំណើរបស់អ្នកជាមុនសិន។ អ្នកគ្រប់គ្រងនឹងប្រាប់អ្នកពីរបៀបបង់ប្រាក់ពីប្រទេសរបស់អ្នក។', 'Vous vivez hors du Cambodge ? Envoyez d\'abord votre code de demande. L\'administrateur vous dira comment payer depuis votre pays.'], 'The administrator will tell you how to pay.': ['អ្នកគ្រប់គ្រងនឹងប្រាប់អ្នកពីរបៀបបង់ប្រាក់។', 'L\'administrateur vous dira comment payer.'],
   '3. Open premium': ['៣. បើក Premium', '3. Ouvrir Premium'],
   'After you pay, the administrator adds your account. When they tell you it is ready, close the app, open it again, and sign in with your username and password.': ['បន្ទាប់ពីបង់ប្រាក់ អ្នកគ្រប់គ្រងនឹងបន្ថែមគណនីរបស់អ្នក។ ពេលគេប្រាប់ថារួចរាល់ សូមបិទកម្មវិធី បើកម្តងទៀត ហើយចូលដោយឈ្មោះ និងពាក្យសម្ងាត់។', 'Après votre paiement, l\'administrateur ajoute votre compte. Quand il vous dit que c\'est prêt, fermez l\'application, rouvrez-la et connectez-vous.'],
   'The request code does not contain your password, but treat it like one: send it only to the administrator in a private message, and choose a password you do not use anywhere else. For medical education only.': ['លេខកូដស្នើសុំមិនមានពាក្យសម្ងាត់របស់អ្នកទេ ប៉ុន្តែសូមរក្សាដូចពាក្យសម្ងាត់៖ ផ្ញើទៅអ្នកគ្រប់គ្រងតែម្នាក់ក្នុងសារឯកជន ហើយជ្រើសរើសពាក្យសម្ងាត់ដែលមិនប្រើកន្លែងផ្សេង។ សម្រាប់ការអប់រំវេជ្ជសាស្ត្រប៉ុណ្ណោះ។', 'Le code ne contient pas votre mot de passe, mais traitez-le comme tel : envoyez-le seulement à l\'administrateur en message privé et choisissez un mot de passe que vous n\'utilisez nulle part ailleurs. À but éducatif uniquement.'],

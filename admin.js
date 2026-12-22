@@ -130,8 +130,13 @@
     } }, h('h2', {}, '1. Make your account'), h('p', { class: 'muted' }, 'Choose your own username and password. They are not sent anywhere: this only makes a code to give to the administrator.'),
       field('Username', name), field('Password (8 characters or more)', p1), field('Repeat password', p2), h('button', { class: 'btn primary', type: 'submit' }, 'Make my request code'), msg, out));
 
+    const abroadLink = contactUrl(shop.payAbroadLink);
     host.append(h('div', { class: 'card' }, h('h2', {}, '2. Pay'),
-      shop.pay ? h('p', { class: 'pre', 'data-notr': true }, shop.pay) : h('p', {}, 'The administrator will tell you how to pay.')),
+      h('h3', {}, 'In Cambodia'),
+      shop.pay ? h('p', { class: 'pre', 'data-notr': true }, shop.pay) : h('p', {}, 'The administrator will tell you how to pay.'),
+      h('h3', {}, 'From another country'),
+      shop.payAbroad ? h('p', { class: 'pre', 'data-notr': true }, shop.payAbroad) : h('p', {}, 'Living outside Cambodia? Send your request code first. The administrator will tell you how to pay from your country.'),
+      abroadLink ? h('div', { class: 'row' }, h('a', { class: 'btn accent', href: abroadLink, target: '_blank', rel: 'noopener', 'data-notr': true }, shop.payAbroadLabel || 'Pay from abroad')) : null),
       h('div', { class: 'card' }, h('h2', {}, '3. Open premium'), h('p', {}, 'After you pay, the administrator adds your account. When they tell you it is ready, close the app, open it again, and sign in with your username and password.'),
         h('a', { class: 'btn', href: '#/account' }, 'Sign in')),
       h('p', { class: 'muted small' }, 'The request code does not contain your password, but treat it like one: send it only to the administrator in a private message, and choose a password you do not use anywhere else. For medical education only.'));
@@ -402,6 +407,10 @@
       const pay = h('textarea', { rows: 4, placeholder: 'How to pay: bank, Wing or KHQR number, account name, what to write in the note…' }, shop.pay || '');
       const contact = text({ value: shop.contact || '', placeholder: 'https://t.me/yourname   (or a Facebook, WhatsApp or mailto: link)' });
       const contactLabel = text({ value: shop.contactLabel || '', placeholder: 'Button words, e.g. Send on Telegram' });
+      const abroadExample = 'Paying from another country:\n1. [Way to pay, e.g. PayPal, Wise or bank transfer] - [your link, email or account name]\n2. [A second way, if you have one]\nPay in [currency] and write your username in the note.\nThen send a screenshot of the payment together with your request code.';
+      const payAbroad = h('textarea', { rows: 6, placeholder: 'For buyers in other countries: the ways you accept (for example a PayPal link, Wise, an international bank transfer), the account name, the currency and what to write in the note…' }, shop.payAbroad || '');
+      const payAbroadLink = text({ value: shop.payAbroadLink || '', placeholder: 'https://…   payment link (optional)' });
+      const payAbroadLabel = text({ value: shop.payAbroadLabel || '', placeholder: 'Button words, e.g. Pay by PayPal' });
 
       /* audience passwords: the app makes a random password for each person, you hand them out */
       const batchCards = [];
@@ -494,10 +503,15 @@
           h('li', {}, 'Tell the buyer their account is ready. They close and reopen the app, then sign in.')),
           h('p', { class: 'muted small' }, 'Use long passwords. Anyone who knows a member password can open the premium content. To remove a member, delete them here, make members.js again and upload it.')),
         h('div', { class: 'card form' }, h('h2', {}, 'Buy page (what buyers see)'), h('p', { class: 'muted' }, 'You write the price and how to pay. Nothing here is filled in for you. Press Save, then Download published.js and upload it.'),
-          field('Price', price), field('How to pay', pay), field('Where buyers send the code (link)', contact), field('Words on that button', contactLabel),
+          field('Price', price), field('How to pay (in Cambodia)', pay), field('Where buyers send the code (link)', contact), field('Words on that button', contactLabel),
+          h('h3', {}, 'How buyers from other countries pay'),
+          field('How to pay from another country', payAbroad),
+          h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { if (!payAbroad.value.trim()) payAbroad.value = abroadExample; else toast('The box already has text. Clear it first to use the example.'); } }, 'Fill in an example layout')),
+          field('Payment link for buyers abroad (optional)', payAbroadLink), field('Words on that button', payAbroadLabel),
           h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => {
-            Content.setShop({ price: price.value.trim(), pay: pay.value.trim(), contact: contactUrl(contact.value), contactLabel: contactLabel.value.trim() });
-            if (contact.value.trim() && !contactUrl(contact.value)) toast('Saved, but the link must start with https:// or mailto: so it was left out.'); else toast('Saved on this device. Download published.js to put it online.');
+            if (/\[[^\]\n]*\]/.test(payAbroad.value)) { toast('Replace or remove the [square brackets] in "How to pay from another country" first.'); return; }
+            Content.setShop({ price: price.value.trim(), pay: pay.value.trim(), contact: contactUrl(contact.value), contactLabel: contactLabel.value.trim(), payAbroad: payAbroad.value.trim(), payAbroadLink: contactUrl(payAbroadLink.value), payAbroadLabel: payAbroadLabel.value.trim() });
+            if ((contact.value.trim() && !contactUrl(contact.value)) || (payAbroadLink.value.trim() && !contactUrl(payAbroadLink.value))) toast('Saved, but a link must start with https:// or mailto: so it was left out.'); else toast('Saved on this device. Download published.js to put it online.');
           } }, 'Save'), h('a', { class: 'btn', href: '#/buy' }, 'See the Buy page'))),
         h('div', { class: 'card' }, h('h2', {}, 'Backup of your added content'), h('div', { class: 'row' },
           h('button', { class: 'btn', onclick: () => download('bronch-content-backup.json', JSON.stringify({ app: 'drshare-bronch-content', content: Content.local() }), 'application/json') }, 'Save backup'),
