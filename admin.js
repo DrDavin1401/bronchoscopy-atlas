@@ -131,9 +131,12 @@
       field('Username', name), field('Password (8 characters or more)', p1), field('Repeat password', p2), h('button', { class: 'btn primary', type: 'submit' }, 'Make my request code'), msg, out));
 
     const abroadLink = contactUrl(shop.payAbroadLink);
+    const qrFile = /^[\w-]+\.(png|jpe?g|webp)$/i.test(shop.qr || '') ? shop.qr : '';
     host.append(h('div', { class: 'card' }, h('h2', {}, '2. Pay'),
       h('h3', {}, 'In Cambodia'),
       shop.pay ? h('p', { class: 'pre', 'data-notr': true }, shop.pay) : h('p', {}, 'The administrator will tell you how to pay.'),
+      qrFile ? h('img', { class: 'pay-qr', src: qrFile, alt: 'Payment QR code. Scan it with your banking app.', title: 'Tap to make it bigger', onclick: () => zoom(qrFile, 'Payment QR code') }) : null,
+      qrFile ? h('p', { class: 'muted small' }, 'Scan the QR code with your banking app. Tap it to make it bigger.') : null,
       h('h3', {}, 'From another country'),
       shop.payAbroad ? h('p', { class: 'pre', 'data-notr': true }, shop.payAbroad) : h('p', {}, 'Living outside Cambodia? Send your request code first. The administrator will tell you how to pay from your country.'),
       abroadLink ? h('div', { class: 'row' }, h('a', { class: 'btn accent', href: abroadLink, target: '_blank', rel: 'noopener', 'data-notr': true }, shop.payAbroadLabel || 'Pay from abroad')) : null),

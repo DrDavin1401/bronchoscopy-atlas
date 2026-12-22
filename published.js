@@ -1,2 +1,2 @@
-/* Free content added by the admin. Replace this file with the one from Admin > Members & publish. */
-window.PUBLISHED = null;
+/* Made by Admin > Members & publish. Free content that everyone sees. */
+window.PUBLISHED = {"items":[],"text":{},"hidden":[],"shop":{"pay":"ACLEDA Bank (US dollars)\nAccount name: KHOEURN DAVIN\nAccount number: 3825-05559538-18\nWrite your username in the note.\nThen send a screenshot of the payment together with your request code.","payAbroad":"Bank transfer to ACLEDA Bank\nAccount name: KHOEURN DAVIN\nAccount number: 3825-05559538-18\nCurrency: US dollars (USD)\nWrite your username in the transfer note.\nThen send a screenshot of the transfer together with your request code.\nIf your bank asks for a SWIFT code or other bank details, ask the administrator before you send.","qr":"pay-qr.png"},"cards":{},"reviewed":{}};
