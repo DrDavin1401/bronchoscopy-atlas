@@ -69,6 +69,9 @@ main { padding: 18px; max-width: 1180px; width: 100%; margin: 0 auto; }
 .host-photos img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 .host-photos button.art { background: #fff; }
 .host-photos button.art img { object-fit: contain; }
+.figure-card h3 { margin: 0; }
+.figure-card .figure-pic { display: block; width: 100%; margin: 10px 0 8px; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; cursor: zoom-in; line-height: 0; }
+.figure-card .figure-pic img { display: block; max-width: 100%; max-height: 85vh; width: auto; height: auto; margin: 0 auto; }
 .kicker { color: #5eead4; font-weight: 700; margin: 0; letter-spacing: .08em; }
 .ring-box { display: grid; justify-items: center; gap: 4px; }
 .ring { width: 118px; height: 118px; }

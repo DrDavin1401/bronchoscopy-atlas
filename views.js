@@ -228,6 +228,14 @@
   const GROUPS = [['upper', ['nose', 'naso', 'mouth', 'pharynx', 'larynx']], ['central', ['trachea', 'rmb', 'bi', 'lmb']], ['RUL', ['rul', 'rb1', 'rb2', 'rb3']], ['RML', ['rml', 'rb4', 'rb5']], ['RLL', ['rll', 'rb6', 'rb7', 'rbasal', 'rb8', 'rb9', 'rb10']], ['LUL', ['lul', 'lud', 'lb12', 'lb3']], ['LING', ['ling', 'lb4', 'lb5']], ['LLL', ['lll', 'lb6', 'lbasal', 'lb78', 'lb9', 'lb10']]];
   window.Facts.GROUPS = GROUPS;
 
+  /* a picture card with a title and a caption; a tap opens the full-size viewer. Also used by the Pathology page. */
+  window.figureCard = (src, alt, title, text) => h('article', { class: 'card figure-card' },
+    h('div', { class: 'row between' }, h('h3', {}, title), h('span', { class: 'tag draft' }, t('draft'))),
+    h('button', { type: 'button', class: 'figure-pic', 'aria-label': alt, onclick: () => (window.zoomPicture ? window.zoomPicture(src, alt) : window.open(src, '_blank', 'noopener')) },
+      h('img', { src, alt, loading: 'lazy', onerror: e => { const c = e.target.closest('.figure-card'); if (c) c.remove(); } })),
+    h('p', { class: 'muted small' }, text),
+    h('p', { class: 'muted small' }, 'Tap the picture to see it at full size.'));
+
   views.atlas = (main, arg) => {
     const m = normal();
     const id = arg && branch(arg) ? arg : null;
@@ -252,7 +260,8 @@
     } else {
       detail = h('article', { class: 'card detail' }, h('h2', {}, 'Pick a branch'), h('p', {}, 'Tap the tree or a code. Dashed lines point backward (posterior). The diagram is a front view, so the patient\'s right is on your left.'));
     }
-    main.append(head(t('atlas')), h('div', { class: 'split' }, h('div', {}, h('div', { class: 'card' }, diagram.el), list), detail));
+    const segmentMap = window.figureCard('segment-map.png', 'Colour-coded drawing of the segmental bronchi of both lungs, labelled RB1 to RB10 on the right and LB1+2 to LB10 on the left', 'Segment map', 'Colour-coded segmental bronchi, right (RB1 to RB10) and left (LB1+2 to LB10).');
+    main.append(head(t('atlas')), h('div', { class: 'split' }, h('div', {}, h('div', { class: 'card' }, diagram.el), segmentMap, list), detail));
     if (id && window.innerWidth < 900) setTimeout(() => detail.scrollIntoView({ block: 'start' }), 0);
   };
 

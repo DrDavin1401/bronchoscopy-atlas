@@ -151,7 +151,8 @@
         list.filter(x => group === 'all' || x.group === group).forEach(x => grid.append(h('button', { class: 'pic-tile', onclick: () => detail(x) }, picture(x, 220, 'pic'), h('span', {}, L(x.name)), x.premium ? h('em', {}, 'Premium') : null)));
       };
       chips.append(h('button', { class: 'chip', 'data-g': 'all', onclick: () => { group = 'all'; fill(); } }, L(['All', 'ទាំងអស់', 'Tout'])), groups.map(g => h('button', { class: 'chip', 'data-g': g, onclick: () => { group = g; fill(); } }, L(GROUPS[g]))));
-      host.append(chips, grid, Auth.premium() ? null : lockCard('More pictures (tumours, infections, rare airway diseases, after-treatment views), clinical cases and a timed practice exam.'));
+      const narrowing = window.figureCard ? window.figureCard('narrowing-types.png', 'Sheet of eight patterns of airway narrowing, each with a line drawing and a picture', 'Airway narrowing patterns', 'Eight patterns of airway narrowing, each with a line drawing and a picture. Unlike the computer-made pictures below, this sheet has real images. No patient name or details are shown.') : null;
+      host.append(narrowing, chips, grid, Auth.premium() ? null : lockCard('More pictures (tumours, infections, rare airway diseases, after-treatment views), clinical cases and a timed practice exam.'));
       fill();
     }
 
