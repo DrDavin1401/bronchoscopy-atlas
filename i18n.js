@@ -2,7 +2,7 @@
 window.I18N = {
   en: {
     home: 'Home', orient: 'Orientation', sim: 'Scope', atlas: 'Atlas', inspect: 'Inspection', ct: 'CT to scope', nodes: 'Lymph nodes', variants: 'Variants', games: 'Games', quiz: 'Anatomy quiz', report: 'Report', edit: 'Review & edit', more: 'More', about: 'Help',
-    lungus: 'Lung ultrasound 3D', patho: 'Pathology', patient: 'Patient guide', live: 'Live scope', library: 'Library', install: 'Install app', account: 'Account', buy: 'Get premium', admin: 'Admin',
+    lungus: 'Lung ultrasound 3D', chestct: 'Chest scan 3D', patho: 'Pathology', patient: 'Patient guide', live: 'Live scope', library: 'Library', install: 'Install app', account: 'Account', buy: 'Get premium', admin: 'Admin',
     learn: 'Learn', practise: 'Practise', clinic: 'In the clinic', settings: 'My app',
     advance: 'Advance', withdraw: 'Withdraw', rotL: 'Rotate left', rotR: 'Rotate right', lever: 'Lever', tipUp: 'Tip up', tipDown: 'Tip down',
     labels: 'Labels', compass: 'Compass', vessels: 'See through wall', breathing: 'Breathing', sound: 'Sound', cough: 'Cough', phonate: 'Say "eee"',
@@ -13,7 +13,7 @@ window.I18N = {
   },
   km: {
     home: 'ទំព័រដើម', orient: 'ការកំណត់ទិស', sim: 'កែវឆ្លុះ', atlas: 'ផែនទីកាយវិភាគ', inspect: 'ការពិនិត្យតាមលំដាប់', ct: 'ពី CT ទៅកែវឆ្លុះ', nodes: 'កូនកណ្ដុរ', variants: 'ទម្រង់ខុសប្លែក', games: 'ល្បែង', quiz: 'តេស្តកាយវិភាគ', report: 'របាយការណ៍', edit: 'ពិនិត្យ និងកែ', more: 'ផ្សេងៗ', about: 'ជំនួយ',
-    lungus: 'អ៊ុលត្រាសោនសួត 3D', patho: 'រោគសញ្ញា', patient: 'ណែនាំអ្នកជំងឺ', live: 'កែវឆ្លុះផ្ទាល់', library: 'បណ្ណាល័យ', install: 'ដំឡើងកម្មវិធី', account: 'គណនី', buy: 'ទិញ Premium', admin: 'អ្នកគ្រប់គ្រង',
+    lungus: 'អ៊ុលត្រាសោនសួត 3D', chestct: 'ស្កែនទ្រូង 3D', patho: 'រោគសញ្ញា', patient: 'ណែនាំអ្នកជំងឺ', live: 'កែវឆ្លុះផ្ទាល់', library: 'បណ្ណាល័យ', install: 'ដំឡើងកម្មវិធី', account: 'គណនី', buy: 'ទិញ Premium', admin: 'អ្នកគ្រប់គ្រង',
     learn: 'សិក្សា', practise: 'អនុវត្ត', clinic: 'ក្នុងគ្លីនិក', settings: 'កម្មវិធីរបស់ខ្ញុំ',
     advance: 'ចូលទៅមុខ', withdraw: 'ដកថយ', rotL: 'បង្វិលឆ្វេង', rotR: 'បង្វិលស្តាំ', lever: 'ដងបញ្ជា', tipUp: 'ចុងកែវឡើង', tipDown: 'ចុងកែវចុះ',
     labels: 'ឈ្មោះ', compass: 'ទិសដៅ', vessels: 'មើលឆ្លុះជញ្ជាំង', breathing: 'ការដកដង្ហើម', sound: 'សំឡេង', cough: 'ក្អក', phonate: 'និយាយ «អ៊ី»',
@@ -24,7 +24,7 @@ window.I18N = {
   },
   fr: {
     home: 'Accueil', orient: 'Orientation', sim: 'Endoscope', atlas: 'Atlas', inspect: 'Inspection', ct: 'Du scanner à la bronche', nodes: 'Ganglions', variants: 'Variantes', games: 'Jeux', quiz: 'Quiz d\'anatomie', report: 'Compte rendu', edit: 'Relire et modifier', more: 'Plus', about: 'Aide',
-    lungus: 'Échographie pulmonaire 3D', patho: 'Pathologies', patient: 'Patient', live: 'Endoscope en direct', library: 'Bibliothèque', install: 'Installer', account: 'Compte', buy: 'Obtenir Premium', admin: 'Administration',
+    lungus: 'Échographie pulmonaire 3D', chestct: 'Scanner thoracique 3D', patho: 'Pathologies', patient: 'Patient', live: 'Endoscope en direct', library: 'Bibliothèque', install: 'Installer', account: 'Compte', buy: 'Obtenir Premium', admin: 'Administration',
     learn: 'Apprendre', practise: 'S\'entraîner', clinic: 'En clinique', settings: 'Mon application',
     advance: 'Avancer', withdraw: 'Reculer', rotL: 'Tourner à gauche', rotR: 'Tourner à droite', lever: 'Manette', tipUp: 'Béquiller en haut', tipDown: 'Béquiller en bas',
     labels: 'Noms', compass: 'Repères', vessels: 'Voir à travers la paroi', breathing: 'Respiration', sound: 'Son', cough: 'Toux', phonate: 'Dire « i »',

@@ -365,4 +365,6 @@ textarea.code { font-family: Consolas, "Courier New", monospace; font-size: 12.5
 .lus-real { margin-top: 22px; }
 .lus-realgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 .lus-real .figure-pic img { background: #000; }
+.cts-slice { display: block; width: 100%; height: auto; border-radius: 10px; background: #000; border: 1px solid var(--line); margin: 6px auto; }
+.cts-range { display: block; width: 100%; margin: 8px 0 4px; accent-color: var(--teal); height: 34px; touch-action: pan-y; }
 @media (max-width: 860px) { .lus-split, .lus-realgrid { grid-template-columns: minmax(0, 1fr); } }
