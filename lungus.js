@@ -64,7 +64,11 @@
     pe: ['Pulmonary embolism', 'សរសៃឈាមសួតស្ទះ (embolism)', 'Embolie pulmonaire'],
     atelectasis: ['Right lower collapse', 'សួតរួមតូចខាងស្តាំក្រោម', 'Atélectasie droite basse'],
     ards: ['ARDS / COVID-19', 'ARDS / COVID-19', 'SDRA / COVID-19'],
-    fibrosis: ['Lung fibrosis', 'សួតមានស្លាកស្នាម (fibrosis)', 'Fibrose pulmonaire']
+    fibrosis: ['Lung fibrosis', 'សួតមានស្លាកស្នាម (fibrosis)', 'Fibrose pulmonaire'],
+    empyema: ['Empyema / blood in the chest', 'ខ្ទុះ / ឈាមក្នុងទ្រូង (empyema)', 'Empyème / sang dans le thorax'],
+    mass: ['Lung mass', 'ដុំសាច់ក្នុងសួត', 'Masse pulmonaire'],
+    copd: ['COPD with a bulla', 'COPD មាន bulla', 'BPCO avec bulle'],
+    pleurathick: ['Thick pleura', 'ស្រទាប់ស្រោមសួតក្រាស់', 'Plèvre épaissie']
   };
 
   const PAT = {
@@ -157,10 +161,46 @@
         ['Both sides look alike, and there is no large black fluid space.', 'ខាងទាំងពីរមើលទៅស្រដៀងគ្នា ហើយគ្មានចន្លោះទឹកខ្មៅធំទេ។', 'Les deux côtés se ressemblent et il n\'y a pas de grand espace liquidien noir.']
       ],
       means: ['Scarred lung tissue thickens the outer lung and the pleura. B-lines are not specific: heart failure also causes them, but there the pleural line is usually thin and smooth. A CT scan of the chest is needed to diagnose fibrosis.', 'ជាលិកាសួតមានស្លាកស្នាមធ្វើឲ្យផ្នែកខាងក្រៅនៃសួត និងស្រទាប់ស្រោមសួតក្រាស់។ B-lines មិនជាក់លាក់ទេ៖ ជំងឺខ្សោយបេះដូងក៏បង្កដែរ ប៉ុន្តែនៅទីនោះបន្ទាត់ស្រទាប់ស្រោមសួតច្រើនតែស្តើង និងរលោង។ ការធ្វើរោគវិនិច្ឆ័យ fibrosis ត្រូវការ CT ទ្រូង។', 'Un tissu pulmonaire cicatriciel épaissit la périphérie du poumon et la plèvre. Les lignes B ne sont pas spécifiques : l\'insuffisance cardiaque en donne aussi, mais la ligne pleurale y est en général fine et lisse. Un scanner thoracique est nécessaire pour diagnostiquer une fibrose.']
+    },
+    complex: {
+      name: ['Complicated effusion (empyema or blood)', 'ទឹកស្រទាប់ស្រោមសួតស្មុគស្មាញ (ខ្ទុះ ឬឈាម)', 'Épanchement compliqué (empyème ou sang)'],
+      see: [
+        ['The fluid is not clear black: it is filled with swirling grey echoes (debris).', 'ទឹកមិនខ្មៅថ្លាទេ៖ វាពេញដោយអេកូប្រផេះវិល (កាកសំណល់)។', 'Le liquide n\'est pas noir et clair : il est rempli d\'échos gris tourbillonnants (débris).'],
+        ['Thin bright lines (strands or septa) cross the fluid and can divide it into pockets.', 'បន្ទាត់ស្តើងភ្លឺ (សរសៃ ឬ septa) កាត់ឆ្លងទឹក ហើយអាចបែងចែកវាជាហោប៉ៅ។', 'De fines lignes brillantes (brides ou cloisons) traversent le liquide et peuvent le diviser en loges.'],
+        ['The diaphragm, liver or spleen is still seen below, and the collapsed lung may sit in the fluid.', 'ឌីយ៉ាហ្វ្រាម ថ្លើម ឬ spleen នៅតែឃើញនៅខាងក្រោម ហើយសួតរួមតូចអាចនៅក្នុងទឹក។', 'Le diaphragme, le foie ou la rate se voient toujours en dessous, et le poumon collabé peut être dans le liquide.']
+      ],
+      means: ['Pus (empyema), blood or infected fluid can look like this. Ultrasound alone cannot tell them apart, so the fluid needs to be sampled. Strands and pockets can make a single drain less effective, so tell the team.', 'ខ្ទុះ (empyema) ឈាម ឬទឹកឆ្លងមេរោគ អាចមើលទៅបែបនេះ។ អ៊ុលត្រាសោនតែឯងមិនអាចបែងចែកបានទេ ដូច្នេះត្រូវយកទឹកទៅពិនិត្យ។ សរសៃ និងហោប៉ៅអាចធ្វើឲ្យការបូមតែមួយកន្លែងមិនសូវមានប្រសិទ្ធភាព ដូច្នេះត្រូវប្រាប់ក្រុមការងារ។', 'Du pus (empyème), du sang ou un liquide infecté peut avoir cet aspect. L\'échographie seule ne les distingue pas : le liquide doit être prélevé. Les brides et les loges peuvent rendre un drain unique moins efficace : prévenez l\'équipe.']
+    },
+    mass: {
+      name: ['Lung mass (solid lesion against the pleura)', 'ដុំសាច់ក្នុងសួត (ដុំរឹងប៉ះស្រទាប់ស្រោមសួត)', 'Masse pulmonaire (lésion solide contre la plèvre)'],
+      see: [
+        ['A solid round or lobed mass lies against the pleura. Its edge is uneven.', 'ដុំរឹងមូល ឬមានខ្ទង់ ស្ថិតប៉ះស្រទាប់ស្រោមសួត។ គែមរបស់វាមិនស្មើ។', 'Une masse pleine, ronde ou lobulée, est au contact de la plèvre. Son bord est irrégulier.'],
+        ['Inside it is uneven: grey with darker patches, and few or no air bronchograms.', 'ខាងក្នុងមិនស្មើ៖ ប្រផេះមានស្នាមខ្មៅជាង ហើយមាន air bronchograms តិច ឬគ្មាន។', 'L\'intérieur est hétérogène : gris avec des zones plus sombres, et peu ou pas de bronchogrammes aériens.'],
+        ['There is no lung sliding over it. Check whether it moves with breathing or grows into the chest wall.', 'គ្មានការរអិលសួតពីលើវាទេ។ ពិនិត្យថាតើវាកម្រើកតាមដង្ហើម ឬលូតចូលជញ្ជាំងទ្រូង។', 'Il n\'y a pas de glissement au-dessus. Regardez s\'il bouge avec la respiration ou s\'il envahit la paroi.']
+      ],
+      means: ['A solid mass at the edge of the lung can be a tumour, but also an abscess, round pneumonia or a metastasis. Ultrasound only shows the outer part, so a CT scan and a tissue sample are needed. Ultrasound can guide a needle biopsy of a mass that touches the pleura.', 'ដុំរឹងនៅគែមសួតអាចជាដុំសាច់ ប៉ុន្តែក៏អាចជាបូស រលាកសួតមូល ឬការរីករាលដាលមកពីកន្លែងផ្សេង។ អ៊ុលត្រាសោនបង្ហាញតែផ្នែកខាងក្រៅ ដូច្នេះត្រូវការ CT និងយកជាលិកាទៅពិនិត្យ។ អ៊ុលត្រាសោនអាចណែនាំម្ជុលយកជាលិកា នៃដុំដែលប៉ះស្រទាប់ស្រោមសួត។', 'Une masse pleine au bord du poumon peut être une tumeur, mais aussi un abcès, une pneumonie ronde ou une métastase. L\'échographie ne montre que la partie externe : un scanner et un prélèvement sont nécessaires. L\'échographie peut guider une biopsie à l\'aiguille d\'une masse au contact de la plèvre.']
+    },
+    bulla: {
+      name: ['COPD with a bulla (can look like pneumothorax)', 'COPD មាន bulla (អាចមើលទៅដូច pneumothorax)', 'BPCO avec bulle (peut ressembler à un pneumothorax)'],
+      see: [
+        ['The pleural line is bright with A-lines below, but sliding is weak and hard to see.', 'បន្ទាត់ស្រទាប់ស្រោមសួតភ្លឺ មាន A-lines នៅខាងក្រោម ប៉ុន្តែការរអិលខ្សោយ ហើយពិបាកមើលឃើញ។', 'La ligne pleurale est brillante avec des lignes A en dessous, mais le glissement est faible et difficile à voir.'],
+        ['A thin curved wall of a large air space (a bulla) may be seen under the pleura.', 'ជញ្ជាំងកោងស្តើងនៃចន្លោះខ្យល់ធំ (bulla) អាចឃើញនៅក្រោមស្រទាប់ស្រោមសួត។', 'La fine paroi courbe d\'un grand espace aérien (une bulle) peut se voir sous la plèvre.'],
+        ['There is no lung point, and sliding is still seen in other zones.', 'គ្មាន lung point ទេ ហើយនៅតែឃើញការរអិលក្នុងតំបន់ផ្សេងទៀត។', 'Il n\'y a pas de point pulmonaire, et du glissement se voit encore dans les autres zones.']
+      ],
+      means: ['In COPD with emphysema, large air spaces can make sliding look reduced and can look like a pneumothorax. Scan several zones and look for a lung point. A chest X-ray or CT sorts it out before any needle or drain goes near a bulla.', 'ក្នុង COPD ដែលមាន emphysema ចន្លោះខ្យល់ធំអាចធ្វើឲ្យការរអិលមើលទៅថយ ហើយអាចមើលទៅដូច pneumothorax។ ស្កេនតំបន់ច្រើន ហើយរក lung point។ X-ray ឬ CT ទ្រូងជួយបែងចែក មុនពេលម្ជុល ឬបំពង់បង្ហូរចូលជិត bulla។', 'Dans une BPCO avec emphysème, de grands espaces aériens peuvent réduire le glissement et ressembler à un pneumothorax. Examinez plusieurs zones et cherchez un point pulmonaire. Une radiographie ou un scanner tranche avant toute aiguille ou drain près d\'une bulle.']
+    },
+    thick: {
+      name: ['Thick pleura', 'ស្រទាប់ស្រោមសួតក្រាស់', 'Plèvre épaissie'],
+      see: [
+        ['A thick grey band lies along the pleural line, much thicker than the normal thin bright line.', 'ក្រុមប្រផេះក្រាស់ស្ថិតតាមបន្ទាត់ស្រទាប់ស្រោមសួត ក្រាស់ជាងបន្ទាត់ស្តើងភ្លឺធម្មតាច្រើន។', 'Une épaisse bande grise longe la ligne pleurale, bien plus épaisse que la fine ligne brillante normale.'],
+        ['Its surface can be smooth or lumpy.', 'ផ្ទៃរបស់វាអាចរលោង ឬមានដុំ។', 'Sa surface peut être lisse ou irrégulière.'],
+        ['Lung sliding is reduced or absent under it.', 'ការរអិលសួតថយ ឬបាត់នៅក្រោមវា។', 'Le glissement pulmonaire est réduit ou absent en dessous.']
+      ],
+      means: ['Old pleural scarring, plaques (for example after asbestos exposure) or a pleural tumour can thicken the pleura. A thick or lumpy pleura needs a CT scan, and a pleural biopsy if there is doubt.', 'ស្លាកស្នាមចាស់នៃស្រទាប់ស្រោមសួត plaques (ឧទាហរណ៍បន្ទាប់ពីប៉ះពាល់ asbestos) ឬដុំសាច់ស្រទាប់ស្រោមសួត អាចធ្វើឲ្យវាក្រាស់។ ស្រទាប់ស្រោមសួតក្រាស់ ឬមានដុំ ត្រូវការ CT ហើយយកជាលិកាស្រទាប់ស្រោមសួតបើមានការសង្ស័យ។', 'Une cicatrice pleurale ancienne, des plaques (par exemple après une exposition à l\'amiante) ou une tumeur pleurale peuvent épaissir la plèvre. Une plèvre épaisse ou irrégulière nécessite un scanner, et une biopsie pleurale en cas de doute.']
     }
   };
-  const GROUP = { normal: 'normal', blines3: 'blines', blines8: 'blines', effusion: 'effusion', consolidation: 'consolidation', pneumo: 'pneumo', lungpoint: 'pneumo', infarct: 'infarct', atelectasis: 'atelectasis', ards: 'ards', fibrosis: 'fibrosis' };
-  const ANSWERS = ['normal', 'blines', 'effusion', 'consolidation', 'pneumo', 'infarct', 'atelectasis', 'ards', 'fibrosis'];
+  const GROUP = { normal: 'normal', blines3: 'blines', blines8: 'blines', effusion: 'effusion', consolidation: 'consolidation', pneumo: 'pneumo', lungpoint: 'pneumo', infarct: 'infarct', atelectasis: 'atelectasis', ards: 'ards', fibrosis: 'fibrosis', complex: 'complex', mass: 'mass', bulla: 'bulla', thick: 'thick' };
+  const ANSWERS = ['normal', 'blines', 'effusion', 'consolidation', 'pneumo', 'infarct', 'atelectasis', 'ards', 'fibrosis', 'complex', 'mass', 'bulla', 'thick'];
 
   /* ---------- the 12 zones, on the chest wall ---------- */
   const surf = (th, y) => [A * Math.sin(th), y, BD * Math.cos(th)];
@@ -176,9 +216,13 @@
   const zoneName = z => [x(z.side === 'R' ? 'R' : 'Lf'), x(z.reg), x(z.lvl)].join(' · ');
   const zoneById = id => ZONES.find(z => z.id === id);
 
-  const SCENS = ['normal', 'oedema', 'effusion', 'pneumonia', 'pneumo', 'pe', 'atelectasis', 'ards', 'fibrosis'];
+  const SCENS = ['normal', 'oedema', 'effusion', 'pneumonia', 'pneumo', 'pe', 'atelectasis', 'ards', 'fibrosis', 'empyema', 'mass', 'copd', 'pleurathick'];
   function patternOf(scen, z) {
     const id = z.id, lo = z.lvl === 'low';
+    if (scen === 'empyema') return id === 'R-post-low' || id === 'R-lat-low' ? 'complex' : 'normal';
+    if (scen === 'mass') return id === 'R-lat-up' ? 'mass' : 'normal';
+    if (scen === 'copd') return id === 'R-ant-up' || id === 'R-lat-up' ? 'bulla' : 'normal';
+    if (scen === 'pleurathick') return id === 'R-lat-low' || id === 'R-post-low' ? 'thick' : 'normal';
     if (scen === 'pe') return id === 'R-post-low' || id === 'R-lat-low' ? 'infarct' : 'normal';
     if (scen === 'atelectasis') return id === 'R-post-low' || id === 'R-lat-low' ? 'atelectasis' : 'normal';
     if (scen === 'ards') return z.reg === 'post' ? (lo ? 'consolidation' : 'ards') : z.reg === 'lat' ? (lo ? 'ards' : 'blines3') : (lo ? 'blines3' : 'normal');
@@ -235,8 +279,22 @@
     const P = PY, jit = () => Math.random() * 270;
     speckle(ctx, pt, 0, P, NW, NH - P, 0.05, 7, 99);
     const aLine = (yy, a) => { ctx.fillStyle = 'rgba(255,255,255,' + a + ')'; ctx.fillRect(0, yy - 1, NW, 2.4); };
-    if (pat === 'normal' || pat === 'pneumo' || pat === 'lungpoint' || pat === 'infarct') { aLine(P * 2, 0.5); aLine(P * 3, 0.26); }
-    else if (pat === 'atelectasis') {
+    if (pat === 'normal' || pat === 'pneumo' || pat === 'lungpoint' || pat === 'infarct' || pat === 'bulla') { aLine(P * 2, 0.5); aLine(P * 3, 0.26); }
+    else if (pat === 'mass') {
+      /* a solid, lobed lesion against the pleura: grey with darker patches, uneven edge, no bronchograms */
+      aLine(P * 2, 0.32);
+      const edge = () => { ctx.beginPath(); ctx.moveTo(122, P); ctx.bezierCurveTo(110, P + 40, 120, P + 92, 168, P + 104); ctx.bezierCurveTo(196, P + 116, 212, P + 96, 226, P + 80); ctx.bezierCurveTo(252, P + 60, 246, P + 20, 238, P); ctx.closePath(); };
+      ctx.save(); edge(); ctx.clip(); ctx.fillStyle = '#454545'; ctx.fillRect(100, P, 170, 125); speckle(ctx, pt, 100, P, 170, 125, 0.6, 61, 13);
+      ctx.fillStyle = '#1d1d1d'; [[160, P + 42, 22, 14], [208, P + 62, 14, 10]].forEach(([cx, cy, rx, ry]) => { ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0.3, 0, TAU); ctx.fill(); });
+      ctx.restore(); edge(); ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.2; ctx.stroke();
+    } else if (pat === 'thick') {
+      /* a thick grey band under the bright pleural line, bumpy on its deep side */
+      aLine(P * 2, 0.2);
+      const yy = xx => P + 19 + Math.sin(xx * 0.5) * 3 + Math.cos(xx * 0.19) * 2.5;
+      ctx.save(); ctx.beginPath(); ctx.moveTo(98, P); ctx.lineTo(262, P); for (let xx = 262; xx >= 98; xx -= 8) ctx.lineTo(xx, yy(xx)); ctx.closePath(); ctx.clip();
+      ctx.fillStyle = '#767676'; ctx.fillRect(98, P, 164, 32); speckle(ctx, pt, 98, P, 164, 32, 0.45, 5, 9); ctx.restore();
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.8; ctx.beginPath(); for (let xx = 98; xx <= 262; xx += 8) { if (xx === 98) ctx.moveTo(xx, yy(xx)); else ctx.lineTo(xx, yy(xx)); } ctx.stroke();
+    } else if (pat === 'atelectasis') {
       /* collapsed lung: solid, smooth lower edge, crowded bronchograms that do not move, a thin strip of fluid on top */
       ctx.save(); ctx.beginPath(); ctx.moveTo(98, P); ctx.lineTo(262, P); ctx.lineTo(262, 176); ctx.quadraticCurveTo(180, 236, 98, 176); ctx.closePath(); ctx.clip();
       ctx.fillStyle = '#3c3c3c'; ctx.fillRect(90, P, 180, 160); speckle(ctx, pt, 90, P, 180, 160, 0.6, 77, 41);
@@ -262,7 +320,7 @@
       const xs = pat === 'blines3' ? [128, 190, 238] : [110, 130, 152, 174, 196, 216, 238, 256];
       if (pat === 'blines8') { ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(100, P, 162, NH - P); }
       xs.forEach((xv, i) => bline(ctx, xv, pat === 'blines3' ? 7 : 11, t, i));
-    } else if (pat === 'effusion') {
+    } else if (pat === 'effusion' || pat === 'complex') {
       /* liver or spleen under the diaphragm */
       ctx.save(); ctx.beginPath(); ctx.moveTo(0, 214); ctx.quadraticCurveTo(NW / 2, 192, NW, 214); ctx.lineTo(NW, NH); ctx.lineTo(0, NH); ctx.closePath(); ctx.clip();
       ctx.fillStyle = '#262626'; ctx.fillRect(0, 180, NW, NH - 180); speckle(ctx, pt, 0, 180, NW, NH - 180, 0.55, jit() * 0.0 + 41, 63); ctx.restore();
@@ -274,6 +332,13 @@
       ctx.fillStyle = 'rgba(255,255,255,0.85)'; [[188, 178], [214, 166], [226, 188]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(dx, dy, 1.8, 0, TAU); ctx.fill(); });
       ctx.restore();
       ctx.strokeStyle = 'rgba(255,255,255,0.88)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 214); ctx.quadraticCurveTo(NW / 2, 192, NW, 214); ctx.stroke();
+      if (pat === 'complex') {
+        /* echoes (debris) in the fluid, thin strands and a cross septum */
+        speckle(ctx, pt, 100, P, 162, 112, 0.3, 11, 29);
+        ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.3;
+        [[118, P + 4, 132, 196], [170, P + 3, 160, 150], [222, P + 5, 214, 196]].forEach(([a, b, c, d], i) => { const o = Math.sin(t * 1.1 + i * 2) * 1.5; ctx.beginPath(); ctx.moveTo(a + o, b); ctx.quadraticCurveTo((a + c) / 2 + 10 - i * 6, (b + d) / 2, c + o, d); ctx.stroke(); });
+        ctx.beginPath(); ctx.moveTo(118, P + 60); ctx.quadraticCurveTo(160, P + 48, 236, P + 66); ctx.stroke();
+      }
     } else if (pat === 'consolidation') {
       ctx.save(); ctx.beginPath(); ctx.moveTo(0, P);
       ctx.lineTo(NW, P); for (let i = 0; i < JAG.length; i++) ctx.lineTo(NW - i * (NW / (JAG.length - 1)), 224 + JAG[i]);
@@ -283,6 +348,11 @@
       ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
       [[128, 118, 150, 124], [170, 140, 204, 152], [212, 126, 230, 130], [148, 172, 176, 178]].forEach(([a, b, c, d], i) => { const o = Math.sin(t * 1.3 + i) * 1.6; ctx.beginPath(); ctx.moveTo(a, b + o); ctx.lineTo(c, d + o); ctx.stroke(); });
       ctx.fillStyle = 'rgba(255,255,255,0.9)'; [[118, 152], [192, 112], [244, 166], [160, 198]].forEach(([dx, dy], i) => { ctx.beginPath(); ctx.arc(dx, dy + Math.sin(t * 1.3 + i * 2) * 1.5, 1.9, 0, TAU); ctx.fill(); });
+    }
+    if (pat === 'bulla') {
+      /* the thin curved wall of a large air space and its echo */
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(122, P + 52); ctx.quadraticCurveTo(180, P + 10, 238, P + 52); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.moveTo(122, P + 104); ctx.quadraticCurveTo(180, P + 64, 238, P + 104); ctx.stroke();
     }
     if (pat === 'infarct') {
       /* a small dark wedge under the pleura: base on the pleura, tip deeper */
@@ -324,7 +394,7 @@
     if (pat === 'ards') raggedPleura(ctx, x0, x1, P, [[136, 148], [218, 228]]);
     else if (pat === 'fibrosis') raggedPleura(ctx, x0, x1, P, [[170, 176]]);
     else { ctx.fillStyle = 'rgba(255,255,255,0.93)'; ctx.fillRect(x0, P - 1.5, x1 - x0, 3); }
-    const from = pat === 'normal' || pat === 'blines3' || pat === 'blines8' || pat === 'infarct' ? x0 : pat === 'lungpoint' ? 190 : null;
+    const from = pat === 'normal' || pat === 'blines3' || pat === 'blines8' || pat === 'infarct' ? x0 : pat === 'lungpoint' ? 190 : pat === 'bulla' ? 242 : null;
     if (from !== null) {
       speckle(ctx, pt, from, P - 2, x1 - from, 14, 0.5, jit(), jit());
       for (let i = 0; i < 26; i++) { const sp = 18 + (i % 4) * 9, xx = from + ((i * 41 + t * sp) % (x1 - from)); ctx.fillStyle = 'rgba(255,255,255,' + (0.5 + 0.4 * ((i % 3) / 2)) + ')'; ctx.fillRect(xx, P - 2 + (i % 3), 7, 2.4); }
@@ -355,8 +425,8 @@
       let v;
       if (y < PM - 1) v = wallRow(y);
       else if (y < PM + 2) v = 235;
-      else if (pat === 'effusion') { const ys = 46 + 7 * Math.sin(t * 2.2); v = Math.abs(y - ys) < 2 ? 210 : y > 88 && y < 92 ? 220 : y >= 92 ? 40 + Math.random() * 40 : 5; }
-      else if (pat === 'consolidation' || pat === 'atelectasis') v = 55 + Math.random() * 55 * (1 - (y - PM) / 160);
+      else if (pat === 'effusion' || pat === 'complex') { const ys = 46 + 7 * Math.sin(t * 2.2); v = Math.abs(y - ys) < 2 ? 210 : y > 88 && y < 92 ? 220 : y >= 92 ? 40 + Math.random() * 40 : (pat === 'complex' ? 5 + Math.random() * 45 : 5); }
+      else if (pat === 'consolidation' || pat === 'atelectasis' || pat === 'mass') v = 55 + Math.random() * 55 * (1 - (y - PM) / 160);
       else if (st.streak > 0) v = 200;
       else if (sliding) v = Math.random() * 190 * (1 - (y - PM) / 110 * 0.55) * 0.85;
       else v = wallRow((y - PM) % 36);
@@ -514,12 +584,16 @@
           const ux = b[4] - a[4], uy = b[5] - a[5], uz = b[2] - a[2], vx = d[4] - a[4], vy = d[5] - a[5], vz = d[2] - a[2];
           let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const nl = Math.hypot(nx, ny, nz) || 1;
           const sh = 0.5 + 0.5 * Math.abs((nx * 0.3 + ny * 0.5 + nz * 0.8) / nl / 0.99);
-          const avy = (m.verts[ia][3] + m.verts[ic][3]) / 2, asu = (m.verts[ia][4] + m.verts[ic][4]) / 2;
+          const avy = (m.verts[ia][3] + m.verts[ic][3]) / 2, asu = (m.verts[ia][4] + m.verts[ic][4]) / 2, avx = (m.verts[ia][0] + m.verts[ic][0]) / 2;
           let col = base;
           if (!state.quiz) {
             if (state.scen === 'effusion' && side === 'R' && avy < -0.35 && asu < 0.25) col = [96, 150, 214];
             else if (state.scen === 'pneumonia' && side === 'R' && avy < -0.1 && avy > -0.92 && asu < 0.35) col = [150, 58, 64];
             else if (state.scen === 'oedema' && avy < 0.2) col = [172, 152, 216];
+            else if (state.scen === 'empyema' && side === 'R' && avy < -0.35 && asu < 0.25) col = [214, 170, 84];
+            else if (state.scen === 'mass' && side === 'R' && avy > 0.15 && avy < 0.75 && avx < -0.62) col = [110, 36, 60];
+            else if (state.scen === 'copd' && side === 'R' && avy > 0.35 && asu > -0.1) col = [150, 200, 230];
+            else if (state.scen === 'pleurathick' && side === 'R' && avy < -0.1 && avy > -0.92 && asu < 0.35) col = [196, 182, 168];
             else if (state.scen === 'pe' && side === 'R' && avy < -0.4 && asu < 0.3) col = [140, 70, 160];
             else if (state.scen === 'atelectasis' && side === 'R' && avy < -0.2 && avy > -0.92) col = [110, 122, 156];
             else if (state.scen === 'ards' && asu < 0.1 && avy < 0.7) col = [200, 96, 120];
