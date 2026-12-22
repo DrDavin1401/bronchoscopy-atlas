@@ -65,6 +65,28 @@
 
   /* ---------- buy premium: the buyer makes a request code, pays, and the administrator adds the account ---------- */
   const contactUrl = u => { u = (u || '').trim(); return /^(https?:\/\/|mailto:)/i.test(u) ? u : ''; };
+
+  /* ---------- audience passwords: random, made and shown only on the administrator's own computer ----------
+     The list lives in memory only (never saved), so it is gone when the page is closed or the admin signs out. */
+  let audienceBatch = null;
+  const PASS_LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789'; /* 31 characters, no i l o 0 1: easy to read and to type */
+  function randomPassword() {
+    const pick = [];
+    while (pick.length < 12) {
+      for (const b of crypto.getRandomValues(new Uint8Array(24))) if (b < 248 && pick.length < 12) pick.push(PASS_LETTERS[b % 31]); /* 248 = 31 x 8, so no bias */
+    }
+    return pick.slice(0, 4).join('') + '-' + pick.slice(4, 8).join('') + '-' + pick.slice(8).join('');
+  }
+  const loginMessage = (x, address) => ['Dr.Share Bronchoscopy Atlas (premium)',
+    address ? 'Open: ' + address : 'Open the app',
+    'Tap Account, then sign in.',
+    'Username: ' + x.name,
+    'Password: ' + x.pass,
+    'Please keep this password private. It is for you only.'].join('\n');
+  async function copyText(textValue, okMessage) {
+    try { await navigator.clipboard.writeText(textValue); toast(okMessage); } catch (e) { toast('Copy did not work. Use "Download list" instead.'); }
+  }
+  if (window.Auth) Auth.onChange(() => { if (!Auth.isAdmin()) audienceBatch = null; });
   async function copyText(value, box) {
     try { await navigator.clipboard.writeText(value); return true; } catch (e) { /* fall back below */ }
     try { box.focus(); box.select(); return document.execCommand('copy'); } catch (e) { return false; }
@@ -378,7 +400,57 @@
       const pay = h('textarea', { rows: 4, placeholder: 'How to pay: bank, Wing or KHQR number, account name, what to write in the note…' }, shop.pay || '');
       const contact = text({ value: shop.contact || '', placeholder: 'https://t.me/yourname   (or a Facebook, WhatsApp or mailto: link)' });
       const contactLabel = text({ value: shop.contactLabel || '', placeholder: 'Button words, e.g. Send on Telegram' });
-      host.append(
+
+      /* audience passwords: the app makes a random password for each person, you hand them out */
+      const batchCards = [];
+      if (audienceBatch) {
+        const made = audienceBatch.made, address = audienceBatch.address;
+        const everything = made.map(x => loginMessage(x, address)).join('\n\n----------\n\n');
+        batchCards.push(h('div', { class: 'card warn' }, h('h2', {}, 'Your new audience passwords (' + made.length + ')'),
+          h('p', {}, 'Copy them now. This list is shown only on this page and is not saved: it disappears when you close the page or sign out. Send each person only their own username and password.'),
+          made.map(x => h('div', { class: 'entry' }, h('code', { 'data-notr': true }, x.name + '   ', h('span', { style: 'white-space:nowrap' }, x.pass)),
+            h('button', { class: 'chip', type: 'button', onclick: () => copyText(loginMessage(x, address), 'Message for ' + x.name + ' copied.') }, 'Copy message'))),
+          h('div', { class: 'row' },
+            h('button', { class: 'btn primary', type: 'button', onclick: () => copyText(everything, 'All ' + made.length + ' messages copied.') }, 'Copy all'),
+            h('button', { class: 'btn', type: 'button', onclick: () => { download('audience-passwords-KEEP-PRIVATE.txt', 'KEEP PRIVATE. Never upload this file to the website.\n\n' + everything + '\n', 'text/plain'); toast('Saved in your Downloads folder. Never upload it.'); } }, 'Download list'),
+            h('button', { class: 'btn', type: 'button', onclick: () => { audienceBatch = null; show('publish'); } }, 'Hide the list')),
+          h('p', { class: 'muted small' }, 'Next: press "Download members.js" in step 2 and upload it (step 3). The passwords work only after members.js is online. Do not upload the passwords file itself.')));
+      }
+      const prefix = text({ value: 'audience', maxlength: 24, 'aria-label': 'Start of the username' });
+      const count = text({ value: '10', inputmode: 'numeric', maxlength: 3 });
+      const address = text({ value: 'https://drdavin1401.github.io/bronchoscopy-atlas/', 'data-notr': true });
+      const makeMsg = h('p', { class: 'answer', role: 'alert' });
+      const makeBtn = h('button', { class: 'btn primary', type: 'button' }, 'Make passwords');
+      makeBtn.addEventListener('click', async () => {
+        makeMsg.textContent = '';
+        const base = prefix.value.trim(), n = Math.round(Number(count.value));
+        if (!/^[A-Za-z0-9_-]{2,24}$/.test(base)) { makeMsg.textContent = 'The start of the username needs 2 to 24 letters or digits, with no spaces.'; return; }
+        if (!(n >= 1 && n <= 100)) { makeMsg.textContent = 'Choose a number from 1 to 100.'; return; }
+        makeBtn.disabled = true;
+        try {
+          const taken = new Set(Auth.team().map(u => u.name.toLowerCase()));
+          const width = Math.max(2, String(n + taken.size).length);
+          const made = [];
+          for (let i = 1; made.length < n; i++) {
+            const name = base + String(i).padStart(width, '0');
+            if (taken.has(name.toLowerCase())) continue;
+            makeMsg.textContent = 'Making ' + (made.length + 1) + ' of ' + n + '…';
+            const pass = randomPassword();
+            await Auth.addMember(name, pass, 'premium');
+            taken.add(name.toLowerCase());
+            made.push({ name, pass });
+          }
+          audienceBatch = { made: (audienceBatch ? audienceBatch.made : []).concat(made), address: address.value.trim() };
+          sound.play('good');
+          show('publish');
+        } catch (err) { makeMsg.textContent = err.message; makeBtn.disabled = false; }
+      });
+      batchCards.push(h('div', { class: 'card form' }, h('h2', {}, 'Audience passwords'),
+        h('p', { class: 'muted' }, 'Make a random password for each person in your audience. Each one is a Premium member: premium pictures, clinical cases and the practice exam. You can remove one person later without changing the others.'),
+        field('How many people (1 to 100)', count), field('Start of the username (a number is added: audience01, audience02…)', prefix), field('Website address for the message', address),
+        makeBtn, makeMsg));
+
+      host.append(...batchCards,
         h('div', { class: 'card form' }, h('h2', {}, 'New buyer'), h('p', { class: 'muted' }, 'When a buyer has paid, paste their request code here. They become a Premium member. The code never holds their password.'),
           code, h('button', { class: 'btn primary', type: 'button', onclick: () => {
             try { const added = Auth.addFromRequest(code.value); toast('Added ' + added + '. Now make members.js (step 2) and upload it.'); show('publish'); } catch (err) { codeMsg.textContent = err.message; }

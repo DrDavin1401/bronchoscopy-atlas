@@ -129,12 +129,12 @@
   views.sim = (main, arg) => {
     let sim = null, mode = 'free', goal = null;
     if (arg && arg.startsWith('target-') && branch(arg.slice(7))) { mode = 'target'; goal = arg.slice(7); }
-    else if (arg === 'tour' || arg === 'lost' || arg === 'target') mode = arg;
+    else if (arg === 'tour' || arg === 'lost' || arg === 'target' || arg === 'perform') mode = arg;
     const startId = arg && branch(arg) ? arg : null;
-    const tabs = h('div', { class: 'tabs' });
+    const tabs = h('div', { class: 'tabs sim-tabs' });
     const host = h('div', {});
     main.append(tabs, host);
-    const MODES = ['free', 'tour', 'target', 'lost'];
+    const MODES = ['free', 'tour', 'target', 'lost', 'perform'];
 
     function run(next, keepGoal) {
       mode = next;
@@ -143,8 +143,11 @@
       tabs.append(...MODES.map(m => h('button', { class: 'tab' + (m === mode ? ' on' : ''), onclick: () => run(m) }, t(m))));
       if (sim) sim.close();
       host.textContent = '';
-      ({ free, tour, target, lost })[mode]();
+      ({ free, tour, target, lost, perform })[mode]();
     }
+
+    /* a guided case from the checks before the procedure to a score (perform.js) */
+    function perform() { sim = Perform.open(host); }
 
     function free() {
       sim = Sim.open(host, { start: startId ? { b: startId, f: 0.3 } : { b: 'trachea', f: 0.1 } });

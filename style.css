@@ -113,6 +113,16 @@ main { padding: 18px; max-width: 1180px; width: 100%; margin: 0 auto; }
 .game-bar h2 { font-size: 16px; margin: 0; } .game-bar p { margin: 0; font-weight: 700; } .game-bar .stats, .game-bar .row { margin: 4px 0 0; }
 .game-bar .answer { font-size: 13.5px; } .game-bar .answer:empty { display: none; } .game-bar .btn { min-height: 38px; padding: 4px 14px; }
 .o2 { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 13px; }
+/* "Do a case": a compact bar, and tighter scope tabs on phones, so the picture stays on screen */
+.game-bar.perform select { flex: 1 1 140px; min-width: 0; }
+.game-bar.perform .stats { align-items: center; }
+@media (max-width: 480px) {
+  .sim-tabs { gap: 4px; }
+  .sim-tabs .tab { padding: 6px 9px; font-size: 13px; min-height: 36px; }
+  .game-bar.perform .btn { padding: 4px 6px; font-size: 13px; min-height: 36px; }
+  .game-bar.perform .row { gap: 6px; }
+  .game-bar.perform .stats { gap: 8px; font-size: 12.5px; }
+}
 .sim-panel .card { margin: 0; }
 .minimap { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 6px; }
 .toggles { display: flex; flex-wrap: wrap; gap: 6px; }
