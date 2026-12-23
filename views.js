@@ -113,6 +113,7 @@
         link('patho', 'Pictures, quizzes and cases'), link('patient', 'Words and audio in three languages'), link('live', 'Show a real scope picture beside the map'), link('library', 'Books, videos and games'), link('install', 'On phone, tablet and computer'),
         link('orient', 'Compass, D-shape and what to do when lost'), link('sim', 'Drive from the mouth to every segment'), link('games', 'Rescue, speed naming, clock reflex'), link('atlas', 'Route, view and relations'),
         link('inspect', 'Never miss a segment'), link('nodes', 'IASLC stations and EBUS reach'), link('ct', 'Follow the bronchus to the lesion'),
+        link('chestct', 'Turn a chest, slide a CT slice'), link('chestx', 'Turn a chest, see its X-ray'), link('lungus', 'Tap a probe spot, read the ultrasound'),
         link('variants', 'Variants and abnormal airways'), link('quiz', 'Test and review weak spots'), link('report', 'Structured airway report')));
     return () => { clearInterval(rotate); scene.stop(); };
   };
