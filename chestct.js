@@ -201,12 +201,16 @@
   };
   const SC_KEY = { normal: 'normal', pneumonia: 'pneumonia', effusion: 'effusion', pneumothorax: 'pneumothorax', mass: 'mass', copd: 'copd', fibrosis: 'fibrosis', collapse: 'collapse', bronchiectasis: 'bronchiectasis' };
 
+  /* the diaphragm for the X-ray pictures: a dome (apex height a, how fast it falls to the sides, how deep the sulcus is at the back) */
+  const effLvl = rho => 0.0 + 0.45 * Math.pow(clamp((rho - 0.12) / 0.85, 0, 1), 1.8); /* top of the fluid when standing: rises toward the chest wall */
+  const domeY = (d, x, z) => { const dx = (x - d.cx) / 0.55, zz = z - 0.08; return d.apex - d.a * dx * dx - (zz < 0 ? d.b * zz * zz / 0.42 : 0.25 * zz * zz); };
   function inLung(side, x, y, z, rho, P, hcx) {
     if (rho > CAV) return false;
     if (side === 1 ? x > -0.1 : x < 0.165) return false;
     const q = side === 1 ? P.R : P.L;
     const dx = (x - q.cx) / q.rx, dy = (y - 0.32 * z - q.cy) / q.ry, dz = (z - q.cz) / q.rz;
     if (dx * dx + dy * dy + dz * dz > 1) return false;
+    if (q.dome && y < domeY(q.dome, x, z)) return false;
     const ex = (x - hcx) / (HR[0] * 1.06), ey = (y - HC[1]) / (HR[1] * 1.06), ez = (z - HC[2]) / (HR[2] * 1.06);
     return ex * ex + ey * ey + ez * ez >= 1;
   }
@@ -343,13 +347,13 @@
     if (Math.abs(x) < 0.02 && z < -0.64 && z > -0.8) { TAG = 9; return 300; }
     return -9999;
   }
-  function wallHU(x, y, z, rho, mus, nz) {
+  function wallHU(x, y, z, rho, mus, nz, nb) {
     const th = Math.atan2(x, z * INVB), ath = Math.abs(th);
-    if (rho > 0.955 && rho < 1.045 && ath > 0.14 && ath < 2.93) {
+    if (!nb && rho > 0.955 && rho < 1.045 && ath > 0.14 && ath < 2.93) {
       const v = y - 0.075 * (1 - Math.cos(th)), k = Math.round((0.78 - v) / 0.135);
       if (k >= 0 && k <= 9 && Math.abs(v - (0.78 - 0.135 * k)) < 0.021) { TAG = 11; return 470 + nz * 60; }
     }
-    if (ath > 1.75 && ath < 2.75 && rho > 1.045 && rho < 1.095 && rho < mus && y > -0.05 && y < 0.85) { TAG = 19; return 380 + nz * 50; }
+    if (!nb && ath > 1.75 && ath < 2.75 && rho > 1.045 && rho < 1.095 && rho < mus && y > -0.05 && y < 0.85) { TAG = 19; return 380 + nz * 50; }
     if (rho > mus) { TAG = 21; return -100 + nz * 24; }
     TAG = 20; return 46 + nz * 13;
   }
@@ -374,6 +378,13 @@
       sampleVol(V, x, y, z);
       if (LUs > 0.5) { TAG = y > 0.5 && x > -0.09 && x < 0.09 ? 7 : (x < 0 ? 24 : 25); return -1000; }
       if (VWs > 0.45) { TAG = y > 0.5 && x > -0.09 && x < 0.09 ? 7 : 0; return 34 + nz * 10; }
+      if (S.xr && (side === 1 ? x <= -0.1 : x >= 0.165) && y < 0.1) { /* under the dome of the diaphragm: liver on the right; stomach (with its gas bubble) and spleen on the left */
+        const dq = (side === 1 ? P.R : P.L).dome;
+        if (dq && y < domeY(dq, x, z)) {
+          if (side === 2) { const gq = (x - 0.52) / 0.17, gr = (y - domeY(dq, 0.52, 0.1) + 0.075) / 0.07, gs = (z - 0.1) / 0.22; if (gq * gq + gr * gr + gs * gs < 1) { TAG = 14; return -900; } }
+          TAG = side === 1 ? 12 : 13; return side === 1 ? 58 : 46;
+        }
+      }
       if (y < -0.20) {
         let q = (x + 0.45) / 0.62, r = (y + 0.50) / 0.30, s = (z - 0.05) / 0.55;
         if (q * q + r * r + s * s < 1 && x < 0.17) { TAG = 12; return 58 + nz * 10; }
@@ -388,8 +399,9 @@
     /* inside a lung */
     TAG = side;
     if (S.eff && side === 1) { const f = zf(x, y); if (z < f) { TAG = 15; return 8 + nz * 7; } }
+    if (S.effU && side === 1 && y < effLvl(rho)) { TAG = 15; return 8 + nz * 7; } /* standing up the fluid sits at the bottom and climbs the chest wall (meniscus) */
     let hu = -850 - 38 * clamp(bz / 0.55, -1, 1) + (nz - 0.5) * 90;
-    if (S.ptx && side === 1) hu += 190;
+    if (S.ptx && side === 1) hu += S.xr ? 330 : 190;
     sampleVol(V, bx, by, bz);
     let vw = VWs; const lu = LUs;
     if (S.copd) vw *= 0.7;
@@ -397,18 +409,18 @@
     const fw = fissure(side, bx, by, bz); if (fw > 0) hu = mix(hu, -640, fw);
     if (S.eff && side === 1) { const q = z - zf(x, y); if (q < 0.09) hu = mix(hu, 24, 0.85 * (1 - q / 0.09)); }
     if (S.pna && side === 1) {
-      const d = obl(x, y, z), top = 0.10 + 0.14 * n3(x * 3, y * 3, z * 3);
-      const w = sstep(0.004, -0.012, d) * (1 - sstep(top, top + 0.07, y)) * (1 - sstep(0.02 + 0.10 * n3(x * 4 + 2, y * 4, z * 4), 0.17 + 0.10 * n3(x * 4 + 2, y * 4, z * 4), z));
+      const xo = S.xr ? 0.2 : 0, d = obl(x, y, z), top = 0.10 + xo * 0.6 + 0.14 * n3(x * 3, y * 3, z * 3); /* on the X-ray picture the whole lower zone is hazy, not only the back */
+      const w = sstep(0.004, -0.012, d) * (1 - sstep(top, top + 0.07, y)) * (1 - sstep(0.02 + xo + 0.10 * n3(x * 4 + 2, y * 4, z * 4), 0.17 + xo + 0.10 * n3(x * 4 + 2, y * 4, z * 4), z));
       const gg = (d < 0.01 ? 1 : 0) * sstep(top + 0.22, top + 0.05, y) * (1 - w) * sstep(0.40, 0.55, n3(x * 7, y * 7, z * 7));
       if (w > 0.01) { hu = mix(hu, 40 + (nz - 0.5) * 30, w); if (w > 0.5) TAG = 17; }
       if (gg > 0) hu = mix(hu, -520, gg * 0.9);
     }
     if (S.mass && side === 1) {
-      const dx = x - MS[0], dy = y - MS[1], dz = z - MS[2], dd = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      if (dd < 0.2 && dd > 1e-6) {
+      const mk = S.xr ? 1.25 : 1, dx = x - MS[0], dy = y - MS[1], dz = z - MS[2], dd = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (dd < 0.2 * mk && dd > 1e-6) {
         const ix = dx / dd, iy = dy / dd, iz = dz / dd, sp = Math.max(0, n3(ix * 6 + 9, iy * 6 + 3, iz * 6 + 1) - 0.52);
-        const re = MR * (0.9 + 0.35 * n3(ix * 2.5 + 3, iy * 2.5 + 1, iz * 2.5 + 7) + 1.9 * sp), w = sstep(re * 1.06, re * 0.94, dd);
-        if (w > 0) { hu = mix(hu, 42 + (nz - 0.5) * 26, w); if (dd < 0.45 * MR) hu = mix(hu, 14, w * 0.9); if (w > 0.5) TAG = 16; }
+        const re = MR * mk * (0.9 + 0.35 * n3(ix * 2.5 + 3, iy * 2.5 + 1, iz * 2.5 + 7) + 1.9 * sp), w = sstep(re * 1.06, re * 0.94, dd);
+        if (w > 0) { hu = mix(hu, 42 + (nz - 0.5) * 26, w); if (dd < 0.45 * MR * mk) hu = mix(hu, 14, w * 0.9); if (w > 0.5) TAG = 16; }
       }
     }
     if (S.copd) {
@@ -441,15 +453,15 @@
     TAG = 0;
     const rho = Math.sqrt(x * x + z * z * INVB2);
     if (rho > 1.2) return -1000;
-    if (z < -0.36 && x > -0.32 && x < 0.32) { const hs = spineHU(x, y, z); if (hs > -900) return hs + nz * 24; }
-    if (z > 0.535 && z < 0.645 && y > 0.1 && y < 0.84 && Math.abs(x) < (y > 0.7 ? 0.12 : 0.07)) { TAG = 10; return 340 + nz * 50; }
-    if (y > 0.78 && y < 0.97) {
+    if (!S.nb && z < -0.36 && x > -0.32 && x < 0.32) { const hs = spineHU(x, y, z); if (hs > -900) return hs + nz * 24; }
+    if (!S.nb && z > 0.535 && z < 0.645 && y > 0.1 && y < 0.84 && Math.abs(x) < (y > 0.7 ? 0.12 : 0.07)) { TAG = 10; return 340 + nz * 50; }
+    if (!S.nb && y > 0.78 && y < 0.97) {
       const ax = Math.abs(x);
       if (segD2(ax, y, z, 0.04, 0.86, 0.52, 0.95, 0.90, 0.12) < 0.0009) { TAG = 19; return 430 + nz * 50; }
     }
     if (rho > 1.185) { TAG = 21; return 30; }
     let mus = 1.06; if (z < 0) mus += 0.075 * clamp(-z / 0.45, 0, 1) * (x < 0.55 && x > -0.55 ? 1 : 0.35);
-    if (rho > CAV) return wallHU(x, y, z, rho, mus, nz);
+    if (rho > CAV) return wallHU(x, y, z, rho, mus, nz, S.nb);
     return innerHU(x, y, z, rho, S, nz, V);
   }
 
@@ -457,7 +469,7 @@
   const RIB_Y = Array.from({ length: 10 }, (_, k) => 0.78 - 0.135 * k);
   const MESHES = {};
   function meshFor(side, S) {
-    const key = side + (S.lung ? 'c' : '') + (S.ptx && side === 1 ? 'p' : '') + (S.hx ? 'h' : '');
+    const key = side + (S.lung ? 'c' : '') + (S.ptx && side === 1 ? 'p' : '') + (S.hx ? 'h' : '') + (S.xk || '');
     if (MESHES[key]) return MESHES[key];
     const P = S.lung || LUNG0, q = side === 1 ? P.R : P.L, nu = 28, nv = 18, verts = [], hcx = HC[0] + (S.hx || 0);
     for (let j = 0; j <= nv; j++) {
@@ -470,6 +482,7 @@
         if (rr > CAV * 0.985) { const k = CAV * 0.985 / rr; px *= k; pz *= k; }
         px = side === 1 ? Math.min(px, -0.105) : Math.max(px, 0.17);
         let py = yy + 0.32 * pz;
+        if (q.dome) py = Math.max(py, domeY(q.dome, px, pz));
         const ex = (px - hcx) / (HR[0] * 1.06), ey = (py - HC[1]) / (HR[1] * 1.06), ez = (pz - HC[2]) / (HR[2] * 1.06), dd = Math.sqrt(ex * ex + ey * ey + ez * ez);
         if (dd < 1 && dd > 1e-6) { px = hcx + ex / dd * HR[0] * 1.06; py = HC[1] + ey / dd * HR[1] * 1.06; pz = HC[2] + ez / dd * HR[2] * 1.06; }
         if (S.ptx && side === 1) { px = HIL2[0] + PS * (px - HIL[0]); py = HIL2[1] + PS * (py - HIL[1]); pz = HIL2[2] + PS * (pz - HIL[2]); }
@@ -498,6 +511,30 @@
     return null;
   }
 
+
+  /* the X-ray pictures use the same chest, with taller lungs that a dome-shaped diaphragm cuts off, and the patient standing up */
+  const XDOME = { normal: [-0.10, -0.17, 0.30, 0.22], copd: [-0.30, -0.36, 0.14, 0.12], fibrosis: [-0.01, -0.08, 0.30, 0.22], collapse: [0.04, -0.17, 0.30, 0.22] };
+  function xLung(k) {
+    const d = XDOME[k] || XDOME.normal, big = k === 'copd';
+    const R = Object.assign({}, LUNG0.R, big ? { cy: 0.04, ry: 0.85 } : { cy: 0.10, ry: 0.76 }), Lq = Object.assign({}, LUNG0.L, big ? { cy: 0.02, ry: 0.87 } : { cy: 0.08, ry: 0.78 });
+    R.dome = { cx: -0.52, apex: d[0], a: d[2], b: d[3] }; Lq.dome = { cx: 0.55, apex: d[1], a: d[2], b: d[3] };
+    return { R, L: Lq };
+  }
+  const XSC = {};
+  function xScene(k) {
+    if (XSC[k]) return XSC[k];
+    const s = Object.assign({}, SC[k], { xr: true, nb: true, xk: k, lung: xLung(k) });
+    if (k === 'effusion') { s.eff = false; s.effU = true; }
+    return (XSC[k] = s);
+  }
+  /* the chest model, shared with the X-ray engine (xray.js) */
+  let EMPTY = null;
+  window.CHESTMODEL = {
+    A, BD, SCENS, huAt, ensureVol, xScene, meshFor, heartMesh, patch3, domeY, effLvl, CE, MS, MR, BU, BR, HC, HR, CAPS,
+    emptyVol: () => EMPTY || (EMPTY = { VW: new Uint8Array(NX * NY * NZ), LU: new Uint8Array(NX * NY * NZ) }),
+    getTree: () => { if (!TREE) makeTree(); return TREE; },
+    grid: { VX, VOX0, VOY0, VOZ0, NX, NY, NZ }
+  };
 
   /* ---------- the page ---------- */
   const GEO = {
