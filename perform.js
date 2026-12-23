@@ -2,7 +2,7 @@
    A teaching simulation only: the oxygen and heart numbers, bleeding and tool effects are part of the exercise,
    not a model of real physiology. No drug doses or device settings are given: the local protocol decides real practice. */
 (function () {
-  const { h, store, t, sound, short, pick } = UI;
+  const { h, s, store, t, sound, short, pick } = UI;
   const { pointOn, upOn } = Airway;
   const { add, sub, mul, dot, cross, len, norm, clamp } = Airway.V;
 
@@ -34,9 +34,9 @@
 
   /* the tray: quick buttons first, then the tools picked from the list */
   const CORE = [
-    ['Lidocaine spray', 'Numbs the cords and the carina so the patient coughs less.'],
-    ['Suction', 'Clears mucus, blood and plugs.'],
-    ['Boost oxygen', 'Raises the oxygen the patient breathes. Use it when the oxygen level falls. Switch it off before a heat tool.']
+    ['Lidocaine spray', 'Numbs the cords and the carina so the patient coughs less.', 'spray'],
+    ['Suction', 'Clears mucus, blood and plugs.', 'suction'],
+    ['Boost oxygen', 'Raises the oxygen the patient breathes. Use it when the oxygen level falls. Switch it off before a heat tool.', 'oxygen']
   ];
   const TOOLS = [
     { id: 'forceps', label: 'Biopsy forceps (cup)', hint: 'Two small cups close on a lesion you can see and bite off a piece of tissue. The usual biopsy tool.' },
@@ -57,6 +57,44 @@
     { id: 'adrenaline', label: 'Diluted adrenaline', hint: 'Diluted adrenaline dropped onto a bleeding area helps it stop. Your protocol names the dilution.' },
     { id: 'blocker', label: 'Balloon blocker', hint: 'A balloon inflated in the bleeding airway to seal it off and protect the rest of the lung.' }
   ];
+
+  /* small drawings of the tools (my own simple drawings, not photographs): a pale shaft on the left, the working end on the right */
+  const P = (d, cls) => s('path', { d, class: cls || 'st' });
+  const L = (x1, y1, x2, y2, cls) => s('line', { x1, y1, x2, y2, class: cls || 'st' });
+  const O = (cx, cy, r, cls) => s('circle', { cx, cy, r, class: cls || 'st' });
+  const R = (x, y, w, hh, rx, cls) => s('rect', { x, y, width: w, height: hh, rx, class: cls || 'st' });
+  const G = (tf, ...k) => s('g', { transform: tf }, k);
+  const shaft = x2 => L(0, 16, x2, 16, 'sh');
+  /* two jaws that open round a hinge: the shape is drawn for the upper jaw and mirrored for the lower one */
+  const jaws = (shape, ang, hx) => [G('translate(' + hx + ' 16) rotate(' + (-ang) + ')', P(shape, 'st tl')), G('translate(' + hx + ' 16) scale(1 -1) rotate(' + (-ang) + ')', P(shape, 'st tl'))];
+  const CUP = 'M0 0 L5 -1 C8 -8 20 -9 25 -2 L25 0 L19 0 C17 -4 11 -4 9 0 Z';
+  const TEETH = 'M0 -2 L24 -6 L24 -2 L21 1 L18 -1 L15 1 L12 -1 L9 1 L6 -1 L3 1 L0 0 Z';
+  const BIGTEETH = 'M0 -3 L22 -5 L26 -1 L20 -1 L17 2 L13 -1 L9 2 L5 -1 L0 0 Z';
+  const RAT = 'M0 -2 L21 -4 L27 3 L20 -0.5 L0 0 Z';
+  const syringe = (fill, extra) => [L(46, 9, 46, 23), L(46, 16, 58, 16), R(58, 10, 28, 12, 2, 'st ' + fill), L(64, 10, 64, 22, 'wr'), L(86, 16, 94, 16), extra];
+  const ICONS = {
+    spray: () => [shaft(62), P('M62 13 L70 13 L70 19 L62 19'), O(78, 16, 1.6, 'st tl'), O(84, 11, 1.6, 'st tl'), O(84, 21, 1.6, 'st tl'), O(90, 7, 1.6, 'st tl'), O(90, 16, 1.6, 'st tl'), O(90, 25, 1.6, 'st tl')],
+    suction: () => [shaft(60), P('M60 13 L68 9 M60 19 L68 23'), P('M92 10 L86 16 L92 22', 'wr'), P('M82 10 L76 16 L82 22', 'wr')],
+    oxygen: () => [R(46, 7, 24, 22, 6, 'st tl'), R(54, 2, 8, 5, 1, 'st'), P('M70 12 Q82 12 86 6', 'sh'), s('text', { x: 58, y: 22, 'text-anchor': 'middle', class: 'tx' }, 'O₂')],
+    forceps: () => [shaft(60), jaws(CUP, 20, 62)],
+    alligatorbx: () => [shaft(60), jaws(TEETH, 18, 62)],
+    brush: () => { const k = [shaft(60), L(60, 16, 70, 16)]; for (let x = 71; x <= 92; x += 2.2) k.push(L(x, 10, x + 1.5, 22, 'wr')); k.push(R(70, 13, 24, 6, 3, 'st tl')); return k; },
+    needle: () => [shaft(66), R(64, 12, 8, 8, 2, 'st tl'), L(72, 16, 90, 16), P('M86 14.6 L96 16 L86 16 Z', 'st or')],
+    cryo: () => [shaft(60), L(60, 16, 82, 16), O(88, 16, 6, 'st tl'), L(88, 7, 88, 3, 'wr'), L(95, 10, 98, 7, 'wr'), L(95, 22, 98, 25, 'wr'), L(88, 25, 88, 29, 'wr')],
+    bal: () => [shaft(64), P('M64 12 L70 12 L70 20 L64 20'), O(78, 16, 2.2, 'st tl'), O(84, 10, 2.6, 'st tl'), O(84, 22, 2, 'st tl'), O(91, 16, 2.8, 'st tl'), O(93, 25, 1.8, 'st tl')],
+    fballigator: () => [shaft(60), jaws(BIGTEETH, 24, 62)],
+    fbrat: () => [shaft(60), jaws(RAT, 24, 62)],
+    fbtripod: () => [shaft(60), P('M60 16 Q72 9 84 6 Q89 5.5 91 10'), P('M60 16 Q72 23 84 26 Q89 26.5 91 22'), L(60, 16, 90, 16)],
+    fbbasket: () => [shaft(60), P('M60 16 C70 0 88 0 96 16'), P('M60 16 C70 32 88 32 96 16'), P('M60 16 C69 8 87 8 96 16', 'wr'), P('M60 16 C69 24 87 24 96 16', 'wr'), O(84, 16, 3.5, 'st or')],
+    fbballoon: () => [shaft(68), O(60, 16, 3, 'st or'), P('M68 16 C68 4 94 4 94 16 C94 28 68 28 68 16 Z', 'st tl'), L(68, 16, 94, 16, 'wr')],
+    apc: () => [shaft(78), O(86, 16, 3.2, 'st or'), L(86, 9, 86, 5, 'hot'), L(92, 11, 95, 8, 'hot'), L(94, 16, 98, 16, 'hot'), L(92, 21, 95, 24, 'hot'), L(86, 23, 86, 27, 'hot'), L(80, 11, 77, 8, 'hot')],
+    balloon: () => [shaft(60), R(60, 9, 36, 14, 7, 'st tl'), L(70, 9, 70, 23, 'wr'), L(86, 9, 86, 23, 'wr')],
+    stent: () => { const k = [R(48, 6, 48, 20, 5, 'st')]; for (let x = 48; x < 96; x += 12) k.push(L(x, 6, x + 12, 26, 'wr'), L(x + 12, 6, x, 26, 'wr')); return k; },
+    saline: () => syringe('tl', [L(92, 3, 92, 11, 'wr'), L(88, 5, 96, 9, 'wr'), L(88, 9, 96, 5, 'wr')]),
+    adrenaline: () => syringe('or', P('M96 20 Q93 25 96 28 Q99 25 96 20 Z', 'st or')),
+    blocker: () => [shaft(70), L(46, 5, 98, 5), L(46, 27, 98, 27), O(78, 16, 11, 'st tl')]
+  };
+  const icon = id => ICONS[id] ? s('svg', { viewBox: '44 3 56 26', class: 'tool-ico', 'aria-hidden': 'true' }, ICONS[id]()) : null;
 
   /* inhaled objects: the shape and hardness of each one decide which tool holds it (a teaching simplification;
      in real life the choice also depends on where it sits, and a rigid scope is often used for big or sharp objects) */
@@ -210,7 +248,7 @@
           h('div', { class: 'row' }, go)),
         h('div', { class: 'card' }, h('h2', {}, 'Your tray'),
           h('p', { class: 'muted small' }, 'Every tool has one job. Using the wrong tool costs points.'),
-          h('ul', {}, [...CORE.map(([label, hint]) => [label, hint]), ...TOOLS.map(x => [x.label, x.hint])].map(([label, hint]) => h('li', {}, h('b', {}, label), ' ', h('span', {}, hint))))),
+          h('ul', { class: 'tool-list' }, [...CORE, ...TOOLS.map(x => [x.label, x.hint, x.id])].map(([label, hint, id]) => h('li', { class: 'tool-row' }, icon(id), h('div', {}, h('b', {}, label), ' ', h('span', {}, hint)))))),
         h('p', { class: 'source' }, t('disclaimer')));
     }
 
@@ -230,7 +268,8 @@
       const bleedEl = h('div', { class: 'redout' });
       const mk = (text, fn, cls) => h('button', { class: 'btn ' + (cls || ''), type: 'button', onclick: fn }, text);
       const bOxy = mk('Boost oxygen', () => setOxy(!S.oxy));
-      const picker = h('select', { 'aria-label': 'Tool', onchange: () => { S.tool = picker.value; const x = TOOLS.find(y => y.id === S.tool); if (x) flash(x.hint, 4200); } },
+      const pic = h('span', { class: 'tool-pic' }); /* a small drawing of the chosen tool */
+      const picker = h('select', { 'aria-label': 'Tool', onchange: () => { S.tool = picker.value; const x = TOOLS.find(y => y.id === S.tool); if (x) flash(x.hint, 4200); pic.textContent = ''; const d = S.tool && icon(S.tool); if (d) pic.append(d); } },
         h('option', { value: '' }, 'Choose a tool…'), TOOLS.map(x => h('option', { value: x.id }, x.label)));
 
       const chips = {}, steps = {};
@@ -475,7 +514,7 @@
         h('div', { class: 'stats' }, hrText, clock, contactText, h('button', { class: 'btn primary', type: 'button', style: 'margin-left:auto', onclick: () => end('finished') }, 'Finish')),
         status,
         h('div', { class: 'row' }, mk('Lidocaine spray', spray), mk('Suction', suction), bOxy),
-        h('div', { class: 'row' }, picker, mk('Use the tool', () => useTool()))));
+        h('div', { class: 'row' }, picker, pic, mk('Use the tool', () => useTool()))));
       sim.panel.append(
         h('div', { class: 'card' }, h('h3', {}, c.title), h('p', { class: 'muted small' }, c.story), h('ul', {}, c.tasks.map(x => h('li', {}, x)))),
         h('div', { class: 'card' }, h('h3', {}, 'Steps'), stepBox, h('h3', {}, 'Airway seen'), h('p', { class: 'muted' }, countNum, ' ', h('span', {}, 'parts of the airway seen')), marks, board),
