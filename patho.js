@@ -42,7 +42,7 @@
       sound.play(pct >= 70 ? 'win' : 'lose');
       host.textContent = '';
       const card = h('div', { class: 'card play pop' + (opt.exam ? ' certificate' : '') },
-        opt.exam ? h('p', { class: 'kicker' }, 'Dr.Share Bronchoscopy Atlas') : null,
+        opt.exam ? h('p', { class: 'kicker' }, 'Dr.Share Chest Atlas') : null,
         h('h2', {}, opt.exam ? 'Practice exam result' : title),
         opt.exam && Auth.user() ? h('p', {}, Auth.user().name) : null,
         h('p', { class: 'answer big' }, `${score} / ${questions.length} (${pct}%)`),

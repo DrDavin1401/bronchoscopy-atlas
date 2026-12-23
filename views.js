@@ -100,7 +100,7 @@
     const rotate = setInterval(() => { turn = (turn + 1) % scenes.length; scene.set(scenes[turn]); }, 6000);
     main.append(
       h('section', { class: 'hero' },
-        h('div', {}, h('p', { class: 'kicker' }, 'Dr.Share'), h('h1', {}, 'Bronchoscopy Atlas'), h('p', {}, 'Know the airway before you enter it.'),
+        h('div', {}, h('p', { class: 'kicker' }, 'Dr.Share'), h('h1', {}, 'Chest Atlas'), h('p', {}, 'Know the airway before you enter it.'),
           h('div', { class: 'host-line' }, h('p', { class: 'muted' }, 'Host: Dr. KHOEURN Davin, Pulmonologist')),
           h('div', { class: 'host-photos' }, hostPhoto('rigid-scope.png', 'Drawing: a rigid bronchoscope passing through the mouth and throat of a patient', true), hostPhoto('conf3.jpg', 'Conference photo: a colleague holding the Cambodian Pulmonology Association sign')),
           h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/sim' }, t('openScope')), h('a', { class: 'btn accent', href: '#/games' }, t('games')))),

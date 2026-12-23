@@ -43,7 +43,7 @@
     lmAbd: ['Upper abdomen: liver, stomach, spleen', 'ពោះផ្នែកលើ៖ ថ្លើម ក្រពះ ស្ពៀន', 'Haut de l\'abdomen : foie, estomac, rate'],
     lmCo: ['Front-to-back position of the plane', 'ទីតាំងពីមុខទៅក្រោយនៃប្លង់', 'Position d\'avant en arrière du plan'],
     lmSa: ['Right-to-left position of the plane', 'ទីតាំងពីស្តាំទៅឆ្វេងនៃប្លង់', 'Position de droite à gauche du plan'],
-    realNote: ['No real scan is shown here. Real CT pictures of patients need their consent and a free licence.', 'មិនមានការស្កែនពិតត្រូវបានបង្ហាញនៅទីនេះទេ។ រូប CT ពិតរបស់អ្នកជំងឺត្រូវការការយល់ព្រម និងអាជ្ញាប័ណ្ណសេរី។', 'Aucun vrai scanner n\'est montré ici. Les vrais scanners de patients demandent leur consentement et une licence libre.']
+    realNote: ['The pictures above are simulations. Real CT scans with a free licence are at the bottom of this page, with credit.', 'រូបភាពខាងលើជាការក្លែងធ្វើ។ ការស្កែន CT ពិតដែលមានអាជ្ញាប័ណ្ណសេរី នៅខាងក្រោមបំផុតនៃទំព័រនេះ ជាមួយឈ្មោះអ្នកនិពន្ធ។', 'Les images ci-dessus sont des simulations. De vrais scanners sous licence libre sont en bas de cette page, avec leur crédit.']
   };
   const x = k => L(TXT[k]);
 
@@ -543,7 +543,7 @@
     sa: { W: 220, H: 217, u0: 0.90, u1: -0.90, v0: 1.08, v1: -0.70 }
   };
   const WINDOWS = { lung: [-600, 1500], soft: [40, 400], bone: [450, 1800] };
-  const LABEL = { name: 'Dr. KHOEURN Davin', role: 'Pulmonologist', app: 'Dr.Share Bronchoscopy Atlas', what: 'Chest CT' };
+  const LABEL = { name: 'Dr. KHOEURN Davin', role: 'Pulmonologist', app: 'Dr.Share Chest Atlas', what: 'Chest CT' };
 
   views.chestct = main => {
     const state = { scen: 'normal', plane: 'ax', lvl: { ax: 0.0, co: 0.12, sa: -0.58 }, win: 'lung', labels: false, quiz: false, target: null, picked: null, right: 0, total: 0 };
@@ -637,6 +637,12 @@
       h('div', { class: 'lus-split' },
         h('section', { class: 'card' }, caseBar, c3, h('p', { class: 'muted small' }, x('hint')), viewBar, h('b', { class: 'small' }, x('plane')), planeBar, range, presetBar),
         h('section', { class: 'card' }, levelLine, lmLine, cs, winBar, infoBox)));
+    /* real CT scans with a free licence (realpics.js); the button shows the matching simulated case and plane */
+    if (window.RealPics) main.append(window.RealPics.section('ct', p => {
+      if (state.quiz) toggleQuiz();
+      chooseCase(p.sim.scen); if (p.sim.plane && p.sim.plane !== state.plane) setPlane(p.sim.plane);
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { /* ok */ }
+    }));
 
     /* ---------- the CT picture ---------- */
     let img = null, tagBuf = null, curGeo = null;

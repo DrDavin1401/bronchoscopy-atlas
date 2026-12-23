@@ -79,7 +79,7 @@
     }
     return pick.slice(0, 4).join('') + '-' + pick.slice(4, 8).join('') + '-' + pick.slice(8).join('');
   }
-  const loginMessage = (x, address) => ['Dr.Share Bronchoscopy Atlas (premium)',
+  const loginMessage = (x, address) => ['Dr.Share Chest Atlas (premium)',
     address ? 'Open: ' + address : 'Open the app',
     'Tap Account, then sign in.',
     'Username: ' + x.name,

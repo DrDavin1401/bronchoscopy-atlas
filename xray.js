@@ -30,7 +30,7 @@
     disclaimer: ['For learning only. A real chest X-ray is read by a doctor with the whole patient history.', 'សម្រាប់សិក្សាប៉ុណ្ណោះ។ រូបថត X-ray ទ្រូងពិតត្រូវបានអានដោយគ្រូពេទ្យ ជាមួយប្រវត្តិអ្នកជំងឺទាំងមូល។', 'Pour apprendre uniquement. Une vraie radiographie est lue par un médecin avec toute l\'histoire du patient.'],
     sim: ['SIMULATION', 'ការក្លែងធ្វើ', 'SIMULATION'],
     making: ['Making the X-ray…', 'កំពុងបង្កើតរូប X-ray…', 'Préparation de la radio…'],
-    realNote: ['No real X-ray is shown here. Real X-rays of patients need their consent and a free licence.', 'មិនមានរូប X-ray ពិតត្រូវបានបង្ហាញនៅទីនេះទេ។ រូប X-ray ពិតរបស់អ្នកជំងឺត្រូវការការយល់ព្រម និងអាជ្ញាប័ណ្ណសេរី។', 'Aucune vraie radiographie n\'est montrée ici. Les vraies radios de patients demandent leur consentement et une licence libre.'],
+    realNote: ['The pictures above are simulations. Real X-rays with a free licence are at the bottom of this page, with credit.', 'រូបភាពខាងលើជាការក្លែងធ្វើ។ រូបថត X-ray ពិតដែលមានអាជ្ញាប័ណ្ណសេរី នៅខាងក្រោមបំផុតនៃទំព័រនេះ ជាមួយឈ្មោះអ្នកនិពន្ធ។', 'Les images ci-dessus sont des simulations. De vraies radiographies sous licence libre sont en bas de cette page, avec leur crédit.'],
     front: ['front', 'មុខ', 'avant'], back: ['back', 'ក្រោយ', 'arrière']
   };
   const x = k => L(TXT[k]);
@@ -304,7 +304,7 @@
     }
   }
 
-  const LABEL = { name: 'Dr. KHOEURN Davin', role: 'Pulmonologist', app: 'Dr.Share Bronchoscopy Atlas', what: 'Chest X-ray' };
+  const LABEL = { name: 'Dr. KHOEURN Davin', role: 'Pulmonologist', app: 'Dr.Share Chest Atlas', what: 'Chest X-ray' };
   const GOOD = () => { try { sound.play('good'); } catch (e) { /* no sound */ } }, BAD = () => { try { sound.play('bad'); } catch (e) { /* no sound */ } };
 
   views.chestx = main => {
@@ -373,6 +373,12 @@
       h('div', { class: 'lus-split' },
         h('section', { class: 'card' }, caseBar, c3, h('p', { class: 'muted small' }, x('hint')), viewBar, h('div', { class: 'row', style: 'align-items:center;gap:8px' }, h('b', { class: 'small' }, x('angle')), angleVal), slider),
         h('section', { class: 'card' }, viewLine, cs, quizBar, infoBox)));
+    /* real X-rays with a free licence (realpics.js); the button shows the matching simulated case */
+    if (window.RealPics) main.append(window.RealPics.section('xr', p => {
+      if (state.quiz) toggleQuiz();
+      chooseCase(p.sim.scen); if (p.sim.yaw != null) turnTo(p.sim.yaw);
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { /* ok */ }
+    }));
 
     /* ---------- the X-ray picture on the page ---------- */
     function viewNameKey(yaw) {

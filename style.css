@@ -7,6 +7,14 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body { background: var(--bg); color: var(--text); font: 15px/1.6 "Libre Baskerville", "Noto Sans Khmer", Georgia, "Times New Roman", "Khmer UI", "Leelawadee UI", serif; -webkit-font-smoothing: antialiased; }
+/* soft blurred colour-gradient background with a little grain; it is fixed, so it stays while the page scrolls */
+body::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background: radial-gradient(60vmax 50vmax at 8% 6%, #2dd4bf40, transparent 70%), radial-gradient(55vmax 50vmax at 94% 10%, #6366f148, transparent 70%),
+    radial-gradient(60vmax 55vmax at 86% 82%, #a855f738, transparent 70%), radial-gradient(55vmax 45vmax at 6% 92%, #fb923c2e, transparent 70%), radial-gradient(45vmax 40vmax at 50% 48%, #38bdf826, transparent 70%); }
+:root[data-theme="light"] body::before { background: radial-gradient(60vmax 50vmax at 8% 6%, #2dd4bf55, transparent 70%), radial-gradient(55vmax 50vmax at 94% 10%, #38bdf860, transparent 70%),
+    radial-gradient(60vmax 55vmax at 86% 82%, #a78bfa55, transparent 70%), radial-gradient(55vmax 45vmax at 6% 92%, #fdba7466, transparent 70%), radial-gradient(45vmax 40vmax at 50% 48%, #f472b630, transparent 70%); }
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); }
 :lang(km) body, body :lang(km) { line-height: 1.9; }
 a { color: var(--teal); }
 h1, h2, h3 { line-height: 1.35; margin: 0 0 8px; }
@@ -227,10 +235,12 @@ table.tests { width: 100%; border-collapse: collapse; font-size: 13.5px; } table
   .game-bar .answer:empty { display: none; }
   .sim .ctl { min-height: 48px; } .sim .track { min-height: 82px; }
 }
+/* cards and tiles let a little of the background colour glow through (older browsers keep the solid colour) */
+@supports (background: color-mix(in srgb, red 50%, transparent)) { .card, .tile { background: color-mix(in srgb, var(--panel) 86%, transparent); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media print {
   .top, #side, #bar, #foot, .noprint, .page-head, .tabs { display: none !important; }
-  body { background: #fff; color: #000; } .layout { display: block; } .card, .report-out { background: #fff; border: 0; color: #000; }
+  body::before, body::after { display: none; } body { background: #fff; color: #000; } .layout { display: block; } .card, .report-out { background: #fff; border: 0; color: #000; }
   h3, .source, .muted { color: #333; }
 }
 

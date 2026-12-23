@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Dr.Share Bronchoscopy Atlas",
-  "short_name": "Bronch Atlas",
-  "description": "Bronchoscopy teaching: virtual scope, pathology quizzes, games and patient guide in Khmer, English and French.",
+  "name": "Dr.Share Chest Atlas",
+  "short_name": "Chest Atlas",
+  "description": "Bronchoscopy and chest imaging teaching: virtual scope, 3D chest CT, X-ray and lung ultrasound, quizzes, games and patient guide in Khmer, English and French.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",

@@ -371,7 +371,7 @@
       ctx.fillRect(xx, P - th / 2 + 1.5 * Math.sin(xx * 0.21), 5.2, th);
     }
   }
-  const LABEL = { name: 'Dr. KHOEURN Davin', role: 'Pulmonologist', app: 'Dr.Share Bronchoscopy Atlas', what: 'Lung ultrasound' };
+  const LABEL = { name: 'Dr. KHOEURN Davin', role: 'Pulmonologist', app: 'Dr.Share Chest Atlas', what: 'Lung ultrasound' };
   function drawB(ctx, pat, t, mark, pt, zn) {
     const P = PY, x0 = RIBX[0] + RIBW - 2, x1 = RIBX[1] - RIBW + 2, jit = () => Math.random() * 270;
     ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.globalAlpha = 1;

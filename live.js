@@ -156,7 +156,7 @@
       h('div', { class: 'card' }, h('h2', {}, 'The link to share'),
         online ? [h('p', { class: 'link-box' }, address), h('div', { class: 'row' },
           h('button', { class: 'btn primary', onclick: () => { (navigator.clipboard ? navigator.clipboard.writeText(address) : Promise.reject()).then(() => toast('Link copied.')).catch(() => toast('Press and hold the link to copy it.')); } }, 'Copy link'),
-          navigator.share ? h('button', { class: 'btn', onclick: () => navigator.share({ title: 'Dr.Share Bronchoscopy Atlas', url: address }).catch(() => {}) }, 'Share') : null)]
+          navigator.share ? h('button', { class: 'btn', onclick: () => navigator.share({ title: 'Dr.Share Chest Atlas', url: address }).catch(() => {}) }, 'Share') : null)]
           : h('p', {}, 'You are running the copy on your computer. Phones need the web address (https) of your published site, for example your Netlify link.'),
         ask ? h('button', { class: 'btn accent big', onclick: () => { ask.prompt(); ask.userChoice.then(() => { ask = null; UI.route(); }); } }, 'Install now') : null),
       card('Android phone or tablet', ['Open the link in Chrome.', 'Tap the menu (three dots).', 'Choose "Install app" or "Add to Home screen".'], android),
