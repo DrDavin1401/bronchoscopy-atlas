@@ -71,7 +71,7 @@
       labels: opt.labels !== false, compass: opt.compass !== false, vessels: !!opt.vessels, nodes: opt.nodes || false, breathing: true,
       phonate: false, cough: 0, contacts: 0, time: 0, red: false, paused: false, auto: null, locked: false
     };
-    let entry = null, scope = null, map = null, raf = 0, alive = true, lastT = 0, frame = 0, lastWhere = '', bannerTimer = 0, bumpAt = 0;
+    let entry = null, scope = null, map = null, raf = 0, alive = true, lastT = 0, frame = 0, lastWhere = '', bannerTimer = 0, bumpAt = 0, eeeTimer = 0;
     const objects = [];
     const holds = {};
 
@@ -129,8 +129,14 @@
       toggles.textContent = '';
       const lock = opt.lockAids;
       if (!lock) toggles.append(toggle('labels', t('labels')), toggle('compass', t('compass')), toggle('vessels', t('vessels')));
-      toggles.append(toggle('breathing', t('breathing')), toggle('phonate', t('phonate')),
-        h('button', { class: 'chip', onclick: () => { state.cough = 1; sound.play('bump'); } }, t('cough')));
+      /* the patient says "eee" again and again while this is on, and the cords stay closed */
+      const eee = toggle('phonate', t('phonate'));
+      eee.addEventListener('click', () => {
+        clearInterval(eeeTimer);
+        if (state.phonate) { sound.play('eee'); eeeTimer = setInterval(() => { if (state.phonate && alive) sound.play('eee'); else clearInterval(eeeTimer); }, 2100); }
+      });
+      toggles.append(toggle('breathing', t('breathing')), eee,
+        h('button', { class: 'chip', onclick: () => { state.cough = 1; sound.play('cough'); } }, t('cough')));
       if (!lock) {
         const face = h('select', { 'aria-label': 'Operator position' },
           h('option', { value: '0' }, t('behind')), h('option', { value: '1' }, t('facing')));
@@ -150,6 +156,7 @@
       red.classList.add('hit'); setTimeout(() => red.classList.remove('hit'), 220);
       flash(msg);
       if (opt.onContact) opt.onContact(api);
+      else if (Math.random() < 0.3) setTimeout(() => sound.play('groan'), 150); /* free scope: the patient grunts now and then */
     }
 
     /* drag on the picture: sideways rotates, down tips up (like the lever) */
@@ -369,7 +376,7 @@
 
     function close() {
       if (!alive) return;
-      alive = false;
+      alive = false; clearInterval(eeeTimer);
       cancelAnimationFrame(raf);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('blur', blur);
       objects.splice(0).forEach(o => renderer.free(o.buf));

@@ -39,18 +39,55 @@
     ['Boost oxygen', 'Raises the oxygen the patient breathes. Use it when the oxygen level falls. Switch it off before a heat tool.']
   ];
   const TOOLS = [
-    { id: 'forceps', label: 'Biopsy forceps', hint: 'Bites a small piece of tissue from a lesion you can see.' },
+    { id: 'forceps', label: 'Biopsy forceps (cup)', hint: 'Two small cups close on a lesion you can see and bite off a piece of tissue. The usual biopsy tool.' },
+    { id: 'alligatorbx', label: 'Biopsy forceps (alligator jaws)', hint: 'Toothed jaws that grip tough or slippery tissue and tear off a piece. Use it on a lesion you can see.' },
     { id: 'brush', label: 'Cytology brush', hint: 'Brushes cells from the surface of a lesion. It causes little bleeding.' },
     { id: 'needle', label: 'TBNA needle', hint: 'A needle passed through the airway wall to sample a lymph node or a mass beside the airway.' },
     { id: 'cryo', label: 'Cryoprobe', hint: 'A freezing probe. Tissue sticks to the tip and is pulled out. It can take samples, shrink a tumour, or pull out a plug or an object.' },
     { id: 'bal', label: 'Wash (BAL)', hint: 'Saline is washed into a small airway and sucked back, to sample the lung beyond the scope.' },
-    { id: 'fbforceps', label: 'Grasping forceps or basket', hint: 'Grasps an inhaled object so it can be pulled out with the scope.' },
+    { id: 'fballigator', label: 'Foreign body forceps: alligator', hint: 'Flat toothed jaws. Good for hard or sharp pieces such as bone or a tooth. They crush soft objects.' },
+    { id: 'fbrat', label: 'Foreign body forceps: rat-tooth', hint: 'Jaws with sharp teeth that bite into a hard object and hold it. They crush soft food.' },
+    { id: 'fbtripod', label: 'Foreign body forceps: tripod (3 prongs)', hint: 'Three prongs that close round a smooth round object, such as a bead. Hard flat pieces slip out of them.' },
+    { id: 'fbbasket', label: 'Basket', hint: 'A wire basket that opens beyond the object and closes round it. It holds round or irregular objects without crushing them.' },
+    { id: 'fbballoon', label: 'Balloon catheter (Fogarty)', hint: 'Passed beyond the object, inflated, then pulled back with the object in front of it. Good for smooth or soft objects. A sharp edge can burst it.' },
     { id: 'apc', label: 'Heat probe (APC or laser)', hint: 'Burns tumour tissue and seals bleeding points. Lower the oxygen first, because heat and oxygen can start a fire.' },
     { id: 'balloon', label: 'Dilation balloon', hint: 'Inflated inside a narrow airway to widen it.' },
     { id: 'stent', label: 'Airway stent', hint: 'A tube placed to keep a narrowed airway open.' },
     { id: 'saline', label: 'Cold saline', hint: 'Cold saline squirted onto a bleeding area helps it slow down.' },
     { id: 'adrenaline', label: 'Diluted adrenaline', hint: 'Diluted adrenaline dropped onto a bleeding area helps it stop. Your protocol names the dilution.' },
     { id: 'blocker', label: 'Balloon blocker', hint: 'A balloon inflated in the bleeding airway to seal it off and protect the rest of the lung.' }
+  ];
+
+  /* inhaled objects: the shape and hardness of each one decide which tool holds it (a teaching simplification;
+     in real life the choice also depends on where it sits, and a rigid scope is often used for big or sharp objects) */
+  const FB_GOOD = {
+    fballigator: 'The alligator jaws bite and hold the object. It comes out with the scope. Withdraw and finish.',
+    fbrat: 'The rat-tooth jaws grip the object. It comes out with the scope. Withdraw and finish.',
+    fbtripod: 'The three prongs close round the object. It comes out with the scope. Withdraw and finish.',
+    fbbasket: 'The basket closes round the object and holds it. It comes out with the scope. Withdraw and finish.',
+    fbballoon: 'The balloon is passed beyond the object, inflated and pulled back with it. Withdraw and finish.'
+  };
+  const FB_OBJECTS = [
+    {
+      name: 'peanut', cryo: true, story: 'An adult patient choked on a piece of peanut a day ago. Since then they have had a cough and wheeze on one side.',
+      works: ['fbbasket', 'fbtripod', 'fbballoon'],
+      fail: { fbrat: 'The sharp teeth crush the soft peanut into crumbs. Pieces fall deeper. Use a gentler tool.', fballigator: 'The jaws crumble the soft peanut. Use a tool that holds without crushing.' }
+    },
+    {
+      name: 'bone', cryo: false, story: 'An adult patient choked on a small piece of chicken bone a day ago. Since then they have had a cough and wheeze on one side.',
+      works: ['fballigator', 'fbrat', 'fbbasket'],
+      fail: { fbtripod: 'The prongs cannot close round an irregular hard piece. It slips out.', fbballoon: 'The sharp edge of the bone can burst the balloon. Use a tool that grips it.' }
+    },
+    {
+      name: 'bead', cryo: false, story: 'An adult patient breathed in a small plastic bead from a broken necklace a day ago. Since then they have had a cough and wheeze on one side.',
+      works: ['fbtripod', 'fbbasket', 'fbballoon'],
+      fail: { fballigator: 'The jaws slip off the smooth round bead. Use a tool that wraps round it.', fbrat: 'The teeth cannot bite into the smooth plastic. The bead slips away.' }
+    },
+    {
+      name: 'tooth', cryo: false, story: 'An adult patient breathed in a broken piece of tooth during dental work a day ago. Since then they have had a cough and wheeze on one side.',
+      works: ['fbrat', 'fballigator', 'fbbasket'],
+      fail: { fbtripod: 'The thin prongs slip off the hard tooth. Use a tool that grips it firmly.', fbballoon: 'A hard heavy piece cannot be dragged back by a balloon. Use a tool that grips it.' }
+    }
   ];
 
   /* each case is made fresh, so the place of the plug, lesion or object changes */
@@ -74,11 +111,14 @@
       story: 'An adult patient has a fever and a new shadow in the right middle lobe on the chest X-ray. The team wants a sample from that lobe.',
       tasks: ['Inspect the whole airway.', 'Wedge the scope in a middle lobe segment.', 'Take a bronchoalveolar lavage (BAL).']
     }),
-    () => ({
-      id: 'fb', where: pick(LOWER), base: 96, title: 'Choking, then a cough that will not stop',
-      story: 'An adult patient choked on a piece of food a day ago. Since then they have had a cough and wheeze on one side.',
-      tasks: ['Inspect the airway.', 'Find the object.', 'Remove it with grasping forceps or a cryoprobe.']
-    }),
+    () => {
+      const object = pick(FB_OBJECTS);
+      return {
+        id: 'fb', where: pick(LOWER), base: 96, object, title: 'Choking, then a cough that will not stop',
+        story: object.story,
+        tasks: ['Inspect the airway.', 'Find the object.', 'Remove it with the tool that suits its shape (forceps, basket, balloon or cryoprobe).']
+      };
+    },
     () => {
       const right = Math.random() < 0.5;
       return {
@@ -123,7 +163,7 @@
       row('Took the BAL sample', S.balDone ? 15 : 0, 15, 'Advance into a middle lobe segment until the scope fits snugly, then wash and sample.');
     } else if (c.id === 'fb') {
       row('Found the object', S.found ? 8 : 0, 8, 'Look into each lower lobe. Rotate and flex to see round the corners.');
-      row('Removed the object', S.extracted ? 17 : 0, 17, 'Get close, aim straight at the object and use the grasping forceps or the cryoprobe.');
+      row('Removed the object', S.extracted ? 17 : 0, 17, 'Get close, aim straight at the object and use the tool that suits its shape.');
     } else if (c.id === 'narrow') {
       row('Found the tumour', S.found ? 5 : 0, 5, 'The CT shows which main bronchus is narrowed. Look there first.');
       row('Opened the airway', S.debulk >= 3 ? 7 : 0, 7, 'Use the heat probe or the cryoprobe on the tumour, a little at a time.');
@@ -162,7 +202,8 @@
       const go = h('button', { class: 'btn primary', type: 'button', disabled: true, onclick: begin }, 'Start the procedure');
       host.append(
         h('div', { class: 'card' }, h('span', { class: 'tag draft' }, t('draft')), h('h2', {}, 'Today\'s case'), h('h3', {}, kase.title), h('p', {}, kase.story),
-          h('h3', {}, 'Your tasks'), h('ul', {}, kase.tasks.map(x => h('li', {}, x)))),
+          h('h3', {}, 'Your tasks'), h('ul', {}, kase.tasks.map(x => h('li', {}, x))),
+          h('p', { class: 'muted small' }, 'Turn the sound on to hear the patient cough, gag and gasp.')),
         h('div', { class: 'card checklist' }, h('h2', {}, 'Before you start'),
           h('p', { class: 'muted small' }, 'Your local protocol decides the details. Tick each item when it is done.'),
           h('ul', {}, CHECKS.map((text, i) => h('li', {}, h('label', {}, h('input', { type: 'checkbox', onchange: e => { if (e.target.checked) done.add(i); else done.delete(i); go.disabled = done.size < CHECKS.length; } }), h('span', {}, text))))),
@@ -176,6 +217,7 @@
     function begin() {
       host.textContent = '';
       const c = kase;
+      sound.patient(Math.random() < 0.5 ? 1 : 1.6); /* a deeper or a higher patient voice for this case */
       const S = {
         t: 0, base: c.base, spo2: c.base, min: c.base, hr: 76, hrBump: 0, oxy: false, suction: 0, bleed: 0, balBusy: 0, balDone: false,
         sprays: 0, numbAt: { cords: Infinity, carina: Infinity }, cordsOk: false, carinaOk: false, passedCords: false, carinaReached: false,
@@ -218,8 +260,9 @@
         return len(v) < dist && dot(norm(v), cam.f) > cosMin && sim.model.sees(cam.pos, o.pos, 0.35);
       };
       const nearPos = (p, dist) => { const cam = sim.state.cam; return !!(cam && p && len(sub(p, cam.pos)) < dist); };
-      const cough = (api, why) => {
-        S.coughs++; api.state.cough = 1; S.spo2 -= 1.4; S.hrBump = Math.min(30, S.hrBump + 18); sound.play('bump');
+      /* the patient's voice: a cough, or a gag when the scope touches the throat that is not numb */
+      const cough = (api, why, kind) => {
+        S.coughs++; api.state.cough = 1; S.spo2 -= 1.4; S.hrBump = Math.min(30, S.hrBump + 18); sound.play(kind || 'cough');
         if (why) flash(why, 3200);
       };
       const note = (id, api) => {
@@ -233,7 +276,7 @@
       const taskDone = () => ({ plug: S.cleared, lesion: S.samples >= 2, bal: S.balDone, fb: S.extracted, narrow: S.stent, node: S.passes >= 2 })[c.id];
       const check = () => { if (taskDone()) on('task'); };
       const wrong = msg => { S.wrong++; sound.play('bad'); flash(msg, 3400); };
-      const heavy = () => { if (S.bleed > 6 && !S.hint.heavy) { S.hint.heavy = 1; sound.play('bad'); flash('Heavy bleeding! Suction, then cold saline or adrenaline. A balloon blocker seals a heavy bleed.', 4200); } };
+      const heavy = () => { if (S.bleed > 6 && !S.hint.heavy) { S.hint.heavy = 1; sound.play('bad'); setTimeout(() => { if (!S.over) sound.play('cough'); }, 400); flash('Heavy bleeding! Suction, then cold saline or adrenaline. A balloon blocker seals a heavy bleed.', 4200); } };
       const swap = (rad, key) => { sim.removeObject(obj.o); obj.o = rad ? sim.addObject(S.site, [rad, rad, rad], COL[key].color, COL[key].rough) : null; };
 
       /* tools */
@@ -265,17 +308,22 @@
         const lost = () => flash(S.found ? 'Not on the target. Move closer and aim at it.' : 'No target found yet. Keep looking.');
         const sample = (what, bleed, msg) => { S.samples++; S.bleed = clamp(S.bleed + bleed, 0, 10); S.spo2 -= 0.4; sound.play('grab'); check(); heavy(); flash(S.samples === 2 && c.id === 'lesion' ? 'Two samples taken. Control any bleeding, then withdraw and finish.' : S.samples > 2 ? 'Sample taken.' : msg, 3600); };
         switch (id) {
-          case 'forceps': case 'brush': case 'cryo': {
-            const bleed = id === 'forceps' ? (Math.random() < 0.18 ? 6 : 2.5) : id === 'cryo' ? 4 : 0.8;
+          case 'forceps': case 'alligatorbx': case 'brush': case 'cryo': {
+            const biopsy = id === 'forceps' || id === 'alligatorbx';
+            const bleed = biopsy ? (Math.random() < (id === 'forceps' ? 0.18 : 0.22) ? 6 : 2.5) : id === 'cryo' ? 4 : 0.8;
             if (c.id === 'lesion' && aimed(0.85)) sample(id, bleed, id === 'brush' ? 'Brushing taken. Take one more.' : 'Sample taken. Take one more.');
             else if (c.id === 'narrow' && o && aimed(0.9)) {
               if (id === 'cryo') debulkStep('cryo');
               else { S.bleed = clamp(S.bleed + bleed, 0, 10); sound.play('grab'); flash('A sample of the tumour is taken. Now open the airway.', 3400); heavy(); }
             } else if (id === 'cryo' && c.id === 'plug' && o && aimed(0.9)) { sim.removeObject(o); obj.o = null; S.cleared = true; check(); sound.play('good'); flash('The plug sticks to the probe and comes out. Withdraw and finish.', 3600); }
-            else if (id === 'cryo' && c.id === 'fb' && o && aimed(0.9)) extract('The object sticks to the probe and comes out. Withdraw and finish.');
+            else if (id === 'cryo' && c.id === 'fb' && o && aimed(0.9)) {
+              if (c.object.cryo) extract('The object sticks to the probe and comes out. Withdraw and finish.');
+              else { S.spo2 -= 0.4; wrong('This object is dry and hard, so it does not freeze to the probe. Use forceps, a basket or a balloon.'); }
+            }
+            else if (id === 'cryo' && c.id === 'fb') lost();
             else if ((c.id === 'lesion' || c.id === 'narrow') && S.found) lost();
             else if (c.id === 'lesion' || c.id === 'narrow') flash('No target found yet. Keep looking.');
-            else wrong(id === 'forceps' ? 'Biopsy forceps are for a lesion you can see. Not needed here.' : id === 'brush' ? 'The brush is for the surface of a lesion. Not needed here.' : 'The cryoprobe is not the best tool for this. Check the tray.');
+            else wrong(biopsy ? 'Biopsy forceps are for a lesion you can see. Not needed here.' : id === 'brush' ? 'The brush is for the surface of a lesion. Not needed here.' : 'The cryoprobe is not the best tool for this. Check the tray.');
             break;
           }
           case 'needle':
@@ -291,10 +339,11 @@
             S.balBusy = 5; flash('Saline in, then gentle suction back…', 4800);
             break;
           }
-          case 'fbforceps':
-            if (c.id === 'fb' && o && aimed(0.9)) extract('The forceps grasp the object. It comes out with the scope. Withdraw and finish.');
-            else if (c.id === 'fb') lost();
-            else wrong('Grasping forceps are for an inhaled object. Not needed here.');
+          case 'fballigator': case 'fbrat': case 'fbtripod': case 'fbbasket': case 'fbballoon':
+            if (c.id !== 'fb') { wrong('Foreign body tools are for an inhaled object. Not needed here.'); break; }
+            if (!(o && aimed(0.9))) { lost(); break; }
+            if (c.object.works.includes(id)) extract(FB_GOOD[id]);
+            else { S.spo2 -= 0.6; wrong(c.object.fail[id] || 'It does not hold. Think about the shape and hardness of the object.'); }
             break;
           case 'apc':
             if (S.oxy) { S.fire++; S.spo2 -= 1; S.hrBump = Math.min(30, S.hrBump + 20); sound.play('bad'); flash('Fire risk! Lower the oxygen before you use a heat tool.', 4000); break; }
@@ -360,7 +409,14 @@
             if (!S.carinaOk) cough(api, 'The carina was not numb: the patient coughs hard.');
           }
         },
-        onContact: api => { if (!S.over) { S.spo2 -= 1; if (Math.random() < (numb('cords') && numb('carina') ? 0.12 : 0.5)) cough(api, ''); } },
+        onContact: api => {
+          if (S.over) return;
+          S.spo2 -= 1;
+          if (Math.random() < (numb('cords') && numb('carina') ? 0.12 : 0.5)) {
+            const throat = ['mouth', 'nose', 'naso', 'pharynx', 'larynx'].includes(api.scope.here().id);
+            cough(api, '', throat && !numb('cords') && Math.random() < 0.5 ? 'gag' : 'cough');
+          } else if (Math.random() < 0.3) sound.play('groan');
+        },
         onTick: (api, dt) => {
           if (S.over) return;
           const cam = api.state.cam;
@@ -388,7 +444,7 @@
           S.hr += (76 + S.hrBump + Math.max(0, S.base - 1 - S.spo2) * 1.6 - S.hr) * Math.min(1, dt * 2);
           S.beep -= dt;
           if (S.beep <= 0) { sound.play('oximeter', S.spo2); S.beep = 60 / S.hr; }
-          if (S.spo2 < 90 && !S.low) { S.low = true; sound.play('bad'); flash('Oxygen is low. Withdraw a little and boost the oxygen.', 3600); }
+          if (S.spo2 < 90 && !S.low) { S.low = true; sound.play('bad'); setTimeout(() => { if (!S.over) sound.play('gasp'); }, 400); flash('Oxygen is low. Withdraw a little and boost the oxygen.', 3600); }
           if (S.spo2 > 93) S.low = false;
           if (S.spo2 <= 80) { end('unsafe'); return; }
 

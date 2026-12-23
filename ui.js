@@ -80,7 +80,42 @@
     o.connect(g); g.connect(ac.destination);
     o.start(t0); o.stop(t0 + dur + 0.02);
   }
+  /* the patient's voice: made-up body sounds with no words, so they work in every language.
+     A band-passed noise burst is air, a buzzing tone through two formant filters is a voiced vowel. */
+  let noiseBuf = null, pv = 1; /* pv = voice pitch: 1 = deeper voice, about 1.6 = higher voice */
+  function hiss(at, dur, f0, f1, q, vol, att) {
+    if (!noiseBuf) { noiseBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * 1.5), ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t0 = ac.currentTime + at, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = noiseBuf; f.type = 'bandpass'; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t0); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + (att || 0.01)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(ac.destination);
+    src.start(t0, Math.random() * 0.4); src.stop(t0 + dur + 0.02);
+  }
+  function vowel(at, dur, f0, f1, forms, vol, vib) {
+    const t0 = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(), att = Math.min(0.05, dur * 0.3);
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f0 * pv, t0); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1 * pv, t0 + dur);
+    if (vib) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 5.5; lg.gain.value = f0 * pv * 0.025; l.connect(lg); lg.connect(o.frequency); l.start(t0); l.stop(t0 + dur + 0.05); }
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + att);
+    g.gain.setValueAtTime(vol, t0 + dur * 0.65); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+    forms.forEach(([hz, q, a]) => {
+      const bp = ac.createBiquadFilter(), fg = ac.createGain();
+      bp.type = 'bandpass'; bp.frequency.value = hz * (pv > 1 ? 1.15 : 1); bp.Q.value = q; fg.gain.value = a * 2.5;
+      o.connect(bp); bp.connect(fg); fg.connect(g);
+    });
+    g.connect(ac.destination);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  const body = {
+    cough() { const n = Math.random() < 0.5 ? 2 : 3; for (let i = 0; i < n; i++) { const t = i * 0.21, v = 1 - i * 0.2; hiss(t, 0.03, 3000, 2200, 2, 0.06 * v); hiss(t + 0.01, 0.17, 1800, 700, 0.8, 0.28 * v, 0.006); hiss(t + 0.01, 0.2, 600, 400, 1, 0.3 * v); vowel(t + 0.02, 0.17, 190, 120, [[700, 5, 1], [1150, 6, 0.8]], 0.3 * v); } },
+    gag() { for (let i = 0; i < 3; i++) { const t = i * 0.3; vowel(t, 0.26, 95, 55, [[450, 4, 1.5], [900, 5, 1]], 0.2); hiss(t, 0.26, 500, 300, 1.2, 0.35, 0.1); } hiss(0.9, 0.15, 2000, 1000, 0.9, 0.25); },
+    gasp() { hiss(0, 0.5, 700, 2300, 1.3, 0.6, 0.3); vowel(0.5, 0.35, 230, 190, [[800, 5, 1], [1300, 6, 0.8]], 0.16); },
+    groan() { vowel(0, 0.75, 135, 95, [[450, 5, 1.4], [950, 6, 1], [2400, 8, 0.2]], 0.22, true); hiss(0, 0.7, 1500, 900, 0.7, 0.05, 0.2); },
+    eee() { vowel(0, 1.6, 170, 165, [[280, 7, 1.6], [2250, 9, 1.2], [3000, 9, 0.5]], 0.2, true); }
+  };
   const sound = {
+    patient(scale) { pv = scale || 1; },
     play(kind, value) {
       if (!db.sound) return;
       try {
@@ -95,6 +130,7 @@
         else if (kind === 'tick') { tone(1500, 0, 0.04, 'sine', 0.07); }
         else if (kind === 'go') { tone(440, 0, 0.12, 'square', 0.08); tone(440, 0.2, 0.12, 'square', 0.08); tone(880, 0.4, 0.25, 'square', 0.09); }
         else if (kind === 'oximeter') { tone(480 + Math.max(0, value - 70) * 14, 0, 0.09, 'sine', 0.09); }
+        else if (body[kind]) body[kind]();
       } catch (e) { /* no audio */ }
     }
   };
