@@ -1,8 +1,14 @@
-/* Real chest X-ray and chest CT pictures with a free licence (Wikimedia Commons), shown at the bottom of "Chest X-ray 3D" and "Chest scan 3D".
+/* Real pictures with a free licence (Wikimedia Commons): chest X-rays and CT scans (bottom of "Chest X-ray 3D" and "Chest scan 3D"),
+   real bronchoscopy views (bottom of Pathology, kind 'sc') and a virtual bronchoscopy + a scope photo + 3 video links (bottom of Atlas, kind 'at').
    Each picture shows its author, licence and source link. Big originals are copies made smaller (960 px wide); small ones are the original file.
-   The explaining text is written for this app (EN/KM/FR drafts). */
+   Videos are only linked (they open on Commons), never copied. The explaining text is written for this app (EN/KM/FR drafts). */
 (() => {
-  const LIC = { cc0: ['CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/', false], by3: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/', true], by4: ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/', true] };
+  /* third item = how the licence works: sa = share alike, attr = credit the author, free = no credit needed, pd = public domain */
+  const LIC = {
+    cc0: ['CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/', 'free'], pd: ['Public domain', 'https://creativecommons.org/publicdomain/mark/1.0/', 'pd'],
+    by3: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/', 'sa'], by4: ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/', 'sa'],
+    a25: ['CC BY 2.5', 'https://creativecommons.org/licenses/by/2.5/', 'attr'], a3: ['CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/', 'attr'], a2: ['CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/', 'attr']
+  };
 
   const T = {
     titleXr: ['Real chest X-rays', 'រូបថត X-ray ទ្រូងពិត', 'Vraies radiographies du thorax'],
@@ -22,7 +28,23 @@
       (l, c) => 'ប្រើដោយសេរី (' + l + ')៖ មិនតម្រូវឱ្យដាក់ឈ្មោះទេ ប៉ុន្តែយើងដាក់ឈ្មោះអ្នកនិពន្ធនៅទីនេះ។ ' + c[1] + ' មិនបង្ហាញឈ្មោះអ្នកជំងឺទេ។',
       (l, c) => 'Libre d\'utilisation (' + l + ') : aucun crédit n\'est exigé, mais l\'auteur est nommé ici. ' + c[2] + ' Aucun nom de patient n\'apparaît.'],
     resized: ['This copy is made smaller (960 px wide) to load fast; nothing else was changed.', 'ច្បាប់ចម្លងនេះត្រូវបានបង្រួមទំហំ (ទទឹង 960 px) ដើម្បីឱ្យបើកលឿន ហើយគ្មានអ្វីផ្សេងត្រូវបានកែទេ។', 'Cette copie est réduite (960 px de large) pour charger vite ; rien d\'autre n\'a été modifié.'],
-    same: ['The picture is not changed.', 'រូបភាពមិនត្រូវបានកែប្រែទេ។', 'L\'image n\'est pas modifiée.']
+    same: ['The picture is not changed.', 'រូបភាពមិនត្រូវបានកែប្រែទេ។', 'L\'image n\'est pas modifiée.'],
+    attr: [
+      (l, c) => 'Shared under ' + l + ': if you reuse it, credit the author. ' + c[0] + ' No patient name is shown.',
+      (l, c) => 'ចែករំលែកតាម ' + l + '៖ បើប្រើឡើងវិញ សូមដាក់ឈ្មោះអ្នកនិពន្ធ។ ' + c[1] + ' មិនបង្ហាញឈ្មោះអ្នកជំងឺទេ។',
+      (l, c) => 'Partagée sous ' + l + ' : si vous la réutilisez, citez l\'auteur. ' + c[2] + ' Aucun nom de patient n\'apparaît.'],
+    pd: [
+      (l, c) => 'Public domain: free to use. ' + c[0] + ' No patient name is shown.',
+      (l, c) => 'ដែនសាធារណៈ៖ ប្រើដោយសេរី។ ' + c[1] + ' មិនបង្ហាញឈ្មោះអ្នកជំងឺទេ។',
+      (l, c) => 'Domaine public : libre d\'utilisation. ' + c[2] + ' Aucun nom de patient n\'apparaît.'],
+    titleSc: ['Real bronchoscopy views', 'ទិដ្ឋភាពឆ្លុះទងសួតពិត', 'Vraies images de bronchoscopie'],
+    titleAt: ['Real 3D and scope pictures', 'រូបភាព 3D និងរូបឆ្លុះពិត', 'Vraies images 3D et d\'endoscopie'],
+    subSc: ['Real bronchoscopy pictures shared with a free licence on Wikimedia Commons. The author, the licence and the source link are shown with each one. Compare each picture with the computer-made one above.', 'រូបឆ្លុះទងសួតពិតដែលចែករំលែកដោយអាជ្ញាប័ណ្ណសេរីលើ Wikimedia Commons។ ឈ្មោះអ្នកនិពន្ធ អាជ្ញាប័ណ្ណ និងតំណប្រភព បង្ហាញជាមួយរូបនីមួយៗ។ សូមប្រៀបធៀបរូបនីមួយៗជាមួយរូបដែលកុំព្យូទ័របង្កើតនៅខាងលើ។', 'Vraies images de bronchoscopie partagées sous licence libre sur Wikimedia Commons. L\'auteur, la licence et le lien source sont montrés avec chacune. Comparez chaque image à celle faite par ordinateur ci-dessus.'],
+    subAt: ['Real pictures shared with a free licence on Wikimedia Commons: a 3D virtual bronchoscopy made from a real CT, and a photo of a bronchoscope in use. The author, the licence and the source link are shown with each one.', 'រូបភាពពិតដែលចែករំលែកដោយអាជ្ញាប័ណ្ណសេរីលើ Wikimedia Commons៖ bronchoscopy និម្មិត 3D ធ្វើពី CT ពិត និងរូបថតឧបករណ៍ឆ្លុះទងសួតកំពុងប្រើ។ ឈ្មោះអ្នកនិពន្ធ អាជ្ញាប័ណ្ណ និងតំណប្រភព បង្ហាញជាមួយរូបនីមួយៗ។', 'Vraies images partagées sous licence libre sur Wikimedia Commons : une bronchoscopie virtuelle 3D faite à partir d\'un vrai scanner et une photo d\'un bronchoscope en cours d\'utilisation. L\'auteur, la licence et le lien source sont montrés avec chacune.'],
+    titleVid: ['Real videos', 'វីដេអូពិត', 'Vraies vidéos'],
+    subVid: ['These videos are not copied into the app: they open on Wikimedia Commons in a new tab. If one does not play on your phone, try a computer.', 'វីដេអូទាំងនេះមិនត្រូវបានចម្លងចូលក្នុងកម្មវិធីទេ៖ វាបើកលើ Wikimedia Commons ក្នុងផ្ទាំងថ្មី។ បើមួយណាមិនចាក់លើទូរសព្ទ សូមសាកលើកុំព្យូទ័រ។', 'Ces vidéos ne sont pas copiées dans l\'application : elles s\'ouvrent sur Wikimedia Commons dans un nouvel onglet. Si l\'une ne se lit pas sur votre téléphone, essayez un ordinateur.'],
+    vtag: ['Video', 'វីដេអូ', 'Vidéo'],
+    watch: ['Watch on Wikimedia Commons', 'មើលលើ Wikimedia Commons', 'Voir sur Wikimedia Commons']
   };
 
   /* resized: true = a 900 px copy of a bigger original. sim = what to show in the simulation above (scen = case, plane = CT plane, yaw = X-ray beam angle) */
@@ -78,17 +100,66 @@
     { kind: 'ct', src: 'real-ct-ptx.png', file: 'Pneumotórax espontâneo.png', author: 'Robertolyra', lic: 'by4', resized: false, sim: { scen: 'pneumothorax', plane: 'co' },
       name: ['Right pneumothorax (coronal slice)', 'ខ្យល់ក្នុងស្រោមសួតខាងស្តាំ (ផ្នែកកាត់ coronal)', 'Pneumothorax droit (coupe coronale)'],
       text: ['Real CT, coronal slice, with a right pneumothorax. The black area with no lung vessels between the lung and the chest wall is air in the pleural space, and the lung is pushed in towards the middle. Compare it with the simulated pneumothorax.', 'CT ពិត ផ្នែកកាត់ coronal មាន pneumothorax ខាងស្តាំ។ តំបន់ខ្មៅគ្មានសរសៃឈាមសួត រវាងសួត និងជញ្ជាំងទ្រូង គឺជាខ្យល់ក្នុងស្រទាប់ស្រោមសួត ហើយសួតត្រូវរុញចូលទៅកណ្ដាល។ ប្រៀបធៀបជាមួយ pneumothorax ក្លែងធ្វើ។', 'Vrai scanner, coupe coronale, avec un pneumothorax droit. La zone noire sans vaisseaux pulmonaires entre le poumon et la paroi est de l\'air dans la cavité pleurale, et le poumon est repoussé vers le milieu. Comparez-le au pneumothorax simulé.'] }
+    ,
+    /* ---- real bronchoscopy views (Pathology page); sim.patho = id of the computer-made picture ---- */
+    { kind: 'sc', src: 'real-sc-lung-cancer.png', file: 'Lung cancer in L. Bronchus - bronchoscopic view.png', author: 'JHeuser', lic: 'a25', resized: false, sim: { patho: 'tumour' },
+      name: ['Lung cancer in the left bronchus', 'មហារីកសួតក្នុងទងសួតខាងឆ្វេង', 'Cancer du poumon dans la bronche gauche'],
+      text: ['Real bronchoscopy view of a lung cancer in the left bronchus (the black arrows were added by the author). An irregular pink growth fills the airway and narrows it. Compare it with the simulated endobronchial tumour: irregular surface, bleeds easily, several biopsies needed.', 'រូបថតឆ្លុះទងសួតពិតនៃមហារីកសួតក្នុងទងសួតខាងឆ្វេង (ព្រួញខ្មៅបន្ថែមដោយអ្នកនិពន្ធ)។ មានដុំសាច់ពណ៌ផ្កាឈូក មិនរាបស្មើ ពេញ និងធ្វើឱ្យផ្លូវដង្ហើមចង្អៀត។ ប្រៀបធៀបជាមួយដុំសាច់ក្នុងទងសួតក្លែងធ្វើ៖ ផ្ទៃមិនរាបស្មើ ងាយហូរឈាម ត្រូវកាត់សាច់ពិនិត្យច្រើនដុំ។', 'Vraie image de bronchoscopie d\'un cancer du poumon dans la bronche gauche (les flèches noires ont été ajoutées par l\'auteur). Un bourgeon rose irrégulier remplit la voie aérienne et la rétrécit. Comparez-la à la tumeur endobronchique simulée : surface irrégulière, saigne facilement, plusieurs biopsies nécessaires.'] },
+    { kind: 'sc', src: 'real-sc-trachea-mets.png', file: 'Metastasis traqueal de cancer de mama.png', author: 'JBARRETO', lic: 'a3', resized: true, sim: { patho: 'tumour' },
+      name: ['Tracheal metastasis of breast cancer', 'មហារីកដោះរាលដាលមកបំពង់ខ្យល់', 'Métastase trachéale d\'un cancer du sein'],
+      text: ['Two real bronchoscopy views in one file. On the left, a rounded whitish growth sits on the wall of the trachea: a metastasis from breast cancer. On the right, a trachea with a clear lumen and cartilage rings (the description does not say if this is another level or the same patient after treatment). Compare the left view with the simulated tumour.', 'រូបឆ្លុះទងសួតពិតពីរក្នុងឯកសារតែមួយ។ ខាងឆ្វេង មានដុំសមូលពណ៌សស្រាលនៅលើជញ្ជាំងបំពង់ខ្យល់ គឺជាមហារីកដោះរាលដាល (metastasis)។ ខាងស្តាំ បំពង់ខ្យល់ដែលមានប្រហោងច្បាស់ និងរង្វង់ឆ្អឹងខ្ចី (ការពិពណ៌នាមិនបានប្រាប់ថាជាកម្រិតផ្សេង ឬអ្នកជំងឺដដែលក្រោយការព្យាបាលទេ)។ ប្រៀបធៀបទិដ្ឋភាពខាងឆ្វេងជាមួយដុំសាច់ក្លែងធ្វើ។', 'Deux vraies images de bronchoscopie dans un même fichier. À gauche, un bourgeon arrondi blanchâtre sur la paroi de la trachée : une métastase d\'un cancer du sein. À droite, une trachée à la lumière libre avec ses anneaux cartilagineux (la description ne dit pas s\'il s\'agit d\'un autre niveau ou du même patient après traitement). Comparez la vue de gauche à la tumeur simulée.'] },
+    { kind: 'sc', src: 'real-sc-dumon-stent.jpg', file: 'Stent de Dumon.jpg', author: 'JBARRETO', lic: 'a3', resized: true,
+      name: ['Airway stent (Dumon)', 'ស្តេនក្នុងផ្លូវដង្ហើម (Dumon)', 'Endoprothèse des voies aériennes (Dumon)'],
+      text: ['Real bronchoscopy view of a Dumon silicone stent in the airway. The smooth round tube holds the airway open where a tumour or a stricture had narrowed it. Look at the neat ring of the stent edge, the mucosa around it and the open lumen beyond.', 'រូបឆ្លុះទងសួតពិតនៃស្តេនស៊ីលីកូន Dumon ក្នុងផ្លូវដង្ហើម។ បំពង់មូលរលោងនេះទប់ផ្លូវដង្ហើមឱ្យនៅបើក នៅកន្លែងដែលដុំសាច់ ឬស្នាមរួមបានធ្វើឱ្យចង្អៀត។ សូមមើលគែមមូលស្អាតរបស់ស្តេន ស្រទាប់ខាងលើជុំវិញ និងប្រហោងដែលបើកនៅពីក្រោយ។', 'Vraie image de bronchoscopie d\'une endoprothèse en silicone de Dumon dans les voies aériennes. Ce tube lisse et rond maintient la voie aérienne ouverte là où une tumeur ou une sténose l\'avait rétrécie. Repérez le bord net de la prothèse, la muqueuse autour et la lumière libre au-delà.'] },
+    { kind: 'sc', src: 'real-sc-tracheomalacia.jpg', file: 'Tracheomalacia.jpg', author: 'Ali Kamran, Russell W. Jennings', lic: 'by4', resized: false, sim: { patho: 'edac' },
+      name: ['Tracheomalacia', 'បំពង់ខ្យល់ទន់ (tracheomalacia)', 'Trachéomalacie'],
+      text: ['Three real bronchoscopy views from a report on tracheomalacia. The cartilage rings are visible in A and B; in C the lumen is flattened into a narrow space. In tracheomalacia the airway wall is soft and collapses when the pressure around it rises, for example on coughing or breathing out. Compare it with the simulated excessive dynamic airway collapse.', 'រូបឆ្លុះទងសួតពិតបីពីរបាយការណ៍អំពី tracheomalacia។ រង្វង់ឆ្អឹងខ្ចីឃើញច្បាស់ក្នុង A និង B ហើយក្នុង C ប្រហោងរាបចង្អៀត។ ក្នុង tracheomalacia ជញ្ជាំងផ្លូវដង្ហើមទន់ ហើយរួមចូលពេលសម្ពាធជុំវិញកើនឡើង ឧទាហរណ៍ពេលក្អក ឬដកដង្ហើមចេញ។ ប្រៀបធៀបជាមួយ excessive dynamic airway collapse ក្លែងធ្វើ។', 'Trois vraies images de bronchoscopie tirées d\'un article sur la trachéomalacie. Les anneaux cartilagineux se voient en A et B ; en C la lumière est aplatie en une fente étroite. Dans la trachéomalacie la paroi est molle et s\'affaisse quand la pression autour augmente, par exemple à la toux ou à l\'expiration. Comparez-les à l\'affaissement dynamique excessif simulé.'] },
+    { kind: 'sc', src: 'real-sc-laryngotracheal-stenosis.jpg', file: 'Laryngotracheal stenosis 001.jpg', author: 'Rn cantab', lic: 'by3', resized: true, sim: { patho: 'stenosis' },
+      name: ['Laryngotracheal stenosis', 'ការរួមតូចនៃបំពង់ក និងបំពង់ខ្យល់', 'Sténose laryngo-trachéale'],
+      text: ['Four real endoscopic views of laryngotracheal stenosis. In each one scar tissue narrows the airway to a small round hole or a slit in the middle. Note how little of the lumen is left. Compare them with the simulated concentric tracheal stenosis.', 'រូបឆ្លុះពិតបួននៃការរួមតូចនៃបំពង់ក និងបំពង់ខ្យល់។ ក្នុងរូបនីមួយៗ ជាលិកាស្លាកស្នាមធ្វើឱ្យផ្លូវដង្ហើមចង្អៀតត្រឹមរន្ធមូលតូច ឬចន្លោះស្តើងនៅកណ្ដាល។ សូមមើលថាប្រហោងនៅសល់តិចប៉ុណ្ណា។ ប្រៀបធៀបជាមួយបំពង់ខ្យល់រួមតូចជុំវិញក្លែងធ្វើ។', 'Quatre vraies images endoscopiques d\'une sténose laryngo-trachéale. Dans chacune, du tissu cicatriciel réduit la voie aérienne à un petit trou rond ou à une fente au centre. Notez le peu de lumière qui reste. Comparez-les à la sténose trachéale concentrique simulée.'] },
+
+    /* ---- Atlas page ---- */
+    { kind: 'at', src: 'real-sc-virtual-larynx.png', file: 'Virtual bronchoscopy-larynx.PNG', author: 'Joseph B. Sutcliffe III, Wilford Hall Ambulatory Surgical Center (via MedPix)', lic: 'pd', resized: false,
+      name: ['Virtual bronchoscopy of the larynx (made from a CT)', 'bronchoscopy និម្មិតនៃបំពង់ក (ធ្វើពី CT)', 'Bronchoscopie virtuelle du larynx (faite à partir d\'un scanner)'],
+      text: ['A real 3D virtual bronchoscopy: the computer builds this fly-through view of the airway from a patient\'s CT scan, so no scope goes in. The numbers mark 1 the false vocal cord, 2 the true vocal cord and 3 the region of subglottic stenosis or swelling. The MedPix tag is part of the picture.', 'bronchoscopy និម្មិត 3D ពិត៖ កុំព្យូទ័រសង់ទិដ្ឋភាពហោះកាត់ផ្លូវដង្ហើមនេះ ពីការស្កែន CT របស់អ្នកជំងឺ ដូច្នេះមិនមានឧបករណ៍ឆ្លុះចូលទេ។ លេខ 1 ជាខ្សែសំឡេងក្លែងក្លាយ (false vocal cord) 2 ជាខ្សែសំឡេងពិត (true vocal cord) 3 ជាតំបន់រួមតូច ឬហើមក្រោមប្រអប់សំឡេង (subglottic)។ ស្លាក MedPix ជាផ្នែកនៃរូប។', 'Une vraie bronchoscopie virtuelle en 3D : l\'ordinateur construit cette vue en vol dans les voies aériennes à partir du scanner d\'un patient, sans introduire d\'endoscope. Les numéros marquent 1 la bande ventriculaire (fausse corde vocale), 2 la vraie corde vocale et 3 la zone de sténose ou d\'œdème sous-glottique. L\'étiquette MedPix fait partie de l\'image.'] },
+    { kind: 'at', src: 'real-sc-doctor-scope.jpg', file: 'Bronchoscopy nci-vol-1950-300.jpg', author: 'National Cancer Institute (photographer unknown)', lic: 'pd', resized: true,
+      name: ['A doctor using a flexible bronchoscope', 'គ្រូពេទ្យកំពុងប្រើឧបករណ៍ឆ្លុះទងសួតបត់បែន', 'Un médecin utilisant un bronchoscope souple'],
+      text: ['Real photo of a physician using a flexible bronchoscope: a thin, bendable tube with a light inside that is passed into the trachea so the doctor can look at the airway. Compare it with the Scope page of this app.', 'រូបថតពិតនៃគ្រូពេទ្យកំពុងប្រើឧបករណ៍ឆ្លុះទងសួតបត់បែន៖ បំពង់ស្តើងបត់បែនបាន មានពន្លឺនៅខាងក្នុង ដែលបញ្ចូលទៅក្នុងបំពង់ខ្យល់ ដើម្បីឱ្យគ្រូពេទ្យមើលផ្លូវដង្ហើម។ ប្រៀបធៀបជាមួយទំព័រ Scope របស់កម្មវិធីនេះ។', 'Vraie photo d\'un médecin utilisant un bronchoscope souple : un tube fin et flexible, avec une lumière à l\'intérieur, introduit dans la trachée pour que le médecin puisse voir les voies aériennes. Comparez-la à la page Scope de cette application.'] }
   ];
 
-  /* the section to put at the bottom of a page: kind = 'xr' or 'ct'; onSim(pic) is called by the "Show the matching simulation" button */
+  /* videos are only linked: they open on Wikimedia Commons */
+  const VIDS = [
+    { where: 'at', file: 'Right Bronchial Tree.ogv', seconds: 97, author: 'Pulmonary Department, Evaggelismos Hospital, Athens, Greece', lic: 'by3',
+      name: ['Real bronchoscopy of a normal right bronchial tree', 'ការឆ្លុះទងសួតពិតនៃមែកទងសួតខាងស្តាំធម្មតា', 'Vraie bronchoscopie d\'un arbre bronchique droit normal'],
+      text: ['A real bronchoscopy of the right bronchial tree, 97 seconds. Use it to see how the airway really looks and moves, then compare it with the virtual scope on the Scope page.', 'ការឆ្លុះទងសួតពិតនៃមែកទងសួតខាងស្តាំ រយៈពេល 97 វិនាទី។ ប្រើវាដើម្បីមើលថាផ្លូវដង្ហើមមើលទៅ និងរើយ៉ាងណាពិតប្រាកដ រួចប្រៀបធៀបជាមួយឧបករណ៍ឆ្លុះនិម្មិតនៅទំព័រ Scope។', 'Une vraie bronchoscopie de l\'arbre bronchique droit, 97 secondes. Regardez comment les voies aériennes sont et bougent vraiment, puis comparez avec l\'endoscope virtuel de la page Scope.'] },
+    { where: 'at', file: 'Tumoral-and-non-tumoral-trachea-stenoses-evaluation-with-three-dimensional-CT-and-virtual-1749-8090-2-18-S1.ogv', seconds: 36, author: 'Koletsis E, Kalogeropoulou C, Prodromaki E, Kagadis G, Katsanos K, Spiropoulos K, Petsas T, Nikiforidis G, Dougenis D (open-access article)', lic: 'a2',
+      name: ['3D virtual bronchoscopy of a tracheal tumour (made from a CT)', 'bronchoscopy និម្មិត 3D នៃដុំសាច់បំពង់ខ្យល់ (ធ្វើពី CT)', 'Bronchoscopie virtuelle 3D d\'une tumeur trachéale (faite à partir d\'un scanner)'],
+      text: ['A 36-second 3D virtual flight through a trachea with a tumour that blocks the airway badly, built from a CT scan. It shows the tumour and the main bronchi beyond it, which a scope may not be able to pass.', 'ការហោះ 3D និម្មិតរយៈពេល 36 វិនាទី កាត់បំពង់ខ្យល់ដែលមានដុំសាច់ស្ទះផ្លូវដង្ហើមខ្លាំង សង់ពីការស្កែន CT។ វាបង្ហាញដុំសាច់ និងទងសួតធំៗនៅពីក្រោយ ដែលឧបករណ៍ឆ្លុះអាចចូលមិនបាន។', 'Un vol virtuel 3D de 36 secondes dans une trachée dont une tumeur bloque fortement le passage, construit à partir d\'un scanner. Il montre la tumeur et les bronches souches au-delà, que l\'endoscope ne pourrait peut-être pas franchir.'] },
+    { where: 'sc', file: 'A-rare-case-of-rapidly-enlarging-tracheal-lobular-capillary-hemangioma-presenting-as-difficult-to-1471-2466-14-41-S1.ogv', seconds: 29, author: 'Prakash S, Bihari S, Wiersema U (open-access case report)', lic: 'a2',
+      name: ['Tracheal haemangioma seen at bronchoscopy', 'haemangioma នៅបំពង់ខ្យល់ ឃើញពេលឆ្លុះទងសួត', 'Hémangiome trachéal vu en bronchoscopie'],
+      text: ['A 29-second real bronchoscopy at the edge of the endotracheal tube. A very vascular polyp-like lesion moves with breathing and works like a ball valve, so it blocks the breath out. Watch how it behaves with each breath.', 'ការឆ្លុះទងសួតពិតរយៈពេល 29 វិនាទី នៅគែមបំពង់ដាក់ក្នុងបំពង់ខ្យល់។ មានដុំដូច polyp មានសរសៃឈាមច្រើន រើតាមដង្ហើម ហើយដើរតួដូចសន្ទះបាល់ ធ្វើឱ្យស្ទះការដកដង្ហើមចេញ។ សូមមើលវាធ្វើអ្វីជាមួយដង្ហើមនីមួយៗ។', 'Une vraie bronchoscopie de 29 secondes au bord de la sonde d\'intubation. Une lésion polypoïde très vasculaire bouge avec la respiration et agit comme un clapet à bille : elle gêne l\'expiration. Observez son comportement à chaque respiration.'] }
+  ];
+
+  /* the section to put at the bottom of a page: kind = 'xr', 'ct', 'sc' or 'at'; onSim(pic) is called by the "Show the matching simulation" button (only for pictures that have a sim) */
   function section(kind, onSim) {
     const { h, L } = UI;
     const t = k => L(T[k]);
-    const note = p => { const l = LIC[p.lic], ch = i => (p.resized ? T.resized : T.same)[i]; return L([0, 1, 2].map(i => (l[2] ? T.sa : T.free)[i](l[0], [ch(0), ch(1), ch(2)]))); };
+    const note = p => { const l = LIC[p.lic], ch = i => (p.resized ? T.resized : T.same)[i], mode = l[2]; return L([0, 1, 2].map(i => T[mode === 'sa' ? 'sa' : mode === 'attr' ? 'attr' : mode === 'pd' ? 'pd' : 'free'][i](l[0], [ch(0), ch(1), ch(2)]))); };
+    const TITLE = { xr: T.titleXr, ct: T.titleCt, sc: T.titleSc, at: T.titleAt }, SUB = { xr: T.sub, ct: T.sub, sc: T.subSc, at: T.subAt }, WHAT = { xr: ' (X-ray)', ct: ' (CT)', sc: ' (bronchoscopy)', at: '' };
+    const vids = VIDS.filter(v => v.where === kind);
+    const videoBlock = vids.length ? h('div', {}, h('h3', { style: 'margin-top:18px' }, L(T.titleVid)), h('p', { class: 'muted small' }, t('subVid')),
+      h('div', { class: 'lus-realgrid' }, vids.map(v => {
+        const l = LIC[v.lic], url = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(v.file.replace(/ /g, '_'));
+        return h('article', { class: 'card figure-card' },
+          h('div', { class: 'row between' }, h('h3', {}, L(v.name)), h('span', { class: 'tag' }, t('vtag') + ' · ' + v.seconds + ' s')),
+          h('p', {}, L(v.text)),
+          h('p', { class: 'lus-credit', style: 'font-size:12px', 'data-notr': true }, 'Video: ' + v.author + ' · Wikimedia Commons · ' + l[0]),
+          h('div', { class: 'row' }, h('a', { class: 'btn primary', href: url, target: '_blank', rel: 'noopener' }, t('watch') + ' ↗'), h('a', { class: 'btn', href: l[1], target: '_blank', rel: 'noopener' }, t('lic') + ' ' + l[0])));
+      }))) : null;
     return h('section', { class: 'lus-real' },
-      h('h2', {}, L(kind === 'xr' ? T.titleXr : T.titleCt)), h('p', { class: 'muted' }, t('sub')),
+      h('h2', {}, L(TITLE[kind])), h('p', { class: 'muted' }, L(SUB[kind])),
       h('div', { class: 'lus-realgrid' }, PICS.filter(p => p.kind === kind).map(p => {
-        const l = LIC[p.lic], alt = L(p.name) + ' (' + (kind === 'xr' ? 'X-ray' : 'CT') + ')';
+        const l = LIC[p.lic], alt = L(p.name) + WHAT[kind];
         return h('article', { class: 'card figure-card' },
           h('div', { class: 'row between' }, h('h3', {}, L(p.name)), h('span', { class: 'tag' }, t('tag'))),
           h('button', { type: 'button', class: 'figure-pic', 'aria-label': alt, onclick: () => (window.zoomPicture ? window.zoomPicture(p.src, alt) : window.open(p.src, '_blank', 'noopener')) },
@@ -98,8 +169,9 @@
           h('p', { class: 'lus-credit', style: 'font-size:12px', 'data-notr': true }, 'Photo: ' + p.author + ' · Wikimedia Commons · ' + l[0]),
           h('p', { class: 'small' }, h('a', { href: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.file.replace(/ /g, '_')), target: '_blank', rel: 'noopener' }, t('src')), ' · ', h('a', { href: l[1], target: '_blank', rel: 'noopener' }, t('lic') + ' ' + l[0])),
           h('p', { class: 'muted small' }, note(p)),
-          onSim ? h('button', { type: 'button', class: 'btn', onclick: () => onSim(p) }, t('sim')) : null);
-      })));
+          onSim && p.sim ? h('button', { type: 'button', class: 'btn', onclick: () => onSim(p) }, t('sim')) : null);
+      })),
+      videoBlock);
   }
 
   window.RealPics = { PICS, section };
