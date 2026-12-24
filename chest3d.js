@@ -303,7 +303,23 @@
     items.forEach(it => {
       const mat = it.mat == null ? 7 : it.mat;
       if (it.t === 'ball') ellipsoid(m, it.c, it.r, it.r, it.r, it.col, mat, 14, 9);
-      else if (it.t === 'tube') tube(m, it.pts, { r0: it.r, r1: it.r1 == null ? it.r : it.r1, col: it.col, mat, sides: it.sides || 10 });
+      else if (it.t === 'tube') tube(m, it.pts, { r0: it.r, r1: it.r1 == null ? it.r : it.r1, col: it.col, mat, sides: it.sides || 10, flat: it.flat, rf: it.rf, up: it.up, colf: it.colf });
+      else if (it.t === 'ell') {
+        /* an ellipsoid with three radii r [x, y, z]; u and v turn it (its x and y axes); rfn(direction) may reshape it (a head) */
+        const b0 = m.v.length / 10; ellipsoid(m, it.c, it.r[0], it.r[1], it.r[2], it.col, mat, it.nu || 14, it.nv || 9, null, it.rfn);
+        if (it.u || it.v) {
+          const ux = norm(it.u || [1, 0, 0]), v0 = it.v || [0, 1, 0], uy = norm(sub(v0, mul(ux, dot(v0, ux)))), uz = cross(ux, uy);
+          const rot = a => [ux[0] * a[0] + uy[0] * a[1] + uz[0] * a[2], ux[1] * a[0] + uy[1] * a[1] + uz[1] * a[2], ux[2] * a[0] + uy[2] * a[1] + uz[2] * a[2]];
+          for (let k = b0, n = m.v.length / 10; k < n; k++) {
+            const o = k * 10, p2 = rot([m.v[o] - it.c[0], m.v[o + 1] - it.c[1], m.v[o + 2] - it.c[2]]), n2 = rot([m.v[o + 3], m.v[o + 4], m.v[o + 5]]);
+            m.v[o] = it.c[0] + p2[0]; m.v[o + 1] = it.c[1] + p2[1]; m.v[o + 2] = it.c[2] + p2[2]; m.v[o + 3] = n2[0]; m.v[o + 4] = n2[1]; m.v[o + 5] = n2[2];
+          }
+        }
+      } else if (it.t === 'poly') {
+        /* a flat convex polygon (3 or more points), fanned from the first */
+        const n = norm(cross(sub(it.p[1], it.p[0]), sub(it.p[2], it.p[0]))), b = m.v.length / 10;
+        it.p.forEach(p => vtx(m, p, n, it.col, mat)); for (let k = 1; k < it.p.length - 1; k++) m.i.push(b, b + k, b + k + 1);
+      }
       else if (it.t === 'line') {
         const d = sub(it.b, it.a), L = len(d) || 1;
         if (it.dash) { const step = it.dash[0] + it.dash[1], n = Math.floor(L / step); for (let k = 0; k <= n; k++) { const s0 = k * step, s1 = Math.min(s0 + it.dash[0], L); if (s1 > s0) tube(m, [add(it.a, mul(d, s0 / L)), add(it.a, mul(d, s1 / L))], { r0: it.r, r1: it.r, col: it.col, mat, sides: 5 }); } }
@@ -445,7 +461,7 @@
     if (!gl || !gl.getExtension('OES_element_index_uint')) return null;
     const R = { version: 0, stats: {} }, GEN_MAX = opts.genMax || 5;
     let lost = false, P1 = null, P2 = null, U1 = {}, U2 = {}, A1 = {}, A2 = {}, tex = null, sheetV = null, sheetI = null;
-    const batches = [], dynB = [null, null, null];
+    const batches = [], dynB = [null, null, null, null];
     const sh = (type, src) => { const q = gl.createShader(type); gl.shaderSource(q, src); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q)); return q; };
     const prog = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
     const locs = (p, ua, aa) => { const U = {}, A = {}; ua.forEach(n => { U[n] = gl.getUniformLocation(p, n); }); aa.forEach(n => { A[n] = gl.getAttribLocation(p, n); }); return { U, A }; };
@@ -462,7 +478,7 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       sheetV = gl.createBuffer(); sheetI = gl.createBuffer();
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, sheetI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 0, 2, 3]), gl.STATIC_DRAW);
-      batches.forEach(upload); dynB[0] = dynB[1] = dynB[2] = null;
+      batches.forEach(upload); dynB[0] = dynB[1] = dynB[2] = dynB[3] = null;
       if (R.lastSource) { gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, R.lastSource); }
     }
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
@@ -531,6 +547,7 @@
       const ptx = !!(curS && curS.ptx);
       if (!o.noBones) drawB(bonesB, { alpha: 1 }); drawB(softB, { alpha: 1 }); drawB(caseB, { alpha: 1 }); if (cutOn) drawB(tableB, { alpha: 1 });
       if (o.dyn) dynDraw(0, o.dyn.solid, 1, o.dyn.key);
+      if (o.dyn && o.dyn.live) dynDraw(3, o.dyn.live, 1); /* the moving part of a scene: rebuilt every frame */
       if (!o.see) { drawB(lungR, { alpha: 1, right: true, ptx }); drawB(lungL, { alpha: 1 }); }
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
       if (o.see) { [2, 1].forEach(ps => { drawB(lungR, { alpha: 0.30, pass: ps, right: true, ptx }); drawB(lungL, { alpha: 0.30, pass: ps }); }); }

@@ -192,12 +192,29 @@
 
   /* put an animated scene into a page; returns {el, set(scene), talk(on), stop()} */
   function stage(first) {
-    const el = h('canvas', { class: 'stage', role: 'img', 'aria-label': 'Animated doctor and patient' });
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    el.width = W * dpr; el.height = H * dpr;
-    const g = el.getContext('2d');
     let scene = first, talking = false, raf = 0, begun = performance.now(), dead = false;
     const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* first choice: the shaded 3D clinic room (doctor3d.js); if the phone cannot do WebGL the flat picture below is used instead */
+    if (window.Doctor3D) {
+      const c3 = h('canvas', { class: 'stage', role: 'img', 'aria-label': 'Animated 3D doctor and patient' });
+      const k3 = dpr > 1 ? 1.5625 : 1.25;   /* 1000 x 563 on a phone, 800 x 450 elsewhere: sharp enough and light for the graphics chip */
+      c3.width = Math.round(W * k3); c3.height = Math.round(H * k3);
+      let d3 = null;
+      try { d3 = window.Doctor3D.create(c3); } catch (e) { d3 = null; }
+      if (d3) {
+        const paint3 = now => {
+          if (dead) return;
+          try { d3.draw(scene, still ? 1.2 : (now - begun) / 1000, talking); } catch (e) { console.warn('doctor3d', e); dead = true; return; }
+          raf = requestAnimationFrame(paint3);
+        };
+        paint3(begun);
+        return { el: c3, set(s) { scene = s; }, talk(on) { talking = on; }, stop() { dead = true; cancelAnimationFrame(raf); d3.dispose(); } };
+      }
+    }
+    const el = h('canvas', { class: 'stage', role: 'img', 'aria-label': 'Animated doctor and patient' });
+    el.width = W * dpr; el.height = H * dpr;
+    const g = el.getContext('2d');
     const paint = now => {
       if (dead) return;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
