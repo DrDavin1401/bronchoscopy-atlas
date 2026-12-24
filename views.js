@@ -261,8 +261,8 @@
     } else {
       detail = h('article', { class: 'card detail' }, h('h2', {}, 'Pick a branch'), h('p', {}, 'Tap the tree or a code. Dashed lines point backward (posterior). The diagram is a front view, so the patient\'s right is on your left.'));
     }
-    const segmentMap = window.figureCard('segment-map.png', 'Colour-coded drawing of the segmental bronchi of both lungs, labelled RB1 to RB10 on the right and LB1+2 to LB10 on the left', 'Segment map', 'Colour-coded segmental bronchi, right (RB1 to RB10) and left (LB1+2 to LB10). This picture shows the left LB7+8 as one; the diagram above splits it into LB7 and LB8 like Gray\'s Basic Anatomy.');
-    main.append(head(t('atlas')), h('div', { class: 'split' }, h('div', {}, h('div', { class: 'card' }, diagram.el), segmentMap, list), detail));
+    const segmentMap = window.figureCard('segment-map.png', 'Colour-coded drawing of the segmental bronchi of both lungs, labelled RB1 to RB10 on the right and LB1+2 to LB10 on the left', 'Segment map', 'Colour-coded segmental bronchi, right (RB1 to RB10) and left (LB1+2 to LB10). This hand-painted picture shows the left LB7+8 as one (it is labelled LB8); the diagram above and the 3D tree split it into LB7 and LB8 like Gray\'s Basic Anatomy.');
+    main.append(head(t('atlas')), h('div', { class: 'split' }, h('div', {}, h('div', { class: 'card' }, diagram.el), window.Tree3D ? window.Tree3D.card(m) : null, segmentMap, list), detail));
     /* a real 3D virtual bronchoscopy, a scope photo and links to real videos, all with a free licence (realpics.js) */
     if (window.RealPics) main.append(window.RealPics.section('at'));
     if (id && window.innerWidth < 900) setTimeout(() => detail.scrollIntoView({ block: 'start' }), 0);
