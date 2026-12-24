@@ -319,6 +319,18 @@
           [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(k => vtx(m, add(add(ctr, mul(a, k[0] * ha)), mul(bb, k[1] * hb)), n, it.col, mat));
           m.i.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3);
         });
+      } else if (it.t === 'bevel') {
+        /* a hollow tube from a to b whose far end is cut on a slant (a rigid bronchoscope barrel): L = how much longer the u side is; the slanted opening is painted faceCol */
+        const ax = norm(sub(it.b, it.a)), u0 = norm(sub(it.u || [0, 1, 0], mul(ax, dot(it.u || [0, 1, 0], ax)))), w0 = cross(ax, u0), sides = it.sides || 28, b0 = m.v.length / 10;
+        for (let s = 0; s < sides; s++) {
+          const an = TAU * s / sides, c = Math.cos(an), sn = Math.sin(an), dr = add(mul(u0, c), mul(w0, sn));
+          vtx(m, add(it.a, mul(dr, it.r)), dr, it.col, mat); vtx(m, add(add(it.b, mul(dr, it.r)), mul(ax, it.L * (1 + c) / 2)), dr, it.col, mat);
+        }
+        for (let s = 0; s < sides; s++) { const i0 = b0 + 2 * s, i1 = b0 + 2 * ((s + 1) % sides); m.i.push(i0, i0 + 1, i1 + 1, i0, i1 + 1, i1); }
+        let fn = norm(cross(norm(add(mul(u0, 2 * it.r), mul(ax, it.L))), w0)); if (dot(fn, ax) < 0) fn = mul(fn, -1);
+        const f0 = m.v.length / 10; vtx(m, add(it.b, mul(ax, it.L / 2)), fn, it.faceCol || it.col, mat);
+        for (let s = 0; s < sides; s++) { const an = TAU * s / sides, c = Math.cos(an), sn = Math.sin(an), dr = add(mul(u0, c), mul(w0, sn)); vtx(m, add(add(it.b, mul(dr, it.r * 0.985)), mul(ax, it.L * (1 + c) / 2)), fn, it.faceCol || it.col, mat); }
+        for (let s = 0; s < sides; s++) m.i.push(f0, f0 + 1 + s, f0 + 1 + ((s + 1) % sides));
       } else if (it.t === 'cyl' || it.t === 'disc') {
         /* cyl: a closed cylinder from a to b (radius r, r1 at the b end); disc: a flat circle at c facing n */
         const cap = (c, n, r) => {
