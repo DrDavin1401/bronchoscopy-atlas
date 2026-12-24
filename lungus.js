@@ -2,8 +2,9 @@
    The chest and the scan pictures are drawn by this file (no libraries): a teaching simulation. At the bottom of the page are two real scans
    with a free licence (CC BY-SA 4.0, author Tinss, Wikimedia Commons), shown with credit, licence and source link. */
 (function () {
-  const { h, views, L, sound } = UI;
+  const { h, s, views, L, sound } = UI;
   const TAU = Math.PI * 2;
+  let LAYERS = false, HOLD = false; /* show the chest-wall layer numbers on the B-mode picture; hold the breath in M-mode */
   const A = 1.0, BD = 0.62; /* chest half-width and half-depth */
 
   /* ---------- words: [English, Khmer, French] ---------- */
@@ -52,6 +53,19 @@
       alt: ['Real lung ultrasound with the picture on top and M-mode below showing the sea-shore sign', 'អ៊ុលត្រាសោនសួតពិត រូបនៅខាងលើ និង M-mode នៅខាងក្រោមបង្ហាញសញ្ញាឆ្នេរសមុទ្រ', 'Vraie échographie pulmonaire, image en haut et mode M en bas montrant le signe de la plage'],
       text: ['Real scan: the picture is on top and M-mode is below. Above the pleural line the M-mode shows straight horizontal lines (the chest wall, which does not move). Below it the picture is grainy like sand (the lung sliding). Together they make the sea-shore sign, which means the lung is sliding on the chest wall.', 'ការស្កេនពិត៖ រូបនៅខាងលើ ហើយ M-mode នៅខាងក្រោម។ ខាងលើបន្ទាត់ស្រទាប់ស្រោមសួត M-mode បង្ហាញបន្ទាត់ផ្ដេកត្រង់ (ជញ្ជាំងទ្រូង ដែលមិនកម្រើក)។ ខាងក្រោមវាមានគ្រាប់ដូចខ្សាច់ (សួតរអិល)។ ទាំងពីរបង្កើតបានជាសញ្ញាឆ្នេរសមុទ្រ មានន័យថាសួតកំពុងរអិលលើជញ្ជាំងទ្រូង។', 'Vraie échographie : l\'image est en haut et le mode M en bas. Au-dessus de la ligne pleurale, le mode M montre des lignes horizontales droites (la paroi, qui ne bouge pas). En dessous, l\'aspect est granuleux comme du sable (le poumon qui glisse). Ensemble, ils forment le signe de la plage : le poumon glisse contre la paroi.'],
       sim: { scen: 'normal', zone: 'R-ant-up', mode: 'm' } }
+  ];
+  /* words added from the Ultrasound Teaching Manual (Hofer, 4th ed., Thieme 2021), Lesson 8: own wording and own drawings */
+  Object.assign(TXT, {
+    layers: ['Show layers', 'បង្ហាញស្រទាប់', 'Afficher les couches'], layersOff: ['Hide layers', 'លាក់ស្រទាប់', 'Masquer les couches'],
+    layerTitle: ['Layers on the picture (numbers on the scan)', 'ស្រទាប់នៅលើរូប (លេខនៅលើការស្កេន)', 'Couches sur l\'image (numéros sur l\'échographie)'],
+    skinNote: ['The skin is the thin bright line at the very top, under the label bar.', 'ស្បែកគឺជាបន្ទាត់ស្តើងភ្លឺនៅលើកំពូលបំផុត ក្រោមរបារឈ្មោះ។', 'La peau est la fine ligne claire tout en haut, sous la barre de texte.'],
+    hold: ['Hold breath (pulmonary pulse)', 'ផ្អាកដកដង្ហើម (ចង្វាក់សួត)', 'Apnée (pouls pulmonaire)'], holdOff: ['Breathe again', 'ដកដង្ហើមឡើងវិញ', 'Respirer à nouveau'],
+    holdNote: ['Breath held. In an expanded lung the pleural line still shows thin vertical lines that beat with the heart: the pulmonary pulse. In a pneumothorax there is no sliding and no pulse.', 'ផ្អាកដកដង្ហើម។ ក្នុងសួតដែលរីកពេញ បន្ទាត់ស្រទាប់ស្រោមសួតនៅតែបង្ហាញបន្ទាត់បញ្ឈរស្តើងៗដែលលោតតាមបេះដូង គឺជាចង្វាក់សួត (pulmonary pulse)។ ក្នុង pneumothorax គ្មានការរអិល ហើយគ្មានចង្វាក់ទេ។', 'Respiration bloquée. Dans un poumon bien déployé, la ligne pleurale montre encore de fines lignes verticales qui battent avec le cœur : le pouls pulmonaire. Dans un pneumothorax, il n\'y a ni glissement ni pouls.']
+  });
+  const LAY = [
+    ['Subcutaneous tissue', 'ជាលិកាក្រោមស្បែក', 'Tissu sous-cutané'], ['Pectoralis muscles', 'សាច់ដុំ pectoralis', 'Muscles pectoraux'], ['Intercostal muscles', 'សាច់ដុំរវាងឆ្អឹងជំនី', 'Muscles intercostaux'],
+    ['Rib: bright top, black shadow below it', 'ឆ្អឹងជំនី៖ ខាងលើភ្លឺ ស្រមោលខ្មៅនៅក្រោម', 'Côte : dessus brillant, ombre noire dessous'], ['Pleural line', 'បន្ទាត់ស្រទាប់ស្រោមសួត', 'Ligne pleurale'],
+    ['Lung, or what replaces it', 'សួត ឬអ្វីដែលជំនួសវា', 'Poumon, ou ce qui le remplace'], ['Shadow behind the rib', 'ស្រមោលក្រោយឆ្អឹងជំនី', 'Ombre derrière la côte']
   ];
   const x = k => L(TXT[k]);
 
@@ -412,6 +426,11 @@
     ctx.textAlign = 'left'; ctx.fillStyle = '#e2e8f0'; ctx.fillText(LABEL.what + ' · zone ' + zn, 8, NH - 8.5);
     ctx.textAlign = 'right'; ctx.fillStyle = '#fb923c'; ctx.fillText('SIMULATION', NW - 8, NH - 8.5);
     ctx.textAlign = 'left';
+    if (LAYERS) { /* numbered structures, as in the manual's eFAST picture; the names are in the list under the picture */
+      const badge = (n, bx, by) => { ctx.fillStyle = '#14b8a6'; ctx.beginPath(); ctx.arc(bx, by, 8, 0, TAU); ctx.fill(); ctx.fillStyle = '#04201c'; ctx.font = 'bold 10px system-ui, Segoe UI, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(n), bx, by + 0.5); };
+      badge(1, 22, 29); badge(2, 22, 47); badge(3, 180, 76); badge(4, RIBX[0], P - 11); badge(5, 180, P + 13); badge(6, 180, 170); badge(7, RIBX[0], P + 54);
+      ctx.textAlign = 'left';
+    }
   }
   /* M-mode: one column per step, scrolling to the left */
   const wallRow = y => (y === 4 || y === 5 || y === 12 || y === 13 || y === 21 || y === 22 || y === 29 || y === 30 ? 150 : 22 + ((y * 37) % 17));
@@ -428,11 +447,93 @@
       else if (pat === 'effusion' || pat === 'complex') { const ys = 46 + 7 * Math.sin(t * 2.2); v = Math.abs(y - ys) < 2 ? 210 : y > 88 && y < 92 ? 220 : y >= 92 ? 40 + Math.random() * 40 : (pat === 'complex' ? 5 + Math.random() * 45 : 5); }
       else if (pat === 'consolidation' || pat === 'atelectasis' || pat === 'mass') v = 55 + Math.random() * 55 * (1 - (y - PM) / 160);
       else if (st.streak > 0) v = 200;
-      else if (sliding) v = Math.random() * 190 * (1 - (y - PM) / 110 * 0.55) * 0.85;
+      else if (sliding) {
+        v = Math.random() * 190 * (1 - (y - PM) / 110 * 0.55) * 0.85;
+        if (HOLD && pat !== 'lungpoint' && y < PM + 40 && (t % 0.85) < 0.13) v = 205 - (y - PM) * 2; /* breath held: thin vertical lines beat with the heart (pulmonary pulse) */
+      }
       else v = wallRow((y - PM) % 36);
       v = Math.round(v); ctx.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; ctx.fillRect(W - cw, y, cw, 1);
     }
     if (st.streak > 0) st.streak--;
+  }
+
+  /* ---------- from the Ultrasound Teaching Manual: eFAST, FAST, effusion size, findings (own drawings and wording) ---------- */
+  const MN = {
+    title: ['From the Ultrasound Teaching Manual (Hofer, 2021)', 'ពី Ultrasound Teaching Manual (Hofer, 2021)', 'Du Ultrasound Teaching Manual (Hofer, 2021)'],
+    sub: ['Lesson 8: FAST, eFAST and lung. The drawings and the wording are this atlas\'s own, checked against the book. No pictures or text were copied.', 'មេរៀនទី ៨៖ FAST, eFAST និងសួត។ រូបគូរ និងពាក្យសម្ដីជារបស់ atlas នេះផ្ទាល់ ពិនិត្យតាមសៀវភៅ។ មិនបានចម្លងរូប ឬអត្ថបទណាមួយឡើយ។', 'Leçon 8 : FAST, eFAST et poumon. Les dessins et les mots sont ceux de cet atlas, vérifiés avec le livre. Aucune image ni aucun texte n\'a été copié.'],
+    efT: ['eFAST: four spots on each side', 'eFAST៖ បួនកន្លែងនៅម្ខាងៗ', 'eFAST : quatre points de chaque côté'],
+    efB: [
+      ['Used in a trauma patient to rule out a pneumothorax quickly or, if there is one, to judge its size and whether it is under tension.', 'ប្រើនៅអ្នកជំងឺរបួស ដើម្បីច្រានចោល pneumothorax បានលឿន ឬបើមាន ដើម្បីវាយតម្លៃទំហំ និងថាតើវាស្ថិតក្រោមសម្ពាធឬអត់។', 'Utilisé chez le traumatisé pour écarter vite un pneumothorax ou, s\'il existe, juger sa taille et s\'il est sous tension.'],
+      ['Each side of the chest is split into four quadrants. Put the probe up and down (sagittal) in each: two between the parasternal line (PSL) and the anterior axillary line (AAL), upper and lower, and two between the AAL and the posterior axillary line (PAL), upper and lower.', 'ទ្រូងម្ខាងៗចែកជាបួនផ្នែក។ ដាក់ប្រូបបញ្ឈរ (sagittal) នៅផ្នែកនីមួយៗ៖ ពីរនៅចន្លោះបន្ទាត់ parasternal (PSL) និង anterior axillary (AAL) ខាងលើ និងខាងក្រោម ហើយពីរនៅចន្លោះ AAL និង posterior axillary (PAL) ខាងលើ និងខាងក្រោម។', 'Chaque côté du thorax est divisé en quatre quadrants. Placez la sonde verticalement (sagittale) dans chacun : deux entre la ligne parasternale (PSL) et la ligne axillaire antérieure (AAL), haut et bas, et deux entre l\'AAL et la ligne axillaire postérieure (PAL), haut et bas.'],
+      ['Look at all four on both sides. A small pneumothorax can sit in one spot only, so one normal spot does not rule it out.', 'មើលទាំងបួននៅសងខាង។ pneumothorax តូចអាចនៅត្រឹមកន្លែងតែមួយ ដូច្នេះកន្លែងធម្មតាតែមួយមិនអាចច្រានចោលវាបានទេ។', 'Regardez les quatre des deux côtés. Un petit pneumothorax peut n\'occuper qu\'un endroit : un seul point normal ne l\'exclut pas.'],
+      ['On the picture, from the skin down: subcutaneous tissue, pectoralis muscles, intercostal muscles between the dark ribs, then the pleural line just behind the ribs and the lung deeper (use Show layers above).', 'នៅលើរូប ពីស្បែកចុះក្រោម៖ ជាលិកាក្រោមស្បែក សាច់ដុំ pectoralis សាច់ដុំរវាងឆ្អឹងជំនី ឆ្អឹងជំនីខ្មៅ បន្ទាប់មកបន្ទាត់ស្រទាប់ស្រោមសួតនៅពីក្រោយឆ្អឹងជំនី ហើយសួតនៅជ្រៅជាង (ប្រើ «បង្ហាញស្រទាប់» ខាងលើ)។', 'Sur l\'image, de la peau vers la profondeur : tissu sous-cutané, muscles pectoraux, muscles intercostaux entre les côtes sombres, puis la ligne pleurale juste derrière les côtes et le poumon plus profond (utilisez « Afficher les couches » ci-dessus).'],
+      ['M-mode: seashore sign = lung sliding (the lung is against the chest wall). Barcode sign = only straight lines (air between the layers, so a pneumothorax at that spot). Lung point = the spot where the picture flips between the two as you breathe, which proves a pneumothorax.', 'M-mode៖ សញ្ញាឆ្នេរសមុទ្រ = សួតរអិល (សួតជាប់ជញ្ជាំងទ្រូង)។ សញ្ញាបាកូដ = មានតែបន្ទាត់ត្រង់ (មានខ្យល់រវាងស្រទាប់ ដូច្នេះមាន pneumothorax នៅកន្លែងនោះ)។ Lung point = កន្លែងដែលរូបប្តូររវាងពីរនេះពេលដកដង្ហើម ដែលបញ្ជាក់ថាមាន pneumothorax។', 'Mode M : signe de la plage = glissement pulmonaire (le poumon touche la paroi). Signe du code-barres = seulement des lignes droites (de l\'air entre les feuillets, donc un pneumothorax à cet endroit). Point poumon = l\'endroit où l\'image alterne entre les deux avec la respiration, ce qui prouve un pneumothorax.'],
+      ['With the breath held (or the ventilator paused) a fully expanded lung still shows the pulmonary pulse: thin vertical lines that follow the heartbeat. A pneumothorax shows neither sliding nor pulse. Try Hold breath in M-mode.', 'ពេលផ្អាកដកដង្ហើម (ឬផ្អាកម៉ាស៊ីនដកដង្ហើម) សួតដែលរីកពេញនៅតែបង្ហាញ pulmonary pulse គឺបន្ទាត់បញ្ឈរស្តើងៗតាមចង្វាក់បេះដូង។ pneumothorax មិនមានទាំងការរអិល និងចង្វាក់។ សាកល្បង «ផ្អាកដកដង្ហើម» ក្នុង M-mode។', 'Respiration bloquée (ou ventilateur en pause), un poumon bien déployé montre encore le pouls pulmonaire : de fines lignes verticales au rythme du cœur. Un pneumothorax ne montre ni glissement ni pouls. Essayez « Apnée » en mode M.'],
+      ['Limits: pleural adhesions can hold part of the lung against the wall, so a partial pneumothorax is easy to miss. A chest film is better for showing a tension pneumothorax, with the heart and mediastinum pushed to the other side.', 'ដែនកំណត់៖ ការជាប់ស្រទាប់ស្រោមសួតអាចទប់ផ្នែកខ្លះនៃសួតជាប់ជញ្ជាំង ដូច្នេះ pneumothorax មួយផ្នែកងាយខកខាន។ រូបថតទ្រូងល្អជាងក្នុងការបង្ហាញ tension pneumothorax ដែលបេះដូង និង mediastinum ត្រូវរុញទៅម្ខាងទៀត។', 'Limites : des adhérences pleurales peuvent maintenir une partie du poumon contre la paroi : un pneumothorax partiel est facile à manquer. La radio du thorax montre mieux un pneumothorax sous tension, avec cœur et médiastin repoussés de l\'autre côté.']
+    ],
+    faT: ['FAST: four probe positions, about 20 to 30 seconds', 'FAST៖ បួនទីតាំងប្រូប ប្រហែល ២០ ដល់ ៣០ វិនាទី', 'FAST : quatre positions de sonde, environ 20 à 30 secondes'],
+    faI: [
+      ['Fluid in a patient lying on the back collects in the lowest places: the pouch of Douglas in the pelvis and the upper abdomen, and in the chest the costodiaphragmatic recess at the back (unless old pleural adhesions stop it).', 'ទឹក/ឈាមក្នុងអ្នកជំងឺដេកផ្ងារ ប្រមូលនៅកន្លែងទាបបំផុត៖ pouch of Douglas ក្នុងអាងត្រគាក និងពោះផ្នែកលើ ហើយក្នុងទ្រូងគឺ costodiaphragmatic recess នៅខាងក្រោយ (លើកលែងតែស្នាមជាប់ស្រទាប់ស្រោមសួតចាស់ទប់វា)។', 'Chez un patient allongé sur le dos, le liquide s\'accumule aux endroits les plus bas : le cul-de-sac de Douglas dans le pelvis et l\'abdomen haut, et dans le thorax le cul-de-sac costo-diaphragmatique en arrière (sauf adhérences pleurales anciennes).'],
+      ['Below the breastbone (subxiphoid), probe across and tilted toward the feet: a black rim around the heart means pericardial blood.', 'ក្រោមឆ្អឹងទ្រូង (subxiphoid) ប្រូបដាក់ឆ្លងកាត់ ហើយផ្អៀងទៅរកជើង៖ រង្វង់ខ្មៅជុំវិញបេះដូងមានន័យថាមានឈាមក្នុង pericardium។', 'Sous le sternum (sous-xiphoïdien), sonde transversale inclinée vers les pieds : un liseré noir autour du cœur signe du sang dans le péricarde.'],
+      ['Right anterior axillary line: right chest (hemothorax) and the space between the liver and the right kidney, the hepatorenal pouch of Morison.', 'បន្ទាត់ anterior axillary ខាងស្តាំ៖ ទ្រូងខាងស្តាំ (hemothorax) និងចន្លោះរវាងថ្លើម និងតម្រងនោមស្តាំ គឺ hepatorenal pouch of Morison។', 'Ligne axillaire antérieure droite : thorax droit (hémothorax) et espace entre le foie et le rein droit, le récessus hépato-rénal de Morison.'],
+      ['Left posterior axillary line: left chest, the spleen and the space between the spleen and the left kidney. Tilt the probe forward so the sweep also covers the back recess.', 'បន្ទាត់ posterior axillary ខាងឆ្វេង៖ ទ្រូងខាងឆ្វេង ស្ពៀន និងចន្លោះរវាងស្ពៀន និងតម្រងនោមឆ្វេង។ ផ្អៀងប្រូបទៅមុខ ដើម្បីឱ្យការអូសគ្របដណ្ដប់ recess ខាងក្រោយ។', 'Ligne axillaire postérieure gauche : thorax gauche, rate et espace entre la rate et le rein gauche. Inclinez la sonde vers l\'avant pour inclure aussi le récessus postérieur.'],
+      ['Above the pubic bone (suprapubic), probe lengthwise and tilted toward the feet: the pouch of Douglas behind the bladder, between bowel loops and rectum.', 'លើឆ្អឹងអាងត្រគាក (suprapubic) ប្រូបដាក់បណ្ដោយ ហើយផ្អៀងទៅរកជើង៖ pouch of Douglas នៅក្រោយប្លោកនោម រវាងរង្វិលពោះវៀន និង rectum។', 'Au-dessus du pubis (sus-pubien), sonde longitudinale inclinée vers les pieds : le cul-de-sac de Douglas derrière la vessie, entre les anses et le rectum.']
+    ],
+    efFT: ['How much pleural fluid?', 'ទឹកស្រទាប់ស្រោមសួតប៉ុន្មាន?', 'Quelle quantité de liquide pleural ?'],
+    efFS: ['Sit the patient up and scan from the back or the side. H = the greatest up-and-down height of the black fluid. D = the shortest distance between the bottom edge of the lung and the dome of the diaphragm. The manual estimates the volume as (H + D) × 70 mL, with H and D in cm.', 'ឱ្យអ្នកជំងឺអង្គុយ ហើយស្កេនពីខាងក្រោយ ឬចំហៀង។ H = កម្ពស់ធំបំផុតពីលើចុះក្រោមនៃទឹកខ្មៅ។ D = ចម្ងាយខ្លីបំផុតរវាងគែមក្រោមនៃសួត និងដំបូលក្រហូងពោះ។ សៀវភៅប៉ាន់ស្មានមាឌជា (H + D) × 70 mL ដោយ H និង D គិតជា cm។', 'Asseyez le patient et examinez par le dos ou le côté. H = la plus grande hauteur du liquide noir. D = la plus courte distance entre le bord inférieur du poumon et la coupole diaphragmatique. Le manuel estime le volume à (H + D) × 70 mL, avec H et D en cm.'],
+    efH: ['H, height of fluid', 'H កម្ពស់ទឹក', 'H, hauteur du liquide'], efD: ['D, lung to diaphragm', 'D ពីសួតដល់ក្រហូងពោះ', 'D, du poumon au diaphragme'], efV: ['About', 'ប្រហែល', 'Environ'],
+    efN: ['A rough guide only. For comparison, a chest film shows an effusion from about 200 to 500 mL when standing (PA, a blunted costophrenic angle), about 500 to 1000 mL when lying (AP), about 150 mL on a side view and about 50 mL with the patient lying on the right side (decubitus). Ultrasound shows much smaller amounts.', 'ជាការណែនាំរដុបប៉ុណ្ណោះ។ ប្រៀបធៀប៖ រូបថតទ្រូងឃើញទឹកចាប់ពី ២០០ ដល់ ៥០០ mL ពេលឈរ (PA មុំ costophrenic រាប) ប្រហែល ៥០០ ដល់ ១០០០ mL ពេលដេក (AP) ប្រហែល ១៥០ mL នៅទិដ្ឋភាពចំហៀង និងប្រហែល ៥០ mL ពេលអ្នកជំងឺដេកខាងស្តាំ (decubitus)។ អ៊ុលត្រាសោនឃើញបរិមាណតូចជាងនេះច្រើន។', 'Simple repère. À titre de comparaison, la radio montre un épanchement dès environ 200 à 500 mL debout (PA, angle costo-phrénique émoussé), environ 500 à 1000 mL couché (AP), environ 150 mL de profil et environ 50 mL en décubitus latéral droit. L\'échographie voit des quantités bien plus petites.'],
+    fnT: ['What the manual says to look for', 'អ្វីដែលសៀវភៅប្រាប់ឱ្យរក', 'Ce que le manuel demande de chercher'],
+    fnI: [
+      ['Pneumonia: consolidated lung with an air bronchogram (bright branching lines, the air in the bronchi), often with a small effusion beside it. A fluid bronchogram (bronchi filled with fluid) points to collapse behind a mucus plug or a central tumour. Collapse beside a big effusion can re-expand a little on a deep breath.', 'រលាកសួត៖ សួតរឹង (consolidation) មាន air bronchogram (បន្ទាត់បែកមែកភ្លឺ គឺខ្យល់ក្នុងទុយោ) ជារឿយៗមានទឹកតិចៗក្បែរនោះ។ fluid bronchogram (ទុយោពេញដោយទឹក) បង្ហាញថាសួតរួមនៅពីក្រោយដុំស្លសរាក់ ឬដុំសាច់កណ្ដាល។ សួតរួមក្បែរទឹកច្រើនអាចរីកឡើងវិញបន្តិចពេលដកដង្ហើមខ្លាំង។', 'Pneumonie : poumon condensé avec bronchogramme aérien (lignes claires ramifiées, l\'air des bronches), souvent avec un petit épanchement à côté. Un bronchogramme liquide (bronches pleines de liquide) évoque un collapsus derrière un bouchon de mucus ou une tumeur centrale. Un collapsus à côté d\'un gros épanchement peut se redéployer un peu à l\'inspiration profonde.'],
+      ['Abscess: a liquid centre inside the consolidation, often with a rim of extra blood flow on power Doppler.', 'ដំបៅខ្ទុះ (abscess)៖ កណ្ដាលរាវក្នុង consolidation ជារឿយៗមានគែមលំហូរឈាមច្រើនលើ power Doppler។', 'Abcès : centre liquide dans la condensation, souvent avec un liseré hypervascularisé au Doppler puissance.'],
+      ['Peripheral tumour or infarct: a dark focal area at the pleura. Power Doppler shows flow inside a tumour but not in an infarct. An infarct is wedge-shaped. A large embolism can swell the right ventricle behind the breastbone.', 'ដុំសាច់ ឬ infarct នៅគែមសួត៖ តំបន់ខ្មៅនៅជាប់ស្រទាប់ស្រោមសួត។ power Doppler បង្ហាញលំហូរក្នុងដុំសាច់ តែមិនមានក្នុង infarct ទេ។ infarct មានរាងគុជ។ សរសៃឈាមស្ទះធំអាចធ្វើឱ្យ ventricle ស្តាំហើមនៅពីក្រោយឆ្អឹងទ្រូង។', 'Tumeur périphérique ou infarctus : zone focale sombre contre la plèvre. Le Doppler puissance montre un flux dans une tumeur mais pas dans un infarctus, qui est en forme de coin. Une grosse embolie peut dilater le ventricule droit derrière le sternum.'],
+      ['Metastases: round or oval spots with a bright halo, sometimes with a dead centre.', 'metastasis៖ ចំណុចមូល ឬពងក្រពើមានរង្វង់ភ្លឺជុំវិញ ជួនកាលមានកណ្ដាលងាប់។', 'Métastases : taches rondes ou ovales avec un halo clair, parfois un centre nécrotique.'],
+      ['Pulmonary oedema: many B-lines in the lower lung fields, long comet tails that swing with breathing (the flashlight effect).', 'ហើមសួត៖ B-lines ច្រើនក្នុងផ្នែកក្រោមនៃសួត កន្ទុយផ្កាយដុះព្រះអាទិត្យវែងដែលរំកិលតាមដកដង្ហើម (flashlight effect)។', 'Œdème pulmonaire : nombreuses lignes B dans les champs inférieurs, longues queues de comète qui oscillent avec la respiration (effet lampe de poche).'],
+      ['Pleura: an effusion is a black area between the diaphragm dome and the lung. Echoes floating in it mean blood or pus (empyema). A thick pleural line means old pleuritis or fibrosis; nodular, irregular thickening means pleural carcinosis; a carpet of thickening that invades the diaphragm means mesothelioma.', 'ស្រទាប់ស្រោមសួត៖ ទឹកគឺជាតំបន់ខ្មៅរវាងដំបូលក្រហូងពោះ និងសួត។ ស្នូរអណ្ដែតក្នុងវាមានន័យថាឈាម ឬខ្ទុះ (empyema)។ បន្ទាត់ស្រទាប់ស្រោមសួតក្រាស់មានន័យថារលាកចាស់ ឬ fibrosis។ ក្រាស់មានដុំមិនទៀងទាត់មានន័យថា carcinosis ហើយក្រាស់ដូចកំរាលជញ្ជាំងដែលចូលក្រហូងពោះមានន័យថា mesothelioma។', 'Plèvre : un épanchement est une zone noire entre la coupole et le poumon. Des échos qui flottent dedans signent du sang ou du pus (empyème). Une ligne pleurale épaisse évoque une pleurésie ancienne ou une fibrose ; un épaississement nodulaire irrégulier une carcinose pleurale ; un épaississement en tapis qui envahit le diaphragme un mésothéliome.'],
+      ['Ribs: an acute fracture is a step in the bright rib surface with a dark fracture line. An old fracture is a smooth rounded bump (callus) with no line. An irregular, bulging, dark swelling of the rib should make you think of a metastasis.', 'ឆ្អឹងជំនី៖ ឆ្អឹងបាក់ស្រួចគឺជាកំរិតជណ្ដើរនៅលើផ្ទៃឆ្អឹងភ្លឺ មានបន្ទាត់បាក់ខ្មៅ។ ឆ្អឹងបាក់ចាស់គឺជាដុំមូលរលោង (callus) គ្មានបន្ទាត់។ ដុំហើមខ្មៅមិនទៀងទាត់នៅលើឆ្អឹងជំនីគួរឱ្យគិតដល់ metastasis។', 'Côtes : une fracture récente est une marche sur la surface claire de la côte avec un trait sombre. Une ancienne est une bosse lisse arrondie (cal) sans trait. Un renflement sombre et irrégulier de la côte doit faire penser à une métastase.']
+    ],
+    cite: ['Source: Hofer M. Ultrasound Teaching Manual, 4th ed., Thieme, 2021, Lesson 8, pp. 112 to 122 (copyrighted book: nothing was copied into this app).', 'ប្រភព៖ Hofer M. Ultrasound Teaching Manual, ការបោះពុម្ពទី៤ Thieme, 2021, មេរៀនទី ៨ ទំព័រ ១១២ ដល់ ១២២ (សៀវភៅមានកម្មសិទ្ធិបញ្ញា៖ មិនបានចម្លងអ្វីចូល app នេះទេ)។', 'Source : Hofer M. Ultrasound Teaching Manual, 4e éd., Thieme, 2021, leçon 8, p. 112 à 122 (livre protégé : rien n\'a été copié dans cette application).']
+  };
+  /* the front of a body, with lines and numbered spots (own drawing) */
+  function bodySvg(kind) {
+    const teal = '#14b8a6', warm = '#fb923c';
+    const spot = (n, px, py) => [s('circle', { cx: px, cy: py, r: 8, fill: warm }), s('text', { x: px, y: py + 3.6, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 'bold', fill: '#1c1100' }, String(n))];
+    const line = (x1, y1, x2, y2, dash) => s('line', { x1, y1, x2, y2, stroke: teal, 'stroke-width': 1.4, 'stroke-dasharray': dash || '' });
+    const kids = [
+      s('circle', { cx: 100, cy: 16, r: 13, fill: 'currentColor', 'fill-opacity': 0.1, stroke: 'currentColor', 'stroke-opacity': 0.45 }),
+      s('path', { d: 'M92 28 L92 36 C70 40 44 44 32 56 L14 108 L28 112 L42 78 L42 150 C42 190 46 214 52 234 L148 234 C154 214 158 190 158 150 L158 78 L172 112 L186 108 L168 56 C156 44 130 40 108 36 L108 28 Z', fill: 'currentColor', 'fill-opacity': 0.1, stroke: 'currentColor', 'stroke-opacity': 0.45, 'stroke-width': 1.4 }),
+      s('text', { x: 22, y: 150, 'font-size': 12, fill: 'currentColor', 'fill-opacity': 0.7 }, 'R'), s('text', { x: 170, y: 150, 'font-size': 12, fill: 'currentColor', 'fill-opacity': 0.7 }, 'L')
+    ];
+    if (kind === 'ef') {
+      [-1, 1].forEach(sd => { [16, 36, 54].forEach(d => kids.push(line(100 + sd * d, 70, 100 + sd * d, 226, d === 16 ? '' : '4 3'))); });
+      kids.push(line(46, 112, 154, 112, '2 3'));
+      [-1, 1].forEach(sd => { let n = 0; [26, 45].forEach(dx => [88, 140].forEach(py => { n++; kids.push(spot(n, 100 + sd * dx, py)); })); });
+      [['PSL', 84, 246], ['AAL', 64, 257], ['PAL', 46, 246]].forEach(([t, px, py]) => kids.push(s('text', { x: px, y: py, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 'bold', fill: teal }, t)));
+    } else {
+      kids.push(spot(1, 100, 126), spot(2, 52, 130), spot(3, 154, 134), spot(4, 100, 212));
+    }
+    return s('svg', { viewBox: '0 0 200 262', class: 'lus-body', role: 'img', 'aria-label': kind === 'ef' ? 'Body front with the four eFAST spots on each side' : 'Body front with the four FAST probe positions', style: 'width:100%;max-width:260px;height:auto;color:var(--text,#334155)' }, kids);
+  }
+  function manualSection() {
+    const list = (arr, tag) => h(tag || 'ul', { class: 'small' }, arr.map(i => h('li', {}, L(i))));
+    let H = 4, D = 3;
+    const out = h('p', { style: 'font-size:20px;font-weight:700;margin:6px 0' });
+    const hv = h('b', {}), dv = h('b', {});
+    const upd = () => { hv.textContent = H.toFixed(1) + ' cm'; dv.textContent = D.toFixed(1) + ' cm'; out.textContent = L(MN.efV) + ' ' + Math.round((H + D) * 70 / 10) * 10 + ' mL'; };
+    const slider = (min, max, val, set, label) => h('input', { type: 'range', class: 'cts-range', min, max, step: '0.5', value: val, 'aria-label': label, oninput: e => { set(+e.target.value); upd(); } });
+    upd();
+    return h('section', { class: 'lus-real' },
+      h('h2', {}, L(MN.title)), h('p', { class: 'muted' }, L(MN.sub)),
+      h('div', { class: 'lus-realgrid' },
+        h('article', { class: 'card' }, h('h3', {}, L(MN.efT)), h('div', { style: 'text-align:center' }, bodySvg('ef')), list(MN.efB)),
+        h('article', { class: 'card' }, h('h3', {}, L(MN.faT)), h('div', { style: 'text-align:center' }, bodySvg('fast')), h('p', { class: 'small' }, L(MN.faI[0])), list(MN.faI.slice(1), 'ol')),
+        h('article', { class: 'card' }, h('h3', {}, L(MN.efFT)), h('p', { class: 'small' }, L(MN.efFS)),
+          h('div', {}, h('div', { class: 'row', style: 'align-items:center;gap:8px' }, h('span', { class: 'small' }, L(MN.efH) + ':'), hv), slider('0', '15', String(H), v => { H = v; }, L(MN.efH))),
+          h('div', {}, h('div', { class: 'row', style: 'align-items:center;gap:8px' }, h('span', { class: 'small' }, L(MN.efD) + ':'), dv), slider('0', '10', String(D), v => { D = v; }, L(MN.efD))),
+          out, h('p', { class: 'muted small' }, L(MN.efN))),
+        h('article', { class: 'card' }, h('h3', {}, L(MN.fnT)), list(MN.fnI))),
+      h('p', { class: 'muted small' }, L(MN.cite)));
   }
 
   /* ---------- the page ---------- */
@@ -455,6 +556,7 @@
     const zoneBox = h('div', {});
     const infoBox = h('div', { class: 'lus-find' });
     const modeBar = h('div', { class: 'lus-bar' });
+    const layerBox = h('div', { class: 'lus-find', style: 'display:none' }), holdBox = h('p', { class: 'muted small', style: 'display:none' }, x('holdNote'));
     const probeLine = h('h3', { style: 'margin:0' });
     const clearM = () => { ctxM.setTransform(1, 0, 0, 1, 0, 0); ctxM.fillStyle = '#000'; ctxM.fillRect(0, 0, cm.width, cm.height); };
 
@@ -473,6 +575,12 @@
         h('button', { type: 'button', class: 'chip' + (state.mode === 'b' ? ' on' : ''), onclick: () => { state.mode = 'b'; cm.style.display = 'none'; mCap.style.display = 'none'; buildModeBar(); } }, x('bmode')),
         h('button', { type: 'button', class: 'chip' + (state.mode === 'm' ? ' on' : ''), onclick: () => { state.mode = 'm'; cm.style.display = ''; mCap.style.display = ''; clearM(); buildModeBar(); } }, x('mmode')),
         h('button', { type: 'button', class: 'chip' + (state.quiz ? ' on' : ''), onclick: toggleQuiz }, state.quiz ? x('quizOff') : x('quiz')));
+      /* layer numbers on the B-mode picture; holding the breath on the M-mode picture */
+      const showLay = state.mode === 'b' && LAYERS;
+      if (state.mode === 'b') modeBar.append(h('button', { type: 'button', class: 'chip' + (LAYERS ? ' on' : ''), onclick: () => { LAYERS = !LAYERS; buildModeBar(); lastB = 0; } }, LAYERS ? x('layersOff') : x('layers')));
+      if (state.mode === 'm') modeBar.append(h('button', { type: 'button', class: 'chip' + (HOLD ? ' on' : ''), onclick: () => { HOLD = !HOLD; clearM(); buildModeBar(); } }, HOLD ? x('holdOff') : x('hold')));
+      layerBox.textContent = ''; layerBox.style.display = showLay ? '' : 'none'; holdBox.style.display = state.mode === 'm' && HOLD ? '' : 'none';
+      if (showLay) layerBox.append(h('b', { class: 'small' }, x('layerTitle')), h('ol', { class: 'small' }, LAY.map(n => h('li', {}, L(n)))), h('p', { class: 'muted small' }, x('skinNote')));
     }
     function buildZones() {
       zoneBox.textContent = '';
@@ -539,7 +647,8 @@
       h('header', { class: 'page-head' }, h('h1', {}, x('title')), h('p', {}, x('sub')), h('p', { class: 'lus-credit', 'data-notr': true }, LABEL.app + ' · ' + LABEL.name + ', ' + LABEL.role + ' · ' + LABEL.what), h('span', { class: 'tag draft' }, x('draft'))),
       h('div', { class: 'lus-split' },
         h('section', { class: 'card' }, caseBar, c3, h('p', { class: 'muted small' }, x('hint')), viewBar, zoneBox),
-        h('section', { class: 'card' }, probeLine, modeBar, cb, cm, mCap, infoBox, h('p', { class: 'source' }, x('disclaimer')))),
+        h('section', { class: 'card' }, probeLine, modeBar, cb, layerBox, cm, mCap, holdBox, infoBox, h('p', { class: 'source' }, x('disclaimer')))),
+      manualSection(),
       h('section', { class: 'lus-real' },
         h('h2', {}, x('realTitle')), h('p', { class: 'muted' }, x('realSub')),
         h('div', { class: 'lus-realgrid' }, REAL.map(r => h('article', { class: 'card figure-card' },

@@ -31,12 +31,12 @@
     nextCase: ['Next case', 'ករណីបន្ទាប់', 'Cas suivant'], score: ['Score', 'ពិន្ទុ', 'Score'],
     see: ['What you see', 'អ្វីដែលឃើញ', 'Ce que l\'on voit'], means: ['What it means', 'មានន័យថា', 'Ce que cela signifie'],
     go: ['Show me where', 'បង្ហាញខ្ញុំកន្លែង', 'Montre-moi où'],
-    disclaimer: ['For learning only. A real CT is read by a radiologist with the whole patient history.', 'សម្រាប់សិក្សាប៉ុណ្ណោះ។ CT ពិតត្រូវបានអានដោយគ្រូពេទ្យវិទ្យុសាស្ត្រ ជាមួយប្រវត្តិអ្នកជំងឺទាំងមូល។', 'Pour apprendre uniquement. Un vrai scanner est lu par un radiologue avec toute l\'histoire du patient.'],
+    disclaimer: ['For learning only. A real CT is read by a radiologist with the whole patient history. Lobes, fissures and vertebral levels are named as in Gray\'s Basic Anatomy (2nd ed., Figs 3.49, 3.84, 3.89); the pictures are this atlas\'s own simulation.', 'សម្រាប់សិក្សាប៉ុណ្ណោះ។ CT ពិតត្រូវបានអានដោយគ្រូពេទ្យវិទ្យុសាស្ត្រ ជាមួយប្រវត្តិអ្នកជំងឺទាំងមូល។ ផ្លែសួត fissure និងកម្រិតឆ្អឹងខ្នង ដាក់ឈ្មោះតាម Gray\'s Basic Anatomy (បោះពុម្ពទី២ រូប 3.49, 3.84, 3.89)។ រូបភាពគឺជាការក្លែងធ្វើរបស់ atlas នេះផ្ទាល់។', 'Pour apprendre uniquement. Un vrai scanner est lu par un radiologue avec toute l\'histoire du patient. Lobes, scissures et niveaux vertébraux sont nommés comme dans Gray\'s Basic Anatomy (2e éd., fig. 3.49, 3.84, 3.89) ; les images sont la simulation propre à cet atlas.'],
     sim: ['SIMULATION', 'ការក្លែងធ្វើ', 'SIMULATION'],
     lmApex: ['Lung tops (apices) and the base of the neck', 'កំពូលសួត និងគល់ក', 'Sommets des poumons et base du cou'],
-    lmGreat: ['Above the aortic arch: great vessels and windpipe', 'លើធ្នូអាអូតា៖ សរសៃឈាមធំ និងបំពង់ខ្យល់', 'Au-dessus de la crosse aortique : gros vaisseaux et trachée'],
-    lmArch: ['Aortic arch', 'ធ្នូអាអូតា', 'Crosse aortique'],
-    lmCarina: ['Carina: the windpipe divides into the two main bronchi', 'Carina៖ បំពង់ខ្យល់ចែកជាទុយោសួតធំពីរ', 'Carène : la trachée se divise en deux bronches souches'],
+    lmGreat: ['Above the aortic arch, about T3: great vessels and windpipe', 'លើធ្នូអាអូតា ប្រហែល T3៖ សរសៃឈាមធំ និងបំពង់ខ្យល់', 'Au-dessus de la crosse aortique, vers T3 : gros vaisseaux et trachée'],
+    lmArch: ['Aortic arch, about T4', 'ធ្នូអាអូតា ប្រហែល T4', 'Crosse aortique, vers T4'],
+    lmCarina: ['Carina, about T4 to T5 (sternal angle): the windpipe divides into the two main bronchi', 'Carina ប្រហែល T4 ដល់ T5 (មុំឆ្អឹងទ្រូង)៖ បំពង់ខ្យល់ចែកជាទុយោសួតធំពីរ', 'Carène, vers T4 à T5 (angle sternal) : la trachée se divise en deux bronches souches'],
     lmHila: ['Pulmonary arteries and hila (where bronchi and vessels enter the lungs)', 'សរសៃឈាមសួត និងគល់សួត (កន្លែងទុយោ និងសរសៃចូលសួត)', 'Artères pulmonaires et hiles (là où bronches et vaisseaux entrent dans les poumons)'],
     lmHeart: ['Heart level', 'កម្រិតបេះដូង', 'Niveau du cœur'],
     lmDome: ['Lung bases and the domes of the diaphragm (liver on the right)', 'គល់សួត និងដំបូលក្រហូងពោះ (ថ្លើមខាងស្តាំ)', 'Bases des poumons et coupoles diaphragmatiques (foie à droite)'],
@@ -55,10 +55,12 @@
     12: ['Liver', 'ថ្លើម', 'Foie'], 13: ['Spleen', 'ស្ពៀន', 'Rate'], 14: ['Stomach', 'ក្រពះ', 'Estomac'],
     15: ['Fluid', 'ទឹក', 'Liquide'], 16: ['Mass', 'ដុំសាច់', 'Masse'], 17: ['Solid lung', 'សួតរឹង', 'Poumon plein'], 18: ['Air outside lung', 'ខ្យល់ក្រៅសួត', 'Air hors du poumon'],
     19: ['Shoulder bone', 'ឆ្អឹងស្មា', 'Os de l\'épaule'], 22: ['Bulla', 'Bulla', 'Bulle'], 23: ['Honeycomb', 'Honeycomb', 'Rayon de miel'],
-    24: ['Right main bronchus', 'ទុយោសួតធំស្តាំ', 'Bronche souche droite'], 25: ['Left main bronchus', 'ទុយោសួតធំឆ្វេង', 'Bronche souche gauche']
+    24: ['Right main bronchus', 'ទុយោសួតធំស្តាំ', 'Bronche souche droite'], 25: ['Left main bronchus', 'ទុយោសួតធំឆ្វេង', 'Bronche souche gauche'],
+    26: ['Right upper lobe', 'ផ្លែលើសួតស្តាំ', 'Lobe supérieur droit'], 27: ['Right middle lobe', 'ផ្លែកណ្ដាលសួតស្តាំ', 'Lobe moyen droit'], 28: ['Right lower lobe', 'ផ្លែក្រោមសួតស្តាំ', 'Lobe inférieur droit'],
+    29: ['Left upper lobe', 'ផ្លែលើសួតឆ្វេង', 'Lobe supérieur gauche'], 30: ['Left lower lobe', 'ផ្លែក្រោមសួតឆ្វេង', 'Lobe inférieur gauche'], 31: ['Fissure', 'ស្នាមប្រហោងរវាងផ្លែសួត (fissure)', 'Scissure'], 32: ['Fissure', 'ស្នាមប្រហោងរវាងផ្លែសួត (fissure)', 'Scissure']
   };
   const SOLID_NAME = { pneumonia: ['Consolidation', 'សួតរឹង (consolidation)', 'Condensation'], collapse: ['Collapsed lobe', 'ផ្នែកសួតរួមតូច', 'Lobe collapsé'] };
-  const LABEL_TAGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 22, 23, 24, 25];
+  const LABEL_TAGS = [26, 27, 28, 29, 30, 31, 32, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 22, 23, 24, 25];
 
   /* ---------- the nine cases ---------- */
   const SCENS = ['normal', 'pneumonia', 'effusion', 'pneumothorax', 'mass', 'copd', 'fibrosis', 'collapse', 'bronchiectasis'];
@@ -396,8 +398,8 @@
       if (y < -0.36) return 22 + nz * 15;
       return (Math.abs(x - 0.03) < 0.2 ? -85 : 38) + nz * 25;
     }
-    /* inside a lung */
-    TAG = side;
+    /* inside a lung: the tag is the lobe (26 right upper, 27 right middle, 28 right lower, 29 left upper, 30 left lower), as Gray's Fig 3.49 names them */
+    { const od = obl(x, y, z); TAG = side === 1 ? (od < 0 ? 28 : (y < 0.14 + 0.03 * z ? 27 : 26)) : (od < 0 ? 30 : 29); }
     if (S.eff && side === 1) { const f = zf(x, y); if (z < f) { TAG = 15; return 8 + nz * 7; } }
     if (S.effU && side === 1 && y < effLvl(rho)) { TAG = 15; return 8 + nz * 7; } /* standing up the fluid sits at the bottom and climbs the chest wall (meniscus) */
     let hu = -850 - 38 * clamp(bz / 0.55, -1, 1) + (nz - 0.5) * 90;
@@ -406,7 +408,7 @@
     let vw = VWs; const lu = LUs;
     if (S.copd) vw *= 0.7;
     hu = mix(hu, 36, vw > 1 ? 1 : vw);
-    const fw = fissure(side, bx, by, bz); if (fw > 0) hu = mix(hu, -640, fw);
+    const fw = fissure(side, bx, by, bz); if (fw > 0) { hu = mix(hu, -640, fw); if (fw > 0.4 && TAG >= 26 && TAG <= 30) TAG = 31; }
     if (S.eff && side === 1) { const q = z - zf(x, y); if (q < 0.09) hu = mix(hu, 24, 0.85 * (1 - q / 0.09)); }
     if (S.pna && side === 1) {
       const xo = S.xr ? 0.2 : 0, d = obl(x, y, z), top = 0.10 + xo * 0.6 + 0.14 * n3(x * 3, y * 3, z * 3); /* on the X-ray picture the whole lower zone is hazy, not only the back */
@@ -696,7 +698,7 @@
     }
     function drawLabels(g, W2, H2, k, fs) {
       const W = g.W, H = g.H, sum = {};
-      for (let py = 0; py < H; py += 3) for (let px = 0; px < W; px += 3) { const t = tagBuf[py * W + px]; if (t && LABEL_TAGS.indexOf(t) >= 0) { const o = sum[t] || (sum[t] = { x: 0, y: 0, n: 0, pts: [] }); o.x += px; o.y += py; o.n++; o.pts.push(px, py); } }
+      for (let py = 0; py < H; py += 2) for (let px = 0; px < W; px += 2) { let t = tagBuf[py * W + px]; if (t === 31 && px >= W / 2) t = 32; /* one fissure name on each side of the picture */ if (t && LABEL_TAGS.indexOf(t) >= 0) { const o = sum[t] || (sum[t] = { x: 0, y: 0, n: 0, pts: [] }); o.x += px; o.y += py; o.n++; o.pts.push(px, py); } }
       const list = [];
       Object.keys(sum).forEach(t => {
         const o = sum[t]; if (o.n < 6) return;

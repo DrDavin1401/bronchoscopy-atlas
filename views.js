@@ -72,11 +72,11 @@
 
   /* ---------- home ---------- */
   views.home = main => {
-    const done = mastered(), C = 2 * Math.PI * 42;
+    const done = mastered(), C = 2 * Math.PI * 42, NSEG = segments().length;
     const ring = s('svg', { viewBox: '0 0 100 100', class: 'ring' },
       s('circle', { cx: 50, cy: 50, r: 42, class: 'bg' }),
-      s('circle', { cx: 50, cy: 50, r: 42, class: 'fg', 'stroke-dasharray': `${C * done / 18} ${C}`, transform: 'rotate(-90 50 50)' }),
-      s('text', { x: 50, y: 56, 'text-anchor': 'middle' }, done + '/18'));
+      s('circle', { cx: 50, cy: 50, r: 42, class: 'fg', 'stroke-dasharray': `${C * Math.min(1, done / NSEG)} ${C}`, transform: 'rotate(-90 50 50)' }),
+      s('text', { x: 50, y: 56, 'text-anchor': 'middle' }, done + '/' + NSEG));
     const today = new Date().toISOString().slice(0, 10);
     const q = clockQuestion(Math.floor(Date.now() / 86400000) * 7);
     const answer = h('p', { class: 'answer' });
@@ -120,7 +120,7 @@
 
   /* ---------- scope ---------- */
   const PLACES = [['mouth', 0.05, 'Mouth'], ['nose', 0.05, 'Nose'], ['pharynx', 0.45, 'Above the larynx'], ['trachea', 0.05, 'Below the cords'], ['trachea', 0.86, 'Main carina'], ['rmb', 0.35, 'Right main bronchus'], ['bi', 0.4, 'Bronchus intermedius'], ['rll', 0.3, 'Right lower lobe'], ['lmb', 0.3, 'Left main bronchus'], ['lmb', 0.82, 'Second left carina'], ['lll', 0.3, 'Left lower lobe']];
-  const TOUR = ['pharynx', 'larynx', 'trachea', 'rmb', 'rul', 'rb1', 'rb2', 'rb3', 'bi', 'rml', 'rb4', 'rb5', 'rb6', 'rll', 'rb7', 'rb8', 'rb9', 'rb10', 'lmb', 'lul', 'lb12', 'lb3', 'lb4', 'lb5', 'lb6', 'lb78', 'lb9', 'lb10'];
+  const TOUR = ['pharynx', 'larynx', 'trachea', 'rmb', 'rul', 'rb1', 'rb2', 'rb3', 'bi', 'rml', 'rb4', 'rb5', 'rb6', 'rll', 'rb7', 'rb8', 'rb9', 'rb10', 'lmb', 'lul', 'lb12', 'lb3', 'lb4', 'lb5', 'lb6', 'lb7', 'lb8', 'lb9', 'lb10'];
   const segSelect = (value, onchange) => {
     const el = h('select', { 'aria-label': 'Segment', onchange }, h('option', { value: '' }, 'Choose…'), segments().map(b => h('option', { value: b.id }, b.code + ' · ' + card(b.id).name)));
     el.value = value || '';
@@ -226,7 +226,7 @@
   };
 
   /* ---------- atlas ---------- */
-  const GROUPS = [['upper', ['nose', 'naso', 'mouth', 'pharynx', 'larynx']], ['central', ['trachea', 'rmb', 'bi', 'lmb']], ['RUL', ['rul', 'rb1', 'rb2', 'rb3']], ['RML', ['rml', 'rb4', 'rb5']], ['RLL', ['rll', 'rb6', 'rb7', 'rbasal', 'rb8', 'rb9', 'rb10']], ['LUL', ['lul', 'lud', 'lb12', 'lb3']], ['LING', ['ling', 'lb4', 'lb5']], ['LLL', ['lll', 'lb6', 'lbasal', 'lb78', 'lb9', 'lb10']]];
+  const GROUPS = [['upper', ['nose', 'naso', 'mouth', 'pharynx', 'larynx']], ['central', ['trachea', 'rmb', 'bi', 'lmb']], ['RUL', ['rul', 'rb1', 'rb2', 'rb3']], ['RML', ['rml', 'rb4', 'rb5']], ['RLL', ['rll', 'rb6', 'rb7', 'rbasal', 'rb8', 'rb9', 'rb10']], ['LUL', ['lul', 'lud', 'lb12', 'lb3']], ['LING', ['ling', 'lb4', 'lb5']], ['LLL', ['lll', 'lb6', 'lbasal', 'lb7', 'lb8', 'lb9', 'lb10']]];
   window.Facts.GROUPS = GROUPS;
 
   /* a picture card with a title and a caption; a tap opens the full-size viewer. Also used by the Pathology page. */
@@ -261,7 +261,7 @@
     } else {
       detail = h('article', { class: 'card detail' }, h('h2', {}, 'Pick a branch'), h('p', {}, 'Tap the tree or a code. Dashed lines point backward (posterior). The diagram is a front view, so the patient\'s right is on your left.'));
     }
-    const segmentMap = window.figureCard('segment-map.png', 'Colour-coded drawing of the segmental bronchi of both lungs, labelled RB1 to RB10 on the right and LB1+2 to LB10 on the left', 'Segment map', 'Colour-coded segmental bronchi, right (RB1 to RB10) and left (LB1+2 to LB10).');
+    const segmentMap = window.figureCard('segment-map.png', 'Colour-coded drawing of the segmental bronchi of both lungs, labelled RB1 to RB10 on the right and LB1+2 to LB10 on the left', 'Segment map', 'Colour-coded segmental bronchi, right (RB1 to RB10) and left (LB1+2 to LB10). This picture shows the left LB7+8 as one; the diagram above splits it into LB7 and LB8 like Gray\'s Basic Anatomy.');
     main.append(head(t('atlas')), h('div', { class: 'split' }, h('div', {}, h('div', { class: 'card' }, diagram.el), segmentMap, list), detail));
     /* a real 3D virtual bronchoscopy, a scope photo and links to real videos, all with a free licence (realpics.js) */
     if (window.RealPics) main.append(window.RealPics.section('at'));
@@ -274,7 +274,7 @@
     const body = h('div', {});
     main.append(head(t('inspect'), 'Same order every time. Look at the side without the suspected lesion first.'), body);
     const RIGHT = ['rb1', 'rb2', 'rb3', 'rb4', 'rb5', 'rb6', 'rb7', 'rb8', 'rb9', 'rb10'];
-    const LEFT = ['lb12', 'lb3', 'lb4', 'lb5', 'lb6', 'lb78', 'lb9', 'lb10'];
+    const LEFT = ['lb12', 'lb3', 'lb4', 'lb5', 'lb6', 'lb7', 'lb8', 'lb9', 'lb10'];
     const order = () => side === 'right' ? [['Left side', LEFT], ['Right side (suspected)', RIGHT]] : side === 'left' ? [['Right side', RIGHT], ['Left side (suspected)', LEFT]] : [['Right side', RIGHT], ['Left side', LEFT]];
 
     function list() {
@@ -298,7 +298,8 @@
       body.textContent = '';
       const seen = new Set();
       let finished = false;
-      const count = h('h2', {}, '0 / 18 segments seen'), clock = h('p', { class: 'muted' });
+      const NSEG = segments().length;
+      const count = h('h2', {}, '0 / ' + NSEG + ' segments seen'), clock = h('p', { class: 'muted' });
       const chips = {};
       const board = h('div', {}, order().map(([title, ids]) => [h('h3', {}, title), h('div', { class: 'wrap' }, ids.map(x => (chips[x] = h('span', { class: 'chip' }, short(x)))))]));
       const marks = {};
@@ -311,7 +312,7 @@
           if (id === 'trachea' && api.scope.here().f > 0.72) note('carina');
           if (chips[id] && !seen.has(id)) {
             seen.add(id); chips[id].classList.add('on'); api.map.flag(id, 'seen'); sound.play('tick');
-            count.textContent = Object.keys(chips).filter(x => seen.has(x)).length + ' / 18 segments seen';
+            count.textContent = Object.keys(chips).filter(x => seen.has(x)).length + ' / ' + NSEG + ' segments seen';
           }
         },
         onTick: api => { if (!finished) clock.textContent = `${t('time')} ${Math.floor(api.state.time / 60)}:${String(Math.floor(api.state.time % 60)).padStart(2, '0')} · ${t('contacts')} ${api.state.contacts}`; } });
@@ -669,8 +670,8 @@
           ['Right middle lobe', 'Lateral S IV (RB4), medial S V (RB5).'],
           ['Right lower lobe', 'Superior S VI (RB6), medial basal S VII (RB7), anterior basal S VIII (RB8), lateral basal S IX (RB9), posterior basal S X (RB10).'],
           ['Left upper lobe', 'Apicoposterior S I + II (LB1+2), anterior S III (LB3), superior lingular S IV (LB4), inferior lingular S V (LB5).'],
-          ['Left lower lobe', 'Superior S VI (LB6), medial basal S VII with anterior basal S VIII (LB7+8), lateral basal S IX (LB9), posterior basal S X (LB10).']]),
-        h('p', { class: 'muted small' }, 'Where books differ: Gray\'s Basic Anatomy draws the left medial basal (S VII) and anterior basal (S VIII) segments separately. The atlas shows them as one anteromedial basal opening, LB7+8, as many bronchoscopy sources do. Everything else matches.'),
+          ['Left lower lobe', 'Superior S VI (LB6), medial basal S VII (LB7), anterior basal S VIII (LB8), lateral basal S IX (LB9), posterior basal S X (LB10).']]),
+        h('p', { class: 'muted small' }, 'The atlas now follows Gray\'s Basic Anatomy for every segment. Many bronchoscopy sources join the left S VII and S VIII as one anteromedial basal opening, LB7+8, because the two often share a short stem. If you see one opening there, that is why.'),
         grayCredit()),
       h('div', { class: 'card warn' }, h('h2', {}, 'If you are lost'), list('ol', [
         'Stop. Do not push the scope further.',

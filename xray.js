@@ -18,7 +18,7 @@
     hint: ['Drag the chest to turn it. The dashed lines are the X-ray beam; the picture forms on the plate in front of you.', 'អូសទ្រូងដើម្បីបង្វិល។ បន្ទាត់ដាច់ៗគឺកាំរស្មី X ហើយរូបភាពកើតលើបន្ទះនៅពីមុខអ្នក។', 'Faites glisser le thorax pour le tourner. Les pointillés sont le faisceau de rayons X ; l\'image se forme sur la plaque devant vous.'],
     vPA: ['Front (PA)', 'ពីមុខ (PA)', 'Face (PA)'], vAP: ['Back (AP)', 'ពីក្រោយ (AP)', 'Dos (AP)'], vLL: ['Left side', 'ខាងឆ្វេង', 'Profil gauche'], vRL: ['Right side', 'ខាងស្តាំ', 'Profil droit'], vOb: ['Oblique', 'ទ្រេត', 'Oblique'],
     auto: ['Auto turn', 'បង្វិលដោយខ្លួនឯង', 'Rotation auto'], angle: ['Angle', 'មុំ', 'Angle'],
-    nPA: ['PA view (from the front)', 'ទិដ្ឋភាព PA (ពីមុខ)', 'Vue PA (de face)'], nAP: ['AP view (from the back)', 'ទិដ្ឋភាព AP (ពីក្រោយ)', 'Vue AP (de dos)'], nLL: ['Left lateral view', 'ទិដ្ឋភាពចំហៀងឆ្វេង', 'Profil gauche'], nRL: ['Right lateral view', 'ទិដ្ឋភាពចំហៀងស្តាំ', 'Profil droit'], nOb: ['Oblique view', 'ទិដ្ឋភាពទ្រេត', 'Vue oblique'],
+    nPA: ['PA view (from the front)', 'ទិដ្ឋភាព PA (ពីមុខ)', 'Vue PA (de face)'], nAP: ['AP view (shown like a real film)', 'ទិដ្ឋភាព AP (បង្ហាញដូចហ្វីលពិត)', 'Vue AP (présentée comme une vraie radio)'], nLL: ['Left lateral view', 'ទិដ្ឋភាពចំហៀងឆ្វេង', 'Profil gauche'], nRL: ['Right lateral view', 'ទិដ្ឋភាពចំហៀងស្តាំ', 'Profil droit'], nOb: ['Oblique view', 'ទិដ្ឋភាពទ្រេត', 'Vue oblique'],
     tube: ['X-ray tube', 'បំពង់កាំរស្មី X', 'Tube RX'], plate: ['Plate', 'បន្ទះ', 'Plaque'],
     quiz: ['Quiz me', 'សាកល្បងខ្ញុំ', 'Teste-moi'], quizOff: ['Stop quiz', 'បញ្ចប់តេស្ត', 'Arrêter le quiz'],
     quizNote: ['The case is hidden. Turn the chest, look at the X-ray, then name the problem.', 'ករណីត្រូវបានលាក់។ បង្វិលទ្រូង មើលរូប X-ray ហើយដាក់ឈ្មោះបញ្ហា។', 'Le cas est caché. Tournez le thorax, regardez la radio, puis nommez le problème.'],
@@ -31,7 +31,18 @@
     sim: ['SIMULATION', 'ការក្លែងធ្វើ', 'SIMULATION'],
     making: ['Making the X-ray…', 'កំពុងបង្កើតរូប X-ray…', 'Préparation de la radio…'],
     realNote: ['The pictures above are simulations. Real X-rays with a free licence are at the bottom of this page, with credit.', 'រូបភាពខាងលើជាការក្លែងធ្វើ។ រូបថត X-ray ពិតដែលមានអាជ្ញាប័ណ្ណសេរី នៅខាងក្រោមបំផុតនៃទំព័រនេះ ជាមួយឈ្មោះអ្នកនិពន្ធ។', 'Les images ci-dessus sont des simulations. De vraies radiographies sous licence libre sont en bas de cette page, avec leur crédit.'],
-    front: ['front', 'មុខ', 'avant'], back: ['back', 'ក្រោយ', 'arrière']
+    front: ['front', 'មុខ', 'avant'], back: ['back', 'ក្រោយ', 'arrière'],
+    names: ['Show names', 'បង្ហាញឈ្មោះ', 'Afficher les noms'], namesOff: ['Hide names', 'លាក់ឈ្មោះ', 'Masquer les noms'],
+    namesHint: ['Names appear on the front (PA or AP) and side views. Turn the chest to one of them.', 'ឈ្មោះបង្ហាញនៅទិដ្ឋភាពពីមុខ (PA ឬ AP) និងចំហៀង។ បង្វិលទ្រូងទៅមួយក្នុងចំណោមទាំងនោះ។', 'Les noms s\'affichent de face (PA ou AP) et de profil. Tournez le thorax vers l\'une de ces vues.'],
+    grayNote: ['Names, heart borders and views follow Gray\'s Basic Anatomy (2nd ed., Figs 3.50 and 3.61): on the front view the right heart border is the superior vena cava, right atrium and inferior vena cava, and the left border is the aortic arch, pulmonary trunk and left ventricle. On the side view the right ventricle is in front and the left atrium behind. A real AP film is shown with the patient\'s right on your left, so the back (AP) button flips the picture like that.', 'ឈ្មោះ គែមបេះដូង និងទិដ្ឋភាព តាម Gray\'s Basic Anatomy (បោះពុម្ពទី២ រូប 3.50 និង 3.61)៖ ទិដ្ឋភាពពីមុខ គែមបេះដូងស្តាំគឺ SVC, atrium ស្តាំ និង IVC ហើយគែមឆ្វេងគឺធ្នូអាអូតា ដើមសរសៃឈាមសួត និង ventricle ឆ្វេង។ ទិដ្ឋភាពចំហៀង ventricle ស្តាំនៅខាងមុខ ហើយ atrium ឆ្វេងនៅខាងក្រោយ។ ហ្វីល AP ពិតត្រូវបានបង្ហាញដោយមានខាងស្តាំរបស់អ្នកជំងឺនៅខាងឆ្វេងរបស់អ្នក ដូច្នេះប៊ូតុងក្រោយ (AP) ត្រឡប់រូបតាមនោះ។', 'Noms, bords du cœur et vues suivent Gray\'s Basic Anatomy (2e éd., fig. 3.50 et 3.61) : de face, le bord droit du cœur est formé par la veine cave supérieure, l\'oreillette droite et la veine cave inférieure, et le bord gauche par la crosse aortique, le tronc pulmonaire et le ventricule gauche. De profil, le ventricule droit est en avant et l\'oreillette gauche en arrière. Une vraie radio AP est montrée avec la droite du patient à votre gauche : le bouton dos (AP) retourne donc l\'image ainsi.']
+  };
+  const NM = {
+    trachea: ['Trachea', 'បំពង់ខ្យល់', 'Trachée'], clavicle: ['Clavicle', 'ឆ្អឹងបំពង់ក', 'Clavicule'], rib: ['Rib', 'ឆ្អឹងជំនី', 'Côte'],
+    svc: ['Superior vena cava', 'សរសៃវ៉ែនធំលើ (SVC)', 'Veine cave supérieure'], arch: ['Aortic arch', 'ធ្នូអាអូតា', 'Crosse aortique'], pt: ['Pulmonary trunk', 'ដើមសរសៃឈាមសួត', 'Tronc pulmonaire'],
+    ra: ['Right atrium', 'atrium ស្តាំ', 'Oreillette droite'], lv: ['Left ventricle', 'ventricle ឆ្វេង', 'Ventricule gauche'],
+    rdome: ['Right dome of diaphragm', 'ដំបូលក្រហូងពោះស្តាំ', 'Coupole diaphragmatique droite'], ldome: ['Left dome of diaphragm', 'ដំបូលក្រហូងពោះឆ្វេង', 'Coupole diaphragmatique gauche'],
+    cdr: ['Costodiaphragmatic recess', 'costodiaphragmatic recess', 'Cul-de-sac costo-diaphragmatique'],
+    rv: ['Right ventricle', 'ventricle ស្តាំ', 'Ventricule droit'], la: ['Left atrium', 'atrium ឆ្វេង', 'Oreillette gauche']
   };
   const x = k => L(TXT[k]);
 
@@ -308,7 +319,7 @@
   const GOOD = () => { try { sound.play('good'); } catch (e) { /* no sound */ } }, BAD = () => { try { sound.play('bad'); } catch (e) { /* no sound */ } };
 
   views.chestx = main => {
-    const state = { scen: 'normal', quiz: false, target: null, picked: null, right: 0, total: 0 };
+    const state = { scen: 'normal', quiz: false, target: null, picked: null, right: 0, total: 0, labels: false };
     const cam = { yaw: 0, pitch: 0.2, ty: null, tp: null };
     let auto = false, drag = null, alive = true, raf = 0, last3 = 0, job = null, drawnYaw = 99, drawnCase = '', viewKey = '', lastSlider = 0, redraw = true;
     const wrap = a => a - TAU * Math.round(a / TAU);
@@ -337,7 +348,11 @@
       else caseBar.append(h('span', { class: 'muted small' }, x('case') + ':'), SC.map(k => h('button', { type: 'button', class: 'chip' + (state.scen === k ? ' on' : ''), onclick: () => chooseCase(k) }, L(CASES[k].name))));
       caseBar.append(h('button', { type: 'button', class: 'chip', onclick: randomCase }, '🎲 ' + x('random')));
     }
-    function buildQuizBar() { quizBar.textContent = ''; quizBar.append(h('button', { type: 'button', class: 'chip' + (state.quiz ? ' on' : ''), onclick: toggleQuiz }, state.quiz ? x('quizOff') : x('quiz'))); }
+    function buildQuizBar() {
+      quizBar.textContent = '';
+      quizBar.append(h('button', { type: 'button', class: 'chip' + (state.quiz ? ' on' : ''), onclick: toggleQuiz }, state.quiz ? x('quizOff') : x('quiz')));
+      if (!state.quiz || state.picked) quizBar.append(h('button', { type: 'button', class: 'chip' + (state.labels ? ' on' : ''), onclick: () => { state.labels = !state.labels; redraw = true; buildQuizBar(); } }, state.labels ? x('namesOff') : x('names')));
+    }
     function buildInfo() {
       infoBox.textContent = '';
       const cdef = CASES[state.quiz ? (state.picked ? state.target : null) : state.scen];
@@ -351,10 +366,10 @@
         infoBox.append(h('p', { class: ok ? 'lus-ok' : 'lus-no' }, ok ? '✓ ' + x('correct') : '✗ ' + x('notQuite')), detail(CASES[state.target]),
           h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn primary', onclick: nextQuiz }, x('nextCase')), h('span', { class: 'muted small' }, x('score') + ': ' + state.right + ' / ' + state.total)));
       }
-      infoBox.append(h('p', { class: 'source' }, x('disclaimer')), h('p', { class: 'muted small' }, x('realNote')));
+      infoBox.append(h('p', { class: 'source' }, x('disclaimer')), h('p', { class: 'muted small' }, x('grayNote')), h('p', { class: 'muted small' }, x('realNote')));
     }
     function pick(k) { state.picked = k; state.total++; if (k === state.target) { state.right++; GOOD(); } else BAD(); buildInfo(); buildQuizBar(); }
-    function newTarget() { let k; do { k = SC[Math.floor(Math.random() * SC.length)]; } while (k === state.target && SC.length > 1); state.target = k; state.scen = k; state.picked = null; redraw = true; turnTo(0); }
+    function newTarget() { let k; do { k = SC[Math.floor(Math.random() * SC.length)]; } while (k === state.target && SC.length > 1); state.target = k; state.scen = k; state.picked = null; state.labels = false; redraw = true; turnTo(0); }
     function nextQuiz() { newTarget(); refreshAll(); }
     function toggleQuiz() {
       state.quiz = !state.quiz; state.right = 0; state.total = 0; state.picked = null;
@@ -390,7 +405,38 @@
       const w = ctx.measureText(txt).width + 12, x0 = align === 'left' ? px - 6 : align === 'right' ? px - w + 6 : px - w / 2;
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(x0, py - size * 0.75, w, size * 1.5); ctx.fillStyle = color; ctx.fillText(txt, px, py);
     }
-    function decorate(yaw) {
+    /* Gray's Basic Anatomy Figs 3.50 and 3.61: names on the front view (PA or AP) and the side view, put where each structure lands on this picture */
+    function drawNames(yaw, flip) {
+      const key = viewNameKey(yaw); if (key === 'nOb') return;
+      const W2 = cs.width, H2 = cs.height, fs = clamp(0.68 / ((cs.clientWidth || W2) / W2), 1, 1.5), ct = Math.cos(yaw), st = Math.sin(yaw);
+      const sc = M.xScene(state.scen), PL = sc.lung, list = [], HC = M.HC;
+      const at = (k, X, Y, Z) => { const u = X * ct + Z * st; let ax = (u + UMAX) / UC * (W2 / NCOL); if (flip) ax = W2 - ax; list.push({ k, ax: clamp(ax, 10, W2 - 10), ay: clamp((YT - Y) / UC * (H2 / NROW), 10, H2 - 10), txt: L(NM[k]) }); };
+      if (key === 'nPA' || key === 'nAP') {
+        const dR = PL.R.dome, dL = PL.L.dome, rb = RIBS[4];
+        at('trachea', 0, 0.84, -0.2); at('clavicle', 0.52, 0.885, 0.31); at('rib', -0.909, ribY(rb, 2.0), BD * Math.cos(2.0));
+        at('svc', -0.13, 0.40, 0.10); at('arch', 0.14, 0.59, -0.28); at('pt', 0.12, 0.26, 0.21);
+        at('ra', -0.12, -0.02, 0.2); at('lv', 0.40, -0.08, 0.2);
+        at('rdome', -0.52, dR.apex - 0.01, 0.05); at('ldome', 0.55, dL.apex - 0.01, 0.05); at('cdr', 0.90, M.domeY(dL, 0.90, -0.02), -0.02);
+      } else { at('rv', HC[0], HC[1] - 0.02, HC[2] + 0.22); at('la', HC[0], HC[1] + 0.12, HC[2] - 0.2); }
+      const left = list.filter(o => o.ax < W2 / 2).sort((a, b) => a.ay - b.ay), right = list.filter(o => o.ax >= W2 / 2).sort((a, b) => a.ay - b.ay);
+      const place = (arr, isLeft) => {
+        const bh = 22 * fs, fz = 14 * fs, sp = 26 * fs, mg = 38 * Math.min(fs, 1.3);
+        ctxS.font = 'bold ' + fz + 'px system-ui, sans-serif';
+        arr.forEach(o => { o.w = ctxS.measureText(o.txt).width + 14 * fs; o.tx = isLeft ? mg : W2 - mg - o.w; o.under = isLeft ? o.ax < o.tx + o.w + 10 : o.ax > o.tx - 10; o.ty = o.under ? o.ay - 30 * fs : o.ay; });
+        const top = 52 * fs, bot = H2 - 36 * fs;
+        arr.sort((a, b) => a.ty - b.ty);
+        for (let i = 0; i < arr.length; i++) arr[i].ty = Math.max(i ? arr[i - 1].ty + sp : top, arr[i].ty);
+        for (let i = arr.length - 1; i >= 0; i--) arr[i].ty = Math.min(i < arr.length - 1 ? arr[i + 1].ty - sp : bot, arr[i].ty);
+        arr.forEach(o => {
+          const w = o.w, tx = o.tx, ty = o.ty, under = o.under;
+          ctxS.strokeStyle = 'rgba(94,234,212,0.9)'; ctxS.lineWidth = 1.5 * fs; ctxS.beginPath(); ctxS.moveTo(under ? o.ax : isLeft ? tx + w : tx, under ? ty + bh / 2 : ty); ctxS.lineTo(o.ax, o.ay); ctxS.stroke();
+          ctxS.fillStyle = '#5eead4'; ctxS.beginPath(); ctxS.arc(o.ax, o.ay, 4 * fs, 0, TAU); ctxS.fill();
+          ctxS.fillStyle = 'rgba(0,0,0,0.72)'; ctxS.fillRect(tx, ty - bh / 2, w, bh); ctxS.fillStyle = '#fff'; ctxS.textAlign = 'left'; ctxS.textBaseline = 'middle'; ctxS.fillText(o.txt, tx + 7 * fs, ty);
+        });
+      };
+      place(left, true); place(right, false);
+    }
+    function decorate(yaw, flip) {
       const W2 = cs.width, H2 = cs.height, fs = clamp(0.68 / ((cs.clientWidth || W2) / W2), 1, 1.5), ct = Math.cos(yaw), st = Math.sin(yaw);
       let psz = 14 * fs, t1 = LABEL.name + ' · ' + LABEL.role;
       const need = (a, b, sz) => { ctxS.font = 'bold ' + sz + 'px system-ui, sans-serif'; return ctxS.measureText(a).width + ctxS.measureText(b).width + 56; };
@@ -402,7 +448,7 @@
       /* the lead letters on the film: R and L at the sides of the patient, as on a real X-ray */
       const letter = (t, px, py) => { ctxS.font = 'bold ' + 30 * Math.min(fs, 1.3) + 'px system-ui, sans-serif'; ctxS.textAlign = 'center'; ctxS.textBaseline = 'middle'; ctxS.lineWidth = 4; ctxS.strokeStyle = 'rgba(0,0,0,0.8)'; ctxS.strokeText(t, px, py); ctxS.fillStyle = '#fde68a'; ctxS.fillText(t, px, py); };
       const lm = 34 * Math.min(fs, 1.3), ly = H2 * 0.30;
-      if (Math.abs(ct) > 0.7) { const rightOnLeft = ct > 0; letter('R', rightOnLeft ? lm : W2 - lm, ly); letter('L', rightOnLeft ? W2 - lm : lm, ly); }
+      if (Math.abs(ct) > 0.7) { const rightOnLeft = ct > 0 || flip; letter('R', rightOnLeft ? lm : W2 - lm, ly); letter('L', rightOnLeft ? W2 - lm : lm, ly); }
       else { letter(st > 0 ? 'R' : 'L', lm, ly); const fr = (t, px) => pill(ctxS, t, px, H2 * 0.5, 'center', '#5eead4', 13 * fs); fr(x('front'), st > 0 ? W2 - 44 * fs : 44 * fs); fr(x('back'), st > 0 ? 44 * fs : W2 - 44 * fs); }
     }
     function drawBlank(msg, p) {
@@ -413,8 +459,12 @@
     function drawXray() {
       const yaw = wrap(cam.yaw), vol = CACHE[state.scen];
       makeImage(vol, yaw, img); sctx.putImageData(img, 0, 0);
-      ctxS.imageSmoothingEnabled = true; ctxS.imageSmoothingQuality = 'high'; ctxS.drawImage(small, 0, 0, cs.width, cs.height);
-      decorate(yaw);
+      ctxS.imageSmoothingEnabled = true; ctxS.imageSmoothingQuality = 'high';
+      /* a real AP film is shown with the patient's right on the viewer's left (Gray Fig 3.50), so the exact AP view is drawn mirrored */
+      const flip = viewNameKey(yaw) === 'nAP';
+      if (flip) { ctxS.save(); ctxS.translate(cs.width, 0); ctxS.scale(-1, 1); ctxS.drawImage(small, 0, 0, cs.width, cs.height); ctxS.restore(); } else ctxS.drawImage(small, 0, 0, cs.width, cs.height);
+      decorate(yaw, flip);
+      if (state.labels && (!state.quiz || state.picked)) drawNames(yaw, flip);
       drawnYaw = yaw; drawnCase = state.scen; redraw = false;
       const vk = viewNameKey(yaw);
       viewLine.textContent = L(TXT[vk]) + (vk === 'nOb' ? ' · ' + Math.round(yaw * 180 / Math.PI) + '°' : '');

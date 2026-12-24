@@ -50,7 +50,8 @@
     { id: 'lll', parent: 'lmb', dir: [0.34, -0.92, -0.18], len: 1.2, r: [0.51, 0.49], kind: 'lobar', lobe: 'LLL', code: 'LLL', map: [68, 71] },
     { id: 'lb6', parent: 'lll', dir: [0.34, -0.18, -0.92], len: 1.5, r: [0.34, 0.3], seg: true, lobe: 'LLL', code: 'LB6', map: [55, 80], post: true },
     { id: 'lbasal', parent: 'lll', dir: [0.3, -0.953, -0.03], len: 1.5, r: [0.43, 0.41], kind: 'lobar', lobe: 'LLL', code: 'LLL basal', map: [72, 85] },
-    { id: 'lb78', parent: 'lbasal', dir: [0.18, -0.76, 0.62], len: 1.6, r: [0.28, 0.25], seg: true, lobe: 'LLL', code: 'LB7+8', map: [62, 101] },
+    { id: 'lb7', parent: 'lbasal', dir: [-0.46, -0.78, 0.42], len: 1.5, r: [0.25, 0.23], seg: true, lobe: 'LLL', code: 'LB7', map: [56, 94] },
+    { id: 'lb8', parent: 'lbasal', dir: [0.2, -0.72, 0.66], len: 1.6, r: [0.27, 0.24], seg: true, lobe: 'LLL', code: 'LB8', map: [65, 104] },
     { id: 'lb9', parent: 'lbasal', dir: [0.76, -0.65, -0.02], len: 1.6, r: [0.27, 0.24], seg: true, lobe: 'LLL', code: 'LB9', map: [88, 97] },
     { id: 'lb10', parent: 'lbasal', dir: [0.12, -0.77, -0.63], len: 1.6, r: [0.28, 0.25], seg: true, lobe: 'LLL', code: 'LB10', map: [76, 109], post: true }
   ];
@@ -116,8 +117,9 @@
     lb5: card('Inferior lingular segment', 'កំណាត់លីងគុយឡាក្រោម', 'The lower lingular opening.', 'Next to the heart.', 'Runs down and forward beside the heart.', 'Consolidation blurs the left heart border.'),
     lll: card('Left lower lobe bronchus', 'ទងសួតផ្លែក្រោម (ឆ្វេង)', 'Posterior and downward opening at the second left carina; the superior segment leaves its back wall early.', 'Descending aorta behind; lower lobe artery at its side.', 'Descends behind the heart.', 'Collapse behind the heart, aspiration.', { nodes: '7, 11L, 12L' }),
     lb6: card('Left superior segment (lower lobe)', 'កំណាត់លើនៃផ្លែក្រោម (ឆ្វេង)', 'Posterior wall, near the start of the lower lobe.', 'Lower lobe artery branches.', 'Runs straight backward.', 'Aspiration when lying flat; tuberculosis.'),
-    lbasal: card('Left basal trunk', 'ទងសួតបាត (ឆ្វេង)', 'Ends in anteromedial, lateral and posterior basal openings.', 'Lower lobe vessels.', 'Lower lobe, behind the heart.', 'Retained secretions.'),
-    lb78: card('Left anteromedial basal segment', 'កំណាត់បាតមុខ-ក្នុង (ឆ្វេង)', 'One opening for the anterior and medial basal parts; most people have no separate left medial basal. Gray\'s Basic Anatomy draws the two as separate segments (S VII and S VIII).', 'Heart and diaphragm.', 'Runs down and forward.', 'Aspiration.', { source: LIT + GRAY }),
+    lbasal: card('Left basal trunk', 'ទងសួតបាត (ឆ្វេង)', 'Ends in medial, anterior, lateral and posterior basal openings (S VII to S X in Gray). In many patients the medial and anterior openings share one stem.', 'Lower lobe vessels.', 'Lower lobe, behind the heart.', 'Retained secretions.', { source: LIT + GRAY }),
+    lb7: card('Left medial basal segment', 'កំណាត់បាតខាងក្នុង (ឆ្វេង)', 'Medial basal opening, S VII in Gray\'s Basic Anatomy, next to the heart. Many bronchoscopy sources join it with the anterior basal opening as one stem called LB7+8 (anteromedial basal); this atlas follows the book and shows them apart.', 'Heart and diaphragm.', 'Runs down toward the midline, behind the heart.', 'Aspiration. If you cannot find it, look for the shared anteromedial stem.', { source: LIT + GRAY }),
+    lb8: card('Left anterior basal segment', 'កំណាត់បាតខាងមុខ (ឆ្វេង)', 'Anterior basal opening, S VIII in Gray\'s Basic Anatomy. It often comes off the same short stem as the medial basal (LB7+8 in many bronchoscopy sources).', 'Heart and diaphragm.', 'Runs down and forward.', 'Aspiration.', { source: LIT + GRAY }),
     lb9: card('Left lateral basal segment', 'កំណាត់បាតចំហៀង (ឆ្វេង)', 'The outward basal opening.', 'Diaphragm below.', 'Runs down and outward.', 'Bronchiectasis.'),
     lb10: card('Left posterior basal segment', 'កំណាត់បាតខាងក្រោយ (ឆ្វេង)', 'The backward basal opening.', 'Diaphragm below, descending aorta nearby.', 'Runs down and backward.', 'Dependent when upright: aspiration, secretions.')
   };

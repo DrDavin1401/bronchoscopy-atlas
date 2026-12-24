@@ -8,7 +8,7 @@
     ['Upper airway', ['nose', 'naso', 'mouth', 'pharynx', 'larynx']],
     ['Trachea and main carina', ['trachea']],
     ['Right bronchial tree', ['rmb', 'rul', 'rb1', 'rb2', 'rb3', 'bi', 'rml', 'rb4', 'rb5', 'rll', 'rb6', 'rb7', 'rbasal', 'rb8', 'rb9', 'rb10']],
-    ['Left bronchial tree', ['lmb', 'lul', 'lud', 'lb12', 'lb3', 'ling', 'lb4', 'lb5', 'lll', 'lb6', 'lbasal', 'lb78', 'lb9', 'lb10']]
+    ['Left bronchial tree', ['lmb', 'lul', 'lud', 'lb12', 'lb3', 'ling', 'lb4', 'lb5', 'lll', 'lb6', 'lbasal', 'lb7', 'lb8', 'lb9', 'lb10']]
   ];
   const english = id => { const b = branch(id), c = AIRWAY.cards[id]; return (b && b.code ? b.code + ' ' : '') + c.name; };
   const options = list => list.map(x => h('option', { value: x }, x || '—'));
@@ -199,8 +199,8 @@
     const near = (id, want) => test(short(id) + ' near ' + want + ' o\'clock', Facts.hourGap(hour(id), want) <= 1, 'model: ' + hour(id));
     near('rul', 3); near('rml', 12); near('rb6', 6);
     near('rb8', 12); near('rb9', 3); near('rb10', 6);
-    near('lb78', 12); near('lb9', 9); near('lb10', 6);
-    test('18 segments in the normal airway', segments().length === 18, String(segments().length));
+    near('lb8', 12); near('lb7', 3); near('lb9', 9); near('lb10', 6);
+    test('19 segments in the normal airway (Gray: 10 right, 9 left with S VII and S VIII apart; LB1+2 joined)', segments().length === 19, String(segments().length));
 
     const failed = [], outside = [];
     [false, true].forEach(facing => segments().forEach(b => {

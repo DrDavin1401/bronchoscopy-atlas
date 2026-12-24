@@ -7,7 +7,7 @@
   const { add, sub, mul, dot, cross, len, norm, clamp } = Airway.V;
 
   const RIGHT = ['rb1', 'rb2', 'rb3', 'rb4', 'rb5', 'rb6', 'rb7', 'rb8', 'rb9', 'rb10'];
-  const LEFT = ['lb12', 'lb3', 'lb4', 'lb5', 'lb6', 'lb78', 'lb9', 'lb10'];
+  const LEFT = ['lb12', 'lb3', 'lb4', 'lb5', 'lb6', 'lb7', 'lb8', 'lb9', 'lb10'];
   const UPPER = ['larynx', 'pharynx', 'mouth', 'nose', 'naso'];
   const CORDS_Y = 11.9; /* height of the vocal cords in the model */
   const MAX_SPRAYS = 6;
