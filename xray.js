@@ -136,6 +136,18 @@
   /* ---------- the bones (the CT model leaves them out here: they are added below) ---------- */
   const RIBS = Array.from({ length: 12 }, (_, k) => ({ yp: 0.90 - 0.105 * k, ya: k <= 6 ? 0.80 - 0.16 * k : -0.16 - 0.07 * (k - 6), th0: [0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.5, 0.8, 1.1, 1.5, 1.9][k] }));
   const RIB_HALF = 0.022, RIB_MU = 1.3;
+  /* the same ribs for the shaded 3D chest: each one ends in a costal cartilage that rises to the breastbone; the spine runs on below the 12 ribs */
+  const VERT_Y = Array.from({ length: 16 }, (_, n) => 0.945 - 0.105 * n);
+  function ribLists() {
+    const out = [];
+    RIBS.forEach((r, k) => [-1, 1].forEach(sd => {
+      const pts = [], t0 = r.th0 < 0.2 ? 0.1 : r.th0;
+      if (k <= 6) pts.push([sd * 0.075, 0.78 - 0.105 * k, BD * 0.955]);
+      for (let th = t0; th <= 2.93 + 1e-6; th += 0.07) { const t2 = Math.min(th, 2.93); pts.push([sd * Math.sin(t2), ribY(r, t2) + (k <= 6 && t2 < 0.6 ? 0.07 * (1 - t2 / 0.6) : 0), BD * Math.cos(t2)]); }
+      out.push(pts);
+    }));
+    return out;
+  }
   /* height of a rib along its curve: lowest at the breastbone, highest at the spine; the slope is steady when seen from the front */
   const ribY = (r, th) => { const sn = Math.sin(th) / 2; return r.ya + (r.yp - r.ya) * (th < Math.PI / 2 ? sn : 1 - sn); };
   function segD2(px, py, pz, ax, ay, az, bx, by, bz) {
@@ -324,10 +336,18 @@
     let auto = false, drag = null, alive = true, raf = 0, last3 = 0, job = null, drawnYaw = 99, drawnCase = '', viewKey = '', lastSlider = 0, redraw = true;
     const wrap = a => a - TAU * Math.round(a / TAU);
 
-    const c3 = h('canvas', { class: 'lus-3d', tabindex: 0, role: 'img', 'aria-label': 'Interactive 3D chest with the X-ray beam and plate. Drag to turn it.' });
+    const mkCanvas = () => h('canvas', { class: 'lus-3d', tabindex: 0, role: 'img', 'aria-label': 'Interactive 3D chest with the X-ray beam and plate. Drag to turn it.' });
+    let c3 = mkCanvas();
+    /* the shaded WebGL chest (chest3d.js); where WebGL is missing the older flat drawing below is used */
+    let g3 = null;
+    try { g3 = window.Chest3D ? window.Chest3D.create(c3, { ribs: ribLists, vert: VERT_Y, dist: 6.0, organsUp: 0.1 }) : null; } catch (err) { g3 = null; }
+    if (!g3) c3 = mkCanvas();
+    const tubeLab = g3 ? h('span', { class: 'cts-lab', style: 'display:none', 'aria-hidden': 'true' }, x('tube')) : null, plateLab = g3 ? h('span', { class: 'cts-lab', style: 'display:none', 'aria-hidden': 'true' }, x('plate')) : null;
+    const stage = g3 ? h('div', { class: 'cts-stage' }, c3, tubeLab, plateLab) : c3;
+    let bgAt = 0, bgCol = [0.93, 0.95, 0.98], lastSig = '';
     const cs = h('canvas', { class: 'cts-slice', role: 'img', 'aria-label': 'Simulated chest X-ray' });
     const small = document.createElement('canvas'); small.width = NCOL; small.height = NROW;
-    const sctx = small.getContext('2d'), ctx3 = c3.getContext('2d'), ctxS = cs.getContext('2d');
+    const sctx = small.getContext('2d'), ctx3 = g3 ? null : c3.getContext('2d'), ctxS = cs.getContext('2d');
     cs.width = NCOL * 2; cs.height = NROW * 2;
     const img = sctx.createImageData(NCOL, NROW);
     const caseBar = h('div', { class: 'lus-bar' }), quizBar = h('div', { class: 'lus-bar' }), infoBox = h('div', { class: 'lus-find' });
@@ -386,7 +406,7 @@
     main.append(
       h('header', { class: 'page-head' }, h('h1', {}, x('title')), h('p', {}, x('sub')), h('p', { class: 'lus-credit', 'data-notr': true }, LABEL.app + ' · ' + LABEL.name + ', ' + LABEL.role + ' · ' + LABEL.what), h('span', { class: 'tag draft' }, x('draft'))),
       h('div', { class: 'lus-split' },
-        h('section', { class: 'card' }, caseBar, c3, h('p', { class: 'muted small' }, x('hint')), viewBar, h('div', { class: 'row', style: 'align-items:center;gap:8px' }, h('b', { class: 'small' }, x('angle')), angleVal), slider),
+        h('section', { class: 'card' }, caseBar, stage, h('p', { class: 'muted small' }, x('hint')), viewBar, h('div', { class: 'row', style: 'align-items:center;gap:8px' }, h('b', { class: 'small' }, x('angle')), angleVal), slider),
         h('section', { class: 'card' }, viewLine, cs, quizBar, infoBox)));
     /* real X-rays with a free licence (realpics.js); the button shows the matching simulated case */
     if (window.RealPics) main.append(window.RealPics.section('xr', p => {
@@ -490,7 +510,26 @@
       if (scen === 'effusion') return side === 1 && py < M.effLvl(Math.sqrt(px * px + pz * pz * INVB2)) ? [96, 150, 214] : null;
       return M.patch3(scen, side, px, py, pz);
     }
+    /* the shaded WebGL chest: drawn again only when something changed. The X-ray tube sits behind the chest and the plate in front of it, in the direction we look from. */
     function render3() {
+      if (!g3) { render3flat(); return; }
+      fit();
+      const W = c3.width, H = c3.height, hide = state.quiz && !state.picked, light = document.documentElement.dataset.theme === 'light', now = performance.now();
+      if (now - bgAt > 400) { bgAt = now; const mm = /rgba?\(([^)]+)\)/.exec(getComputedStyle(c3).backgroundColor || ''); if (mm) { const p = mm[1].split(',').map(Number); if (p.length >= 3 && p.every(v => v === v)) bgCol = [p[0] / 255, p[1] / 255, p[2] / 255]; } }
+      const sig = [cam.yaw.toFixed(3), cam.pitch.toFixed(3), state.scen, hide, W, H, bgCol.join(), light, g3.version].join('|');
+      if (sig === lastSig) return;
+      lastSig = sig;
+      g3.setCase({ S: M.xScene(state.scen), scen: state.scen, hide, key: state.scen, patch: (side, v) => xpatch(state.scen, side, v[0], v[1], v[2]) });
+      const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), hd = [-sy, 0, cy], rt = [cy, 0, sy], PW = 0.95, PY0 = -0.68, PY1 = 1.08;
+      const tubeP = [hd[0] * -1.55, 0.2, hd[2] * -1.55], corner = (u, y) => [rt[0] * u + hd[0] * PW, y, rt[2] * u + hd[2] * PW];
+      const cs4 = [corner(-1.3, PY0), corner(1.3, PY0), corner(1.3, PY1), corner(-1.3, PY1)], tealC = light ? [0.055, 0.58, 0.53] : [0.37, 0.92, 0.83];
+      const solid = [{ t: 'ball', c: tubeP, r: 0.075, col: [0.98, 0.57, 0.24] }], over = [], fill = [{ t: 'quad', p: cs4, col: tealC }];
+      cs4.forEach((c, i) => { solid.push({ t: 'line', a: tubeP, b: c, r: 0.008, col: tealC, dash: [0.09, 0.08] }); over.push({ t: 'line', a: c, b: cs4[(i + 1) % 4], r: 0.011, col: tealC }); });
+      g3.draw({ yaw: cam.yaw, pitch: cam.pitch, plane: 'ax', lvl: 0, cut: false, see: false, map: [0, 1, 0, 1], bg: bgCol, noSheet: true, dyn: { solid, over, fill, fillA: 0.13 } });
+      const sw = c3.clientWidth, sh = c3.clientHeight, put = (el, q, dx, dy) => { if (!q) { el.style.display = 'none'; return; } const w = el.offsetWidth || 60; el.style.display = ''; el.style.left = Math.max(w / 2, Math.min(sw - w / 2, q.x + dx)).toFixed(1) + 'px'; el.style.top = Math.max(10, Math.min(sh - 10, q.y + dy)).toFixed(1) + 'px'; };
+      put(tubeLab, g3.project(tubeP), 0, -22); put(plateLab, g3.project(cs4[1]), -34, 16);
+    }
+    function render3flat() {
       fit();
       const W = c3.width, H = c3.height, ctx = ctx3, light = document.documentElement.dataset.theme === 'light', s = M.xScene(state.scen), quiz = state.quiz && !state.picked;
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -565,6 +604,6 @@
       else if (!drag && ts > 0) prefetch(7);
     }
     raf = requestAnimationFrame(frame);
-    return () => { alive = false; cancelAnimationFrame(raf); };
+    return () => { alive = false; cancelAnimationFrame(raf); if (g3) g3.dispose(); };
   };
 })();

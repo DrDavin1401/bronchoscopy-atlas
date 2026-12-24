@@ -13,7 +13,9 @@
     sub: ['Turn the chest, slide the cutting plane, and see the CT slice you would get at that level. The pictures are simulations drawn by this app, not real patient scans.', 'បង្វិលទ្រូង រុញប្លង់កាត់ ហើយមើលរូបស្កែន CT នៅកម្រិតនោះ។ រូបភាពជាការក្លែងធ្វើដែលគូរដោយកម្មវិធីនេះ មិនមែនជាការស្កែនអ្នកជំងឺពិតទេ។', 'Tournez le thorax, faites glisser le plan de coupe et voyez la coupe de scanner à ce niveau. Les images sont des simulations dessinées par cette application, pas de vrais scanners.'],
     draft: ['Simulation · draft for review', 'ការក្លែងធ្វើ · សេចក្តីព្រាង ត្រូវពិនិត្យ', 'Simulation · brouillon à relire'],
     case: ['Case', 'ករណី', 'Cas'], random: ['Random case', 'ករណីចៃដន្យ', 'Cas au hasard'],
-    hint: ['Drag the chest to turn it. The teal sheet is the cutting plane. Slide it with the bar below.', 'អូសទ្រូងដើម្បីបង្វិល។ ក្រដាសពណ៌បៃតងខៀវគឺជាប្លង់កាត់។ រុញវាដោយរបារខាងក្រោម។', 'Faites glisser le thorax pour le tourner. La feuille turquoise est le plan de coupe. Déplacez-le avec la barre ci-dessous.'],
+    hint: ['Drag the chest to turn it. The teal sheet is the cutting plane. Slide it with the bar below. "Cut open the chest" takes away the part in front of the plane and shows the CT picture on it. "Slice the organs" cuts the lungs, heart and airways themselves, so you see their cut faces in 3D.', 'អូសទ្រូងដើម្បីបង្វិល។ ក្រដាសពណ៌បៃតងខៀវគឺជាប្លង់កាត់។ រុញវាដោយរបារខាងក្រោម។ «កាត់បើកទ្រូង» ដកផ្នែកនៅមុខប្លង់ចេញ ហើយបង្ហាញរូប CT នៅលើវា។ «កាត់សរីរាង្គ 3D» កាត់សួត បេះដូង និងបំពង់ខ្យល់ផ្ទាល់ ដើម្បីឱ្យអ្នកឃើញផ្ទៃកាត់របស់វាជា 3D។','Faites glisser le thorax pour le tourner. La feuille turquoise est le plan de coupe. Déplacez-le avec la barre ci-dessous. « Ouvrir le thorax » retire la partie devant le plan et montre l\'image de scanner dessus. « Trancher les organes » coupe les poumons, le cœur et les voies aériennes eux-mêmes : on voit leurs faces de coupe en 3D.'],
+    cut: ['Cut open the chest', 'កាត់បើកទ្រូង', 'Ouvrir le thorax'], seeThru: ['See through the lungs', 'មើលឆ្លងសួត', 'Poumons transparents'], sliceOrg: ['Slice the organs', 'កាត់សរីរាង្គ 3D', 'Trancher les organes'], bonesOff: ['Hide the bones', 'លាក់ឆ្អឹង', 'Masquer les os'],
+    note3d: ['The 3D chest is this app\'s own drawing. Its shapes and colours were redrawn after the figures of Gray\'s Basic Anatomy (2nd ed.): a cone-shaped rib cage with cartilage, lungs with apex, lobes, fissures and cardiac notch, the heart with its grooves and coronary arteries, great vessels, windpipe and bronchial tree. It is a schematic teaching model, not a copy of the book and not a patient scan; the CT picture is worked out from a simpler model of the same chest.', 'ទ្រូង 3D គឺជាគំនូររបស់កម្មវិធីនេះផ្ទាល់ ដែលរូបរាង និងពណ៌ត្រូវបានគូរឡើងវិញតាមរូបក្នុង Gray\'s Basic Anatomy (បោះពុម្ពទី 2)៖ ទ្រូងរាងកោណមានឆ្អឹងខ្ចី សួតមានកំពូល ផ្លែ fissure និង cardiac notch បេះដូងមានចង្អូរ និងសរសៃឈាមបេះដូង សរសៃឈាមធំៗ បំពង់ខ្យល់ និងដើមទងសួត។ វាជាគំរូបង្រៀនសាមញ្ញ មិនមែនចម្លងពីសៀវភៅ ហើយមិនមែនជាការស្កែនអ្នកជំងឺទេ។ រូប CT គណនាពីគំរូសាមញ្ញជាងនេះនៃទ្រូងដដែល។', 'Le thorax 3D est un dessin propre à cette application ; ses formes et ses couleurs ont été redessinées d\'après les figures de Gray\'s Basic Anatomy (2e éd.) : cage thoracique conique avec cartilages, poumons avec apex, lobes, scissures et incisure cardiaque, cœur avec ses sillons et ses artères coronaires, gros vaisseaux, trachée et arbre bronchique. C\'est un modèle d\'enseignement schématique, pas une copie du livre ni un scanner de patient ; l\'image de scanner est calculée à partir d\'un modèle plus simple du même thorax.'],
     front: ['Front', 'មុខ', 'Face'], back: ['Back', 'ក្រោយ', 'Dos'], right: ['Right side', 'ខាងស្តាំ', 'Côté droit'], left: ['Left side', 'ខាងឆ្វេង', 'Côté gauche'], auto: ['Auto turn', 'បង្វិលដោយខ្លួនឯង', 'Rotation auto'], turning: ['Turning…', 'កំពុងបង្វិល…', 'Rotation…'],
     plane: ['Cutting plane', 'ប្លង់កាត់', 'Plan de coupe'],
     ax: ['Axial (slices from head to feet)', 'Axial (ផ្នែកកាត់ពីក្បាលទៅជើង)', 'Axial (coupes de la tête aux pieds)'],
@@ -451,10 +453,15 @@
     if (lu > 0) hu = mix(hu, -1000, lu > 1 ? 1 : lu);
     return hu;
   }
+  /* the scanner table: a shallow curved cradle under the patient's back (top surface z at a given x); it touches the back in the middle like a real couch */
+  const tableZ = x => 2.254 - Math.sqrt(9 - x * x);
   function huAt(x, y, z, S, nz, V) {
     TAG = 0;
     const rho = Math.sqrt(x * x + z * z * INVB2);
-    if (rho > 1.2) return -1000;
+    if (rho > 1.2) {
+      if (!S.nb && !S.xr && x > -0.95 && x < 0.95 && z < -0.5) { const zt = tableZ(x); if (z <= zt && z > zt - 0.04) return 120 + nz * 20; }
+      return -1000;
+    }
     if (!S.nb && z < -0.36 && x > -0.32 && x < 0.32) { const hs = spineHU(x, y, z); if (hs > -900) return hs + nz * 24; }
     if (!S.nb && z > 0.535 && z < 0.645 && y > 0.1 && y < 0.84 && Math.abs(x) < (y > 0.7 ? 0.12 : 0.07)) { TAG = 10; return 340 + nz * 50; }
     if (!S.nb && y > 0.78 && y < 0.97) {
@@ -470,10 +477,11 @@
   /* ---------- 3D shapes ---------- */
   const RIB_Y = Array.from({ length: 10 }, (_, k) => 0.78 - 0.135 * k);
   const MESHES = {};
-  function meshFor(side, S) {
-    const key = side + (S.lung ? 'c' : '') + (S.ptx && side === 1 ? 'p' : '') + (S.hx ? 'h' : '') + (S.xk || '');
+  function meshFor(side, S, nu0, nv0) {
+    const nu = nu0 || 28, nv = nv0 || 18; /* a finer grid can be asked for (the shaded 3D chest uses 72 x 54) */
+    const key = side + (S.lung ? 'c' : '') + (S.ptx && side === 1 ? 'p' : '') + (S.hx ? 'h' : '') + (S.xk || '') + (nu0 ? '_' + nu + 'x' + nv : '');
     if (MESHES[key]) return MESHES[key];
-    const P = S.lung || LUNG0, q = side === 1 ? P.R : P.L, nu = 28, nv = 18, verts = [], hcx = HC[0] + (S.hx || 0);
+    const P = S.lung || LUNG0, q = side === 1 ? P.R : P.L, verts = [], hcx = HC[0] + (S.hx || 0);
     for (let j = 0; j <= nv; j++) {
       const v = Math.PI * j / nv, cv = Math.cos(v), sv = Math.sin(v);
       for (let i = 0; i < nu; i++) {
@@ -533,6 +541,7 @@
   let EMPTY = null;
   window.CHESTMODEL = {
     A, BD, SCENS, huAt, ensureVol, xScene, meshFor, heartMesh, patch3, domeY, effLvl, CE, MS, MR, BU, BR, HC, HR, CAPS,
+    SC, obl, HIL, HIL2, PS, CAV, tableZ, LUNG0,
     emptyVol: () => EMPTY || (EMPTY = { VW: new Uint8Array(NX * NY * NZ), LU: new Uint8Array(NX * NY * NZ) }),
     getTree: () => { if (!TREE) makeTree(); return TREE; },
     grid: { VX, VOX0, VOY0, VOZ0, NX, NY, NZ }
@@ -548,16 +557,26 @@
   const LABEL = { name: 'Dr. KHOEURN Davin', role: 'Pulmonologist', app: 'Dr.Share Chest Atlas', what: 'Chest CT' };
 
   views.chestct = main => {
-    const state = { scen: 'normal', plane: 'ax', lvl: { ax: 0.0, co: 0.12, sa: -0.58 }, win: 'lung', labels: false, quiz: false, target: null, picked: null, right: 0, total: 0 };
+    const state = { scen: 'normal', plane: 'ax', lvl: { ax: 0.0, co: 0.12, sa: -0.58 }, win: 'lung', labels: false, quiz: false, target: null, picked: null, right: 0, total: 0, cut: false, org: false, see: false, nob: false };
     const cam = { yaw: 0.45, pitch: 0.32, ty: null, tp: null };
-    let auto = false, drag = null, alive = true, raf = 0, last3 = 0, viewName = '', dirty = 2, fullTimer = 0;
+    let auto = false, drag = null, alive = true, raf = 0, last3 = 0, viewName = '', dirty = 2, fullTimer = 0, texVer = 0, lastSig = '', bgAt = 0, bgCol = [0.93, 0.95, 0.98];
     const wrap = a => a - TAU * Math.round(a / TAU);
     const S = () => SC[state.scen];
 
-    const c3 = h('canvas', { class: 'lus-3d', tabindex: 0, role: 'img', 'aria-label': 'Interactive 3D chest with a cutting plane. Use the slider below to move the plane.' });
+    const mkCanvas = () => h('canvas', { class: 'lus-3d', tabindex: 0, role: 'img', 'aria-label': 'Interactive 3D chest with a cutting plane. Use the slider below to move the plane.' });
+    let c3 = mkCanvas();
+    /* the shaded WebGL chest (chest3d.js); where WebGL is missing the older flat drawing below is used */
+    let g3 = null;
+    try { g3 = window.Chest3D ? window.Chest3D.create(c3) : null; } catch (err) { g3 = null; }
+    if (!g3) c3 = mkCanvas();
     const cs = h('canvas', { class: 'cts-slice', role: 'img', 'aria-label': 'Simulated CT slice' });
     const small = document.createElement('canvas'), sctx = small.getContext('2d');
-    const ctx3 = c3.getContext('2d'), ctxS = cs.getContext('2d');
+    const ctx3 = g3 ? null : c3.getContext('2d'), ctxS = cs.getContext('2d');
+    /* names that can be shown on the 3D chest: [picture tag, a point on that part] */
+    const ANCH = [[26, [-0.62, 0.64, 0.40]], [27, [-0.60, 0.06, 0.40]], [28, [-0.70, -0.20, -0.20]], [29, [0.62, 0.64, 0.40]], [30, [0.68, -0.20, -0.20]], [3, [0.12, 0.02, 0.52]], [4, [0.05, 0.68, -0.05]],
+      [5, [-0.13, 0.45, 0.10]], [6, [0.10, 0.32, 0.22]], [7, [0, 0.88, -0.20]], [10, [0, 0.45, 0.66]], [9, [0, 0.20, -0.80]], [11, [-0.97, 0.468, 0.15]], [12, [-0.50, -0.55, 0.45]], [14, [0.38, -0.60, 0.42]]];
+    const labEls = g3 ? ANCH.map(a => h('span', { class: 'cts-lab', style: 'display:none', 'aria-hidden': 'true' }, L(LBL[a[0]]))) : [];
+    const stage = h('div', { class: 'cts-stage' }, c3, labEls);
     const caseBar = h('div', { class: 'lus-bar' }), viewLabel = h('span', { class: 'muted small' });
     const planeBar = h('div', { class: 'lus-bar' }), presetBar = h('div', { class: 'lus-bar' });
     const winBar = h('div', { class: 'lus-bar' }), infoBox = h('div', { class: 'lus-find' });
@@ -624,7 +643,13 @@
       if (state.quiz) { nextQuiz(); return; }
       let k; do { k = SCENS[Math.floor(Math.random() * SCENS.length)]; } while (k === state.scen); chooseCase(k);
     }
-    function setPlane(p) { state.plane = p; buildPlaneBar(); buildPresets(); updateLevelText(); fitSlice(); mark(false); }
+    /* when the organs are sliced, turn the chest so that the cut face looks at you */
+    function faceCut() {
+      if (!state.org) return;
+      if (state.plane === 'ax') { cam.tp = 0.95; auto = false; syncView(); }
+      else turnTo(state.plane === 'co' ? 0 : Math.PI / 2, 0.22);
+    }
+    function setPlane(p) { state.plane = p; buildPlaneBar(); buildPresets(); updateLevelText(); fitSlice(); faceCut(); mark(false); }
     function setLevel(v) { state.lvl[state.plane] = v; updateLevelText(); mark(false); }
     function refreshAll() { buildCaseBar(); buildPlaneBar(); buildPresets(); buildWinBar(); buildInfo(); updateLevelText(); fitSlice(); mark(false); }
     function syncView() { autoBtn.classList.toggle('on', auto); }
@@ -634,10 +659,21 @@
       h('button', { type: 'button', class: 'chip', onclick: () => turnTo(0) }, x('front')), h('button', { type: 'button', class: 'chip', onclick: () => turnTo(Math.PI) }, x('back')),
       h('button', { type: 'button', class: 'chip', onclick: () => turnTo(Math.PI / 2) }, x('right')), h('button', { type: 'button', class: 'chip', onclick: () => turnTo(-Math.PI / 2) }, x('left')), autoBtn, viewLabel);
 
+    /* "Cut open the chest" (CT picture on the plane) and "Slice the organs" (the organs themselves are cut) exclude each other */
+    const optBtns = {};
+    const optBtn = (k, key, other) => {
+      const b = h('button', { type: 'button', class: 'chip' + (state[key] ? ' on' : ''), 'aria-pressed': state[key] ? 'true' : 'false', onclick: () => {
+        state[key] = !state[key]; if (state[key] && other) state[other] = false; if (key === 'org' && state.org) faceCut();
+        [key, other].forEach(kk => { const bb = kk && optBtns[kk]; if (bb) { bb.classList.toggle('on', !!state[kk]); bb.setAttribute('aria-pressed', state[kk] ? 'true' : 'false'); } });
+      } }, x(k));
+      optBtns[key] = b; return b;
+    };
+    const optBar = g3 ? h('div', { class: 'lus-bar' }, optBtn('cut', 'cut', 'org'), optBtn('sliceOrg', 'org', 'cut'), optBtn('seeThru', 'see'), optBtn('bonesOff', 'nob')) : null;
+
     main.append(
       h('header', { class: 'page-head' }, h('h1', {}, x('title')), h('p', {}, x('sub')), h('p', { class: 'lus-credit', 'data-notr': true }, LABEL.app + ' · ' + LABEL.name + ', ' + LABEL.role + ' · ' + LABEL.what), h('span', { class: 'tag draft' }, x('draft'))),
       h('div', { class: 'lus-split' },
-        h('section', { class: 'card' }, caseBar, c3, h('p', { class: 'muted small' }, x('hint')), viewBar, h('b', { class: 'small' }, x('plane')), planeBar, range, presetBar),
+        h('section', { class: 'card' }, caseBar, stage, h('p', { class: 'muted small' }, x('hint')), viewBar, optBar, h('b', { class: 'small' }, x('plane')), planeBar, range, presetBar, g3 ? h('p', { class: 'muted small' }, x('note3d')) : null),
         h('section', { class: 'card' }, levelLine, lmLine, cs, winBar, infoBox)));
     /* real CT scans with a free licence (realpics.js); the button shows the matching simulated case and plane */
     if (window.RealPics) main.append(window.RealPics.section('ct', p => {
@@ -647,12 +683,18 @@
     }));
 
     /* ---------- the CT picture ---------- */
-    let img = null, tagBuf = null, curGeo = null;
+    let img = null, tagBuf = null, curGeo = null, huBuf = null, huTmp = null;
     function fitSlice() {
       const g = GEO[state.plane]; curGeo = g;
       small.width = g.W; small.height = g.H; cs.width = g.W * 2; cs.height = g.H * 2;
       cs.style.maxWidth = state.plane === 'sa' ? '62%' : '100%';
-      img = sctx.createImageData(g.W, g.H); tagBuf = new Uint8Array(g.W * g.H);
+      img = sctx.createImageData(g.W, g.H); tagBuf = new Uint8Array(g.W * g.H); huBuf = new Float32Array(g.W * g.H); huTmp = new Float32Array(g.W * g.H);
+    }
+    /* the scanner's own softness: every picture point is blended a little with its neighbours (this also turns the pixel noise into the fine grain of a real scan) */
+    function scanBlur(a, t, W, H) {
+      const k0 = 0.2, k1 = 0.6;
+      for (let y = 0; y < H; y++) { const r = y * W; for (let x = 0; x < W; x++) { const l = a[r + (x ? x - 1 : 0)], c = a[r + x], rr = a[r + (x < W - 1 ? x + 1 : x)]; t[r + x] = k0 * l + k1 * c + k0 * rr; } }
+      for (let y = 0; y < H; y++) { const u = (y ? y - 1 : 0) * W, r = y * W, d = (y < H - 1 ? y + 1 : y) * W; for (let x = 0; x < W; x++) a[r + x] = k0 * t[u + x] + k1 * t[r + x] + k0 * t[d + x]; }
     }
     function renderSlice(res) {
       const g = curGeo, s = S(), V = ensureVol(s.vol), W = g.W, H = g.H, pl = state.plane, lv = state.lvl[pl];
@@ -664,11 +706,14 @@
           const u = g.u0 + (px + 0.5) * du, nz = hash3(px, py, key);
           let X, Y, Z;
           if (pl === 'ax') { X = u; Z = v; Y = lv; } else if (pl === 'co') { X = u; Y = v; Z = lv; } else { Z = u; Y = v; X = lv; }
-          const hu = huAt(X, Y, Z, s, nz, V), gv = (hu - lo) * inv, c = gv < 0 ? 0 : gv > 255 ? 255 : gv, tg = TAG;
-          for (let yy = py; yy < py + res && yy < H; yy++) for (let xx = px; xx < px + res && xx < W; xx++) { const i = yy * W + xx, o = i * 4; d[o] = d[o + 1] = d[o + 2] = c; d[o + 3] = 255; tagBuf[i] = tg; }
+          const hu = huAt(X, Y, Z, s, nz, V), tg = TAG;
+          for (let yy = py; yy < py + res && yy < H; yy++) for (let xx = px; xx < px + res && xx < W; xx++) { const i = yy * W + xx; huBuf[i] = hu; tagBuf[i] = tg; }
         }
       }
+      scanBlur(huBuf, huTmp, W, H);
+      for (let i = 0, o = 0, n = W * H; i < n; i++, o += 4) { const gv = (huBuf[i] - lo) * inv, c = gv < 0 ? 0 : gv > 255 ? 255 : gv; d[o] = d[o + 1] = d[o + 2] = c; d[o + 3] = 255; }
       sctx.putImageData(img, 0, 0);
+      if (g3) { g3.texture(small); texVer++; }
       paint();
     }
     function paint() {
@@ -689,6 +734,9 @@
       pill(LABEL.app, W2 - 10, psz * 1.15, 'right', '#5eead4', psz);
       pill(x('sim'), W2 - 10, H2 - 14 * fs, 'right', '#fb923c', 15 * fs);
       pill(LABEL.what + ' · ' + x(pl).split(' (')[0], 10, H2 - 14 * fs, 'left', '#e2e8f0', 14 * fs);
+      /* the small print a scanner puts on its pictures: slice number and window */
+      { const wn = WINDOWS[state.win], sn = x('slice') + ' ' + (1 + Math.round(lvlToPos(pl, state.lvl[pl]) * 99)) + ' / 100', ww = 'W ' + wn[1] + '  L ' + wn[0], y0 = psz * 1.15 + psz * 1.7 + 6 * fs;
+        pill(sn, 10, y0, 'left', '#cbd5e1', 12 * fs); pill(ww, 10, y0 + 19 * fs, 'left', '#cbd5e1', 12 * fs); }
       const ls = Math.min(fs, 1.3), lm = 22 * ls, ly = 48 * ls;
       const letter = (t, px, py) => { ctxS.font = 'bold ' + 24 * ls + 'px system-ui, sans-serif'; ctxS.textAlign = 'center'; ctxS.textBaseline = 'middle'; ctxS.lineWidth = 4; ctxS.strokeStyle = 'rgba(0,0,0,0.8)'; ctxS.strokeText(t, px, py); ctxS.fillStyle = '#fde68a'; ctxS.fillText(t, px, py); };
       if (pl === 'ax') { letter('A', W2 / 2, ly); letter('P', W2 / 2, H2 - ly); letter('R', lm, H2 / 2); letter('L', W2 - lm, H2 / 2); }
@@ -731,7 +779,39 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(200, Math.round(c3.clientWidth * dpr)), hh = Math.round(w * 0.86);
       if (c3.width !== w || c3.height !== hh) { c3.width = w; c3.height = hh; }
     }
+    function updateViewName() {
+      const yw = wrap(cam.yaw); const nm = Math.abs(yw) < 0.5 ? x('front') : Math.abs(yw) > Math.PI - 0.5 ? x('back') : Math.abs(yw - Math.PI / 2) < 0.5 ? x('right') : Math.abs(yw + Math.PI / 2) < 0.5 ? x('left') : x('turning');
+      if (nm !== viewName) { viewName = nm; viewLabel.textContent = '· ' + nm; }
+    }
+    /* the shaded WebGL chest: drawn again only when something changed */
+    function render3gl() {
+      fit();
+      const W = c3.width, H = c3.height, hide = state.quiz && !state.picked, pl = state.plane, lv = state.lvl[pl], g = GEO[pl], now = performance.now();
+      if (now - bgAt > 400) { bgAt = now; const m = /rgba?\(([^)]+)\)/.exec(getComputedStyle(c3).backgroundColor || ''); if (m) { const p = m[1].split(',').map(Number); if (p.length >= 3 && p.every(v => v === v)) bgCol = [p[0] / 255, p[1] / 255, p[2] / 255]; } }
+      const sig = [cam.yaw.toFixed(3), cam.pitch.toFixed(3), pl, lv.toFixed(4), state.cut, state.org, state.see, state.nob, state.scen, hide, W, H, bgCol.join(), texVer, state.labels, state.picked, g3.version].join('|');
+      if (sig === lastSig) return;
+      lastSig = sig;
+      g3.setCase({ S: S(), scen: state.scen, hide });
+      g3.draw({ yaw: cam.yaw, pitch: cam.pitch, plane: pl, lvl: lv, cut: state.cut, organs: state.org, see: state.see, noBones: state.nob, map: [g.u0, g.u1, g.v0, g.v1], bg: bgCol });
+      const show = state.labels && (!state.quiz || state.picked), sw = c3.clientWidth, sh = c3.clientHeight;
+      const items = labEls.map((el, i) => {
+        const q = show ? g3.project(ANCH[i][1]) : null;
+        if (!q || q.cutOff) { el.style.display = 'none'; return null; }
+        el.style.display = ''; el.style.opacity = q.near < -0.05 ? '0.45' : '1';
+        return { el, x: q.x, y: q.y, w: (el.offsetWidth || 50) + 4, h: (el.offsetHeight || 20) + 2 };
+      }).filter(Boolean);
+      for (let it = 0; it < 14; it++) {
+        for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+          const a = items[i], b = items[j], dx = b.x - a.x, dy = b.y - a.y, ox = (a.w + b.w) / 2 - Math.abs(dx), oy = (a.h + b.h) / 2 - Math.abs(dy);
+          if (ox > 0 && oy > 0) { if (oy <= ox) { const mm = oy / 2 + 0.5, sg = dy === 0 ? (i % 2 ? 1 : -1) : Math.sign(dy); a.y -= sg * mm; b.y += sg * mm; } else { const mm = ox / 2 + 0.5, sg = dx === 0 ? 1 : Math.sign(dx); a.x -= sg * mm; b.x += sg * mm; } }
+        }
+        items.forEach(q => { q.x = Math.max(q.w / 2, Math.min(sw - q.w / 2, q.x)); q.y = Math.max(q.h / 2, Math.min(sh - q.h / 2, q.y)); });
+      }
+      items.forEach(q => { q.el.style.left = q.x.toFixed(1) + 'px'; q.el.style.top = q.y.toFixed(1) + 'px'; });
+      updateViewName();
+    }
     function render3(t) {
+      if (g3) { render3gl(); return; }
       fit();
       const W = c3.width, H = c3.height, ctx = ctx3, light = document.documentElement.dataset.theme === 'light', s = S();
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -777,8 +857,7 @@
       else { corners.push(P(lv, -0.7, -0.78), P(lv, -0.7, 0.78), P(lv, 1.05, 0.78), P(lv, 1.05, -0.78)); }
       ctx.beginPath(); corners.forEach((p, i) => { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath();
       ctx.fillStyle = 'rgba(45,212,191,0.2)'; ctx.fill(); ctx.strokeStyle = 'rgba(45,212,191,0.95)'; ctx.lineWidth = Math.max(2, W / 260); ctx.stroke();
-      const yw = wrap(cam.yaw); const nm = Math.abs(yw) < 0.5 ? x('front') : Math.abs(yw) > Math.PI - 0.5 ? x('back') : Math.abs(yw - Math.PI / 2) < 0.5 ? x('right') : Math.abs(yw + Math.PI / 2) < 0.5 ? x('left') : x('turning');
-      if (nm !== viewName) { viewName = nm; viewLabel.textContent = '· ' + nm; }
+      updateViewName();
     }
 
     /* ---------- pointer: drag to turn ---------- */
@@ -804,6 +883,6 @@
       if (dirty) { const res = dirty === 1 ? 2 : 1; dirty = 0; renderSlice(res); }
     }
     raf = requestAnimationFrame(frame);
-    return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(fullTimer); };
+    return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(fullTimer); if (g3) g3.dispose(); };
   };
 })();

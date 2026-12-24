@@ -212,11 +212,12 @@
     ['lungus', 'M12 4v7M12 11c-2-3-6-3-7 1-1 4-1 7 2 8 2 .5 4-1 5-4M12 11c2-3 6-3 7 1 1 4 1 7-2 8-2 .5-4-1-5-4M9 3h6'],
     ['chestct', 'M3 5h18v14H3zM12 8v10M12 11c-2-2-6-2-6 2 0 3 3 4 4 2M12 11c2-2 6-2 6 2 0 3-3 4-4 2'],
     ['chestx', 'M4 3h16v18H4zM12 6v13M8 8c2 0 3 .5 4 2M16 8c-2 0-3 .5-4 2M7 12c2 0 4 .5 5 2M17 12c-2 0-4 .5-5 2M8 16c1.500 0 3 .3 4 1.500M16 16c-1.500 0-3 .3-4 1.500'],
+    ['scope3d', 'M7 3h6v8H7zM10 11v3M10 14c0 5 4 5 8 5M4 21h16M17 5h4v7h-4z'],
     ['report', 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7'],
     ['edit', 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4'],
     ['about', 'M12 12m-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 11v6M12 7h.01']
   ];
-  const MENU = [['', ['home']], ['learn', ['orient', 'patho', 'sim', 'atlas', 'inspect', 'nodes', 'variants', 'ct', 'lungus', 'chestct', 'chestx']], ['practise', ['quiz', 'games', 'library']], ['clinic', ['patient', 'live', 'report']], ['settings', ['account', 'buy', 'admin', 'edit', 'install', 'about']]];
+  const MENU = [['', ['home']], ['learn', ['orient', 'patho', 'sim', 'atlas', 'inspect', 'nodes', 'variants', 'ct', 'lungus', 'chestct', 'chestx', 'scope3d']], ['practise', ['quiz', 'games', 'library']], ['clinic', ['patient', 'live', 'report']], ['settings', ['account', 'buy', 'admin', 'edit', 'install', 'about']]];
   const icon = d => s('svg', { viewBox: '0 0 24 24', class: 'ic', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, s('path', { d }));
   const navIcon = name => icon((NAV.find(n => n[0] === name) || NAV[0])[1]);
 

@@ -545,11 +545,19 @@
     const wrap = a => a - TAU * Math.round(a / TAU);
 
     /* controls and cards */
-    const c3 = h('canvas', { class: 'lus-3d', tabindex: 0, role: 'img', 'aria-label': 'Interactive 3D chest. Use the zone buttons below to choose where to put the probe.' });
+    const mkCanvas = () => h('canvas', { class: 'lus-3d', tabindex: 0, role: 'img', 'aria-label': 'Interactive 3D chest. Use the zone buttons below to choose where to put the probe.' });
+    let c3 = mkCanvas();
+    /* the shaded WebGL chest (chest3d.js, the same real-organ chest as the CT and X-ray pages); where WebGL is missing the older flat drawing below is used */
+    let g3 = null;
+    try { g3 = window.Chest3D && window.CHESTMODEL ? window.Chest3D.create(c3, { dist: 6.0 }) : null; } catch (err) { g3 = null; }
+    if (!g3) c3 = mkCanvas();
+    const zoneEls = g3 ? ZONES.map(z => h('span', { class: 'us-zone', style: 'display:none', 'aria-hidden': 'true' }, String(z.n))) : [];
+    const stage = g3 ? h('div', { class: 'cts-stage' }, c3, zoneEls) : c3;
+    let bgAt = 0, bgCol = [0.93, 0.95, 0.98], lastSig = '';
     const cb = h('canvas', { class: 'lus-us', width: NW * 2, height: NH * 2, role: 'img', 'aria-label': 'Simulated ultrasound picture' });
     const cm = h('canvas', { class: 'lus-m', width: NW * 2, height: 110 * 2, role: 'img', 'aria-label': 'Simulated M-mode picture', style: 'display:none' });
     const mCap = h('p', { class: 'lus-credit', style: 'display:none;font-size:11px', 'data-notr': true }, LABEL.name + ', ' + LABEL.role + ' · ' + LABEL.app + ' · M-mode · SIMULATION');
-    const ctx3 = c3.getContext('2d'), ctxB = cb.getContext('2d'), ctxM = cm.getContext('2d');
+    const ctx3 = g3 ? null : c3.getContext('2d'), ctxB = cb.getContext('2d'), ctxM = cm.getContext('2d');
     const patB = ctxB.createPattern(TILE, 'repeat'), patM = ctxM.createPattern(TILE, 'repeat');
     const caseBar = h('div', { class: 'lus-bar' });
     const viewLabel = h('span', { class: 'muted small' });
@@ -646,7 +654,7 @@
     main.append(
       h('header', { class: 'page-head' }, h('h1', {}, x('title')), h('p', {}, x('sub')), h('p', { class: 'lus-credit', 'data-notr': true }, LABEL.app + ' · ' + LABEL.name + ', ' + LABEL.role + ' · ' + LABEL.what), h('span', { class: 'tag draft' }, x('draft'))),
       h('div', { class: 'lus-split' },
-        h('section', { class: 'card' }, caseBar, c3, h('p', { class: 'muted small' }, x('hint')), viewBar, zoneBox),
+        h('section', { class: 'card' }, caseBar, stage, h('p', { class: 'muted small' }, x('hint')), viewBar, zoneBox),
         h('section', { class: 'card' }, probeLine, modeBar, cb, layerBox, cm, mCap, holdBox, infoBox, h('p', { class: 'source' }, x('disclaimer')))),
       manualSection(),
       h('section', { class: 'lus-real' },
@@ -674,7 +682,44 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(200, Math.round(c3.clientWidth * dpr)), hh = Math.round(w * 0.86);
       if (c3.width !== w || c3.height !== hh) { c3.width = w; c3.height = hh; }
     }
+    /* the shaded WebGL chest: drawn again only when something changed (the pulsing ring on the chosen zone is a CSS animation) */
+    const CMD = window.CHESTMODEL, US_MAP = { normal: 'normal', oedema: 'normal', effusion: 'effusion', pneumonia: 'pneumonia', pneumo: 'pneumothorax', pe: 'normal', atelectasis: 'collapse', ards: 'normal', fibrosis: 'fibrosis', empyema: 'effusion', mass: 'mass', copd: 'copd', pleurathick: 'normal' };
+    function usPatch(scen, side, v) {
+      const px = v[0], py = v[1], pz = v[2];
+      if (scen === 'oedema') return py < 0.2 ? [172, 152, 216] : null;
+      if (scen === 'pe') return side === 1 && py < -0.15 && pz < 0.1 ? [140, 70, 160] : null;
+      if (scen === 'ards') return pz < 0.1 && py < 0.65 ? [200, 96, 120] : null;
+      if (scen === 'empyema') return CMD.patch3('effusion', side, px, py, pz) ? [214, 170, 84] : null;
+      if (scen === 'pleurathick') return side === 1 && py < -0.1 && pz < 0.1 ? [196, 182, 168] : null;
+      return CMD.patch3(US_MAP[scen] || 'normal', side, px, py, pz);
+    }
     function render3(t) {
+      if (!g3) { render3flat(t); return; }
+      fit();
+      const W = c3.width, H = c3.height, light = document.documentElement.dataset.theme === 'light', now = performance.now(), quiz = state.quiz;
+      if (now - bgAt > 400) { bgAt = now; const mm = /rgba?\(([^)]+)\)/.exec(getComputedStyle(c3).backgroundColor || ''); if (mm) { const p = mm[1].split(',').map(Number); if (p.length >= 3 && p.every(v => v === v)) bgCol = [p[0] / 255, p[1] / 255, p[2] / 255]; } }
+      const sig = [cam.yaw.toFixed(3), cam.pitch.toFixed(3), state.scen, quiz, state.zone, W, H, bgCol.join(), light, g3.version].join('|');
+      if (sig === lastSig) return;
+      lastSig = sig;
+      const mapped = quiz ? 'normal' : US_MAP[state.scen] || 'normal';
+      g3.setCase({ S: CMD.SC[mapped] || CMD.SC.normal, scen: mapped, hide: quiz, key: (quiz ? 'q' : '') + state.scen, patch: (side, v) => usPatch(state.scen, side, v) });
+      const zsel = curZone(), nrmv = z => [z.nrm[0], 0, z.nrm[2]], contact = z => { const t = g3.taper(z.p); return [t[0] + z.nrm[0] * 0.05, t[1], t[2] + z.nrm[2] * 0.05]; }, dyn = { solid: [] };
+      { const c0 = contact(zsel), n = nrmv(zsel), a = (k) => [c0[0] + n[0] * k, c0[1], c0[2] + n[2] * k];
+        dyn.solid.push({ t: 'tube', pts: [a(0.01), a(0.1)], r: 0.062, col: [0.13, 0.17, 0.24], mat: 6, sides: 14 }, { t: 'tube', pts: [a(0.1), a(0.2), a(0.58)], r: 0.045, r1: 0.04, col: [0.56, 0.63, 0.73], mat: 6, sides: 14 }); }
+      g3.draw({ yaw: cam.yaw, pitch: cam.pitch, plane: 'ax', lvl: 0, cut: false, see: false, map: [0, 1, 0, 1], bg: bgCol, noSheet: true, dyn });
+      const cd = g3.camDir() || [0, 0, 1], sw = c3.clientWidth, sh = c3.clientHeight, kk = c3.clientWidth ? c3.width / c3.clientWidth : 1;
+      hits = [];
+      ZONES.forEach((z, i) => {
+        const el = zoneEls[i], q = g3.project(contact(z)), sel = z.id === state.zone, facing = z.nrm[0] * cd[0] + z.nrm[2] * cd[2] > 0.08;
+        if (!q || (!facing && !sel)) { el.style.display = 'none'; return; }
+        el.style.display = ''; el.classList.toggle('sel', sel); el.classList.toggle('back', !facing);
+        el.style.left = Math.max(12, Math.min(sw - 12, q.x)).toFixed(1) + 'px'; el.style.top = Math.max(12, Math.min(sh - 12, q.y)).toFixed(1) + 'px';
+        if (facing) hits.push({ id: z.id, x: q.x * kk, y: q.y * kk, r: 13 * kk });
+      });
+      const yw = wrap(cam.yaw); const nm = Math.abs(yw) < 0.5 ? x('front') : Math.abs(yw) > Math.PI - 0.5 ? x('back') : Math.abs(yw - Math.PI / 2) < 0.5 ? x('right') : Math.abs(yw + Math.PI / 2) < 0.5 ? x('left') : x('turning');
+      if (nm !== viewName) { viewName = nm; viewLabel.textContent = '· ' + nm; }
+    }
+    function render3flat(t) {
       fit();
       const W = c3.width, H = c3.height, ctx = ctx3, light = document.documentElement.dataset.theme === 'light';
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -795,6 +840,6 @@
       if (state.mode === 'm' && ts - lastM > 33) { lastM = ts; stepM(ctxM, curPat(), t, mState); }
     }
     raf = requestAnimationFrame(frame);
-    return () => { alive = false; cancelAnimationFrame(raf); };
+    return () => { alive = false; cancelAnimationFrame(raf); if (g3) g3.dispose(); };
   };
 })();
