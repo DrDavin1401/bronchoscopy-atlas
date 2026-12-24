@@ -498,6 +498,60 @@
     return () => { if (sim) sim.close(); };
   };
 
+  /* ---------- lungs on the chest wall: own drawing; anatomy checked against Gray's Basic Anatomy, 2nd ed. (Thorax, surface anatomy) ---------- */
+  function lungPictures() {
+    const f = n => Math.round(n * 10) / 10;
+    /* ribs in the front view run from the sternum (x 120) out to the side (x 38); rib(k, x) is the height of rib k at x */
+    const rib = (k, x) => { const a = 92 + 16 * (k - 4); for (let i = 0; i <= 80; i++) { const t = i / 80, u = 1 - t; if (u * u * 120 + 2 * u * t * 80 + t * t * 38 <= x) return u * u * a + 2 * u * t * (a + 4) + t * t * (a + 30); } return a + 30; };
+    const quad = (p0, c, p1, n) => { const o = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; o.push([u * u * p0[0] + 2 * u * t * c[0] + t * t * p1[0], u * u * p0[1] + 2 * u * t * c[1] + t * t * p1[1]]); } return o; };
+    const line = pts => 'M' + pts.map(p => f(p[0]) + ' ' + f(p[1])).join(' L');
+    const poly = (pts, cls) => s('polygon', { points: pts.map(p => f(p[0]) + ',' + f(p[1])).join(' '), class: cls });
+    const mir = pts => pts.map(p => [240 - p[0], p[1]]);
+    const word = (x, y, txt, cls) => s('text', { x, y, class: cls || 'sm', 'text-anchor': 'middle' }, txt);
+    const BODY = 'M78 16 Q120 4 162 16 L196 36 Q214 52 212 100 L208 246 L32 246 L28 100 Q26 52 44 36 Z';
+    /* one lung: a clipped colour fill (lower lobe underneath, upper and middle lobes on top), the fissures and the outline */
+    const lung = (id, d, upper, middle, fissures) => s('g', {},
+      s('clipPath', { id }, s('path', { d })),
+      s('g', { 'clip-path': 'url(#' + id + ')' }, s('rect', { x: 0, y: 0, width: 240, height: 250, class: 'low' }), poly(upper, 'up'), middle ? poly(middle, 'mid') : null,
+        ...fissures.map(p => s('path', { d: line(p), class: 'fis' }))),
+      s('path', { d, class: 'lung' }));
+
+    /* front view: patient's right lung on the viewer's left */
+    const H = quad([118, rib(4, 118)], [84, rib(4, 84) + 2], [50, rib(5, 50)], 8), jy = rib(5, 50);
+    const OB = quad([50, jy], [66, rib(6, 66) + 2], [84, rib(6, 84) + 2], 4);
+    const RF = 'M118 52 Q112 36 96 34 Q74 38 62 66 Q50 104 46 146 Q44 166 46 184 Q60 142 82 134 Q100 128 118 124 Z';
+    const LF = 'M122 52 Q128 36 144 34 Q166 38 178 66 Q190 104 194 146 Q196 166 194 184 Q180 142 158 134 Q142 130 128 126 Q154 122 152 106 Q150 92 122 90 Z';
+    const rUp = [[20, 0], [130, 0], [130, H[0][1]], ...H, [20, jy]];
+    const rMid = [...H, ...OB.slice(1), [130, 126], [130, H[0][1]]];
+    const lOB = mir(OB);
+    const lUp = [[110, 0], [220, 0], [220, jy], ...lOB, [110, 140]];
+    const ribsF = [4, 6, 8, 10].map(k => { const a = 92 + 16 * (k - 4); return [s('path', { d: 'M120 ' + a + ' Q80 ' + (a + 4) + ' 38 ' + (a + 30), class: 'rib' }), s('path', { d: 'M120 ' + a + ' Q160 ' + (a + 4) + ' 202 ' + (a + 30), class: 'rib' }), word(26, a + 33, ['', '', '', 'IV', '', 'VI', '', 'VIII', '', 'X'][k - 1])]; });
+    /* the pleural cavity: hugs the lung at the top and side and reaches lower at the bottom (rib VIII, rib X) */
+    const plR = 'M118 52 Q112 33 96 31 Q71 35 59 66 Q47 104 43 146 Q41 176 46 213 Q62 188 82 165 Q100 146 118 125 Z';
+    const plL = 'M122 52 Q128 33 144 31 Q169 35 181 66 Q193 104 197 146 Q199 176 194 213 Q178 188 158 165 Q140 146 122 125 Q150 112 152 106 Q150 92 122 90 Z';
+    const front = s('svg', { viewBox: '0 0 240 250', class: 'lw-svg', role: 'img', 'aria-label': 'Front view of the chest with the lobes, fissures and pleural edge of both lungs' },
+      s('path', { d: BODY, class: 'body' }), ...ribsF.flat(),
+      lung('lwA', RF, rUp, rMid, [H, OB]), lung('lwB', LF, lUp, null, [lOB]),
+      s('path', { d: plR, class: 'pl' }), s('path', { d: plL, class: 'pl' }), word(34, 26, 'R', 'big'), word(206, 26, 'L', 'big'));
+
+    /* back view: patient's left lung on the viewer's left; the right lung is the same drawing turned over */
+    const LB = 'M114 52 Q110 30 92 32 Q70 40 60 70 Q48 110 50 150 Q52 176 74 184 Q96 190 114 190 Z';
+    const BP = 'M114 48 Q108 26 90 28 Q64 36 54 66 Q41 110 43 150 Q41 190 46 208 Q74 228 114 230 Z';
+    const OBK = quad([114, 70], [84, 80], [52, 138], 8);
+    const bUp = [[30, 0], [130, 0], [130, 70], ...OBK, [30, 138]];
+    const ribsB = [[5, 90], [6, 108], [8, 144], [10, 180]].map(([k, y]) => [s('path', { d: 'M114 ' + y + ' Q76 ' + (y + 6) + ' 42 ' + (y + 38), class: 'rib' }), s('path', { d: 'M126 ' + y + ' Q164 ' + (y + 6) + ' 198 ' + (y + 38), class: 'rib' }), word(28, y + 41, ['', '', '', '', 'V', 'VI', '', 'VIII', '', 'X'][k - 1])]);
+    const levels = [['T4', 70], ['T10', 190], ['T12', 230]].map(([n, y]) => [s('path', { d: 'M34 ' + y + ' L206 ' + y, class: 'lev' }), word(224, y + 3, n)]);
+    const back = s('svg', { viewBox: '0 0 240 250', class: 'lw-svg', role: 'img', 'aria-label': 'Back view of the chest with the lobes, the oblique fissures and the pleural edge of both lungs' },
+      s('path', { d: BODY, class: 'body' }), ...levels.flat(), ...ribsB.flat(),
+      lung('lwC', LB, bUp, null, [OBK]),
+      s('g', { transform: 'translate(240 0) scale(-1 1)' }, lung('lwD', LB, bUp, null, [OBK]), s('path', { d: BP, class: 'pl' })),
+      s('path', { d: BP, class: 'pl' }), word(34, 26, 'L', 'big'), word(206, 26, 'R', 'big'));
+    return h('div', { class: 'lw-pair' },
+      h('figure', { class: 'lw-fig' }, front, h('figcaption', { class: 'muted small' }, 'Front view')),
+      h('figure', { class: 'lw-fig' }, back, h('figcaption', { class: 'muted small' }, 'Back view')));
+  }
+  const grayCredit = () => h('p', { class: 'source' }, 'Own drawing and wording. Anatomy checked against Gray\'s Basic Anatomy, 2nd edition (Elsevier, 2018). No pictures or text were copied.');
+
   /* ---------- orientation rules (own summary; credit to LITFL at the bottom) ---------- */
   views.orient = main => {
     const list = (tag, items) => h(tag, {}, items.map(x => h('li', {}, x)));
@@ -586,6 +640,38 @@
           'The aortopulmonary window lies between the aortic arch and the left pulmonary artery. It holds stations 5 and 6.',
           'The left pulmonary artery passes above the left main bronchus. The right pulmonary artery lies in front of the right main bronchus.']),
         h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/nodes' }, t('nodes')))),
+      h('div', { class: 'card' }, h('h2', {}, 'Lungs on the chest wall'),
+        h('p', {}, 'Where the lobes, fissures and pleura lie under the skin. It tells you which lobe is under your stethoscope and where a fissure runs on a chest film.'),
+        lungPictures(),
+        h('ul', { class: 'lw-key' }, [['up', 'Upper lobe'], ['mid', 'Middle lobe (right lung only)'], ['low', 'Lower lobe'], ['fis', 'Fissure'], ['pl', 'Edge of the pleural cavity']].map(([c, n]) => h('li', {}, h('span', { class: 'lw-dot ' + c }), n))),
+        h('p', { class: 'muted small' }, 'Simplified drawing, not to scale.'),
+        list('ul', [
+          'The horizontal fissure (right lung only) follows rib IV and its cartilage to the sternum.',
+          'The oblique fissures follow rib VI in front. Behind, they start level with the spine of T4 and reach rib VI at the side.',
+          'In quiet breathing the lower edge of the lung crosses rib VI at the mid-clavicular line and rib VIII at the mid-axillary line, and reaches T10 at the back.',
+          'The pleural cavity reaches lower: rib VIII, rib X and T12. The gap between the lung edge and the pleural edge is the costodiaphragmatic recess.',
+          'The left lung has no middle lobe and no horizontal fissure. The notch for the heart and the lingula lie in front.',
+          'The middle lobe lies against the front and side of the lower right chest and cannot be seen from behind.']),
+        grayCredit()),
+      h('div', { class: 'card' }, h('h2', {}, 'Lung root and hilum'),
+        h('p', {}, 'The root is the short stalk that ties each lung to the mediastinum. The hilum is the part of the lung surface where the root enters.'),
+        facts([
+          ['What the root holds', 'One pulmonary artery, two pulmonary veins, the main bronchus, bronchial vessels, nerves and lymph channels.'],
+          ['Top to bottom at the hilum', 'The artery is highest, the veins are lowest and the bronchus lies a little behind.'],
+          ['Nerves', 'The vagus nerve passes behind the root and the phrenic nerve in front of it.'],
+          ['Upper lobe bronchus', 'On the right it leaves the main bronchus inside the root, above the pulmonary artery. On the left it divides inside the lung.'],
+          ['Pulmonary ligament', 'A thin fold of pleura that hangs down from the root, between the hilum and the mediastinum.']]),
+        grayCredit()),
+      h('div', { class: 'card' }, h('h2', {}, 'Segment numbers (S I to S X)'),
+        h('p', {}, 'A bronchopulmonary segment is the part of lung supplied by one segmental bronchus and its pulmonary artery branch. It is the smallest part of lung that can be removed without disturbing the rest. Each lung has ten, and some fuse on the left.'),
+        facts([
+          ['Right upper lobe', 'Apical S I (RB1), posterior S II (RB2), anterior S III (RB3).'],
+          ['Right middle lobe', 'Lateral S IV (RB4), medial S V (RB5).'],
+          ['Right lower lobe', 'Superior S VI (RB6), medial basal S VII (RB7), anterior basal S VIII (RB8), lateral basal S IX (RB9), posterior basal S X (RB10).'],
+          ['Left upper lobe', 'Apicoposterior S I + II (LB1+2), anterior S III (LB3), superior lingular S IV (LB4), inferior lingular S V (LB5).'],
+          ['Left lower lobe', 'Superior S VI (LB6), medial basal S VII with anterior basal S VIII (LB7+8), lateral basal S IX (LB9), posterior basal S X (LB10).']]),
+        h('p', { class: 'muted small' }, 'Where books differ: Gray\'s Basic Anatomy draws the left medial basal (S VII) and anterior basal (S VIII) segments separately. The atlas shows them as one anteromedial basal opening, LB7+8, as many bronchoscopy sources do. Everything else matches.'),
+        grayCredit()),
       h('div', { class: 'card warn' }, h('h2', {}, 'If you are lost'), list('ol', [
         'Stop. Do not push the scope further.',
         'Go back to the main carina if you need to.',
@@ -614,7 +700,9 @@
       h('div', { class: 'card' }, h('h3', {}, 'Further reading'),
         h('p', { 'data-notr': true }, 'Nickson C. Anatomy for bronchoscopy. LITFL (Life in the Fast Lane), Critical Care Compendium, 10 July 2026.'),
         h('p', { class: 'muted small' }, 'These notes are short summaries written for this app. They do not include the article\'s text or pictures. The article is published by LITFL under a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 licence.'),
-        h('div', { class: 'row' }, h('a', { class: 'btn accent', href: 'https://litfl.com/bronchoscopic-anatomy/', target: '_blank', rel: 'noopener' }, 'Open the article on LITFL'))));
+        h('div', { class: 'row' }, h('a', { class: 'btn accent', href: 'https://litfl.com/bronchoscopic-anatomy/', target: '_blank', rel: 'noopener' }, 'Open the article on LITFL')),
+        h('p', { 'data-notr': true }, 'Gray\'s Basic Anatomy, 2nd edition. Elsevier, 2018.'),
+        h('p', { class: 'muted small' }, 'Used as a reference to check the lung, pleura, root, trachea and segment facts and drawings above. The book is under copyright, so none of its pictures or text are used here.')));
   };
 
   /* ---------- help ---------- */
