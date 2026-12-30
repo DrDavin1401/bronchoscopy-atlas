@@ -277,6 +277,29 @@
     return big;
   }
   const TILE = makeTile();
+  /* the grain of a real ultrasound picture: speckles a little wider than they are deep */
+  const GRAIN = (() => {
+    const small = document.createElement('canvas'); small.width = 150; small.height = 220;
+    const sc = small.getContext('2d'), id = sc.createImageData(150, 220);
+    for (let i = 0; i < id.data.length; i += 4) { const v = 105 + Math.pow(Math.random(), 0.75) * 150; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+    sc.putImageData(id, 0, 0);
+    const big = document.createElement('canvas'); big.width = 720; big.height = 600;
+    const bc = big.getContext('2d'); bc.imageSmoothingEnabled = true; bc.drawImage(small, 0, 0, 720, 600);
+    return big;
+  })();
+  /* the chest wall over the ribs, drawn once: skin, fat with thin strands, two fascia lines and striped muscle */
+  const WALL = (() => {
+    const c = document.createElement('canvas'); c.width = 720; c.height = 176;
+    const g = c.getContext('2d'); g.scale(2, 2);
+    let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = '#2a2a2a'; g.fillRect(0, 0, 360, 88);
+    g.fillStyle = '#8e8e8e'; g.fillRect(0, 22, 360, 6); g.fillStyle = '#dcdcdc'; g.fillRect(0, 23, 360, 1.8);
+    g.fillStyle = '#1e1e1e'; g.fillRect(0, 28, 360, 17);
+    for (let i = 0; i < 70; i++) { const xx = r() * 380 - 20, yy = 30 + r() * 13, w = 12 + r() * 40; g.strokeStyle = 'rgba(215,215,215,' + (0.14 + r() * 0.3) + ')'; g.lineWidth = 0.7 + r(); g.beginPath(); g.moveTo(xx, yy); g.quadraticCurveTo(xx + w / 2, yy + (r() - 0.5) * 8, xx + w, yy + (r() - 0.5) * 4); g.stroke(); }
+    for (let i = 0; i < 520; i++) { const xx = r() * 380 - 20, yy = 49 + r() * 38, w = 5 + r() * 17; g.strokeStyle = 'rgba(200,200,200,' + (0.10 + r() * 0.32) + ')'; g.lineWidth = 0.6 + r() * 0.9; g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx + w, yy - w * 0.11 + (r() - 0.5) * 2); g.stroke(); }
+    [46, 67].forEach((y0, k) => { [[4, 0.16], [1.6, 0.62]].forEach(([w, a]) => { g.strokeStyle = 'rgba(255,255,255,' + a + ')'; g.lineWidth = w; g.beginPath(); for (let xx = 0; xx <= 360; xx += 10) { const yv = y0 + Math.sin(xx * 0.031 + k * 2.3) * 2.2 + Math.sin(xx * 0.11 + k) * 0.8; if (xx) g.lineTo(xx, yv); else g.moveTo(xx, yv); } g.stroke(); }); });
+    return c;
+  })();
   function speckle(ctx, pat, x0, y0, w, hh, alpha, ox, oy) {
     ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, hh); ctx.clip();
     ctx.globalAlpha = alpha; ctx.translate(ox, oy); ctx.fillStyle = pat; ctx.fillRect(x0 - ox, y0 - oy, w, hh);
@@ -291,8 +314,12 @@
   const JAG = Array.from({ length: 22 }, (_, i) => Math.sin(i * 12.9898) * 7 + Math.cos(i * 4.1) * 5);
   function drawBelow(ctx, pat, t, pt) {
     const P = PY, jit = () => Math.random() * 270;
-    speckle(ctx, pt, 0, P, NW, NH - P, 0.05, 7, 99);
-    const aLine = (yy, a) => { ctx.fillStyle = 'rgba(255,255,255,' + a + ')'; ctx.fillRect(0, yy - 1, NW, 2.4); };
+    /* under air the screen is not black: it is filled with grey noise that fades with depth */
+    if (pat !== 'effusion' && pat !== 'complex') {
+      const bg = ctx.createLinearGradient(0, P, 0, NH); bg.addColorStop(0, '#565656'); bg.addColorStop(0.45, '#333333'); bg.addColorStop(1, '#1a1a1a');
+      ctx.fillStyle = bg; ctx.fillRect(0, P, NW, NH - P); speckle(ctx, pt, 0, P, NW, NH - P, 0.14, 7, 99);
+    }
+    const aLine = (yy, a) => { const g = ctx.createLinearGradient(0, yy - 6, 0, yy + 6); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,' + Math.min(1, a * 1.25) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, yy - 6, NW, 12); };
     if (pat === 'normal' || pat === 'pneumo' || pat === 'lungpoint' || pat === 'infarct' || pat === 'bulla') { aLine(P * 2, 0.5); aLine(P * 3, 0.26); }
     else if (pat === 'mass') {
       /* a solid, lobed lesion against the pleura: grey with darker patches, uneven edge, no bronchograms */
@@ -391,29 +418,31 @@
     ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.globalAlpha = 1;
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, NW, NH);
     /* chest wall */
-    ctx.fillStyle = '#1c1c1c'; ctx.fillRect(0, 0, NW, P); speckle(ctx, pt, 0, 0, NW, P, 0.7, 31, 17);
-    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(0, 2, NW, 2);
-    ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.4;
-    [20, 36, 52, 69].forEach((yy, k) => { ctx.beginPath(); for (let xx = 0; xx <= NW; xx += 12) { const yv = yy + Math.sin(xx * 0.035 + k * 1.7) * 1.8; if (xx) ctx.lineTo(xx, yv); else ctx.moveTo(xx, yv); } ctx.stroke(); });
+    ctx.drawImage(WALL, 0, 0, NW, P);
     drawBelow(ctx, pat, t, pt);
-    /* ribs: bright top, dark shadow below */
+    /* ribs: only the curved front surface shines; behind it the sound is lost (shadow) */
     RIBX.forEach(cx => {
-      const g = ctx.createLinearGradient(0, P, 0, NH); g.addColorStop(0, 'rgba(0,0,0,0.9)'); g.addColorStop(1, 'rgba(0,0,0,0.98)');
-      ctx.fillStyle = g; ctx.fillRect(cx - RIBW + 2, P - 6, 2 * RIBW - 4, NH - P + 6);
-      const rg = ctx.createLinearGradient(0, P - 22, 0, P); rg.addColorStop(0, '#f4f4f4'); rg.addColorStop(1, '#8a8a8a');
-      ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(cx, P - 11, RIBW, 11, 0, 0, TAU); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, P - 11, RIBW, 11, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+      const sh = ctx.createLinearGradient(cx - RIBW - 7, 0, cx + RIBW + 7, 0);
+      sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(0.2, 'rgba(0,0,0,0.9)'); sh.addColorStop(0.8, 'rgba(0,0,0,0.9)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sh; ctx.beginPath(); ctx.moveTo(cx - RIBW - 1, P - 8); ctx.quadraticCurveTo(cx, P - 32, cx + RIBW + 1, P - 8); ctx.lineTo(cx + RIBW + 8, NH); ctx.lineTo(cx - RIBW - 8, NH); ctx.closePath(); ctx.fill();
+      ctx.lineCap = 'round';
+      [[9, 0.14], [5, 0.42], [2.4, 0.95]].forEach(([w, a]) => { ctx.strokeStyle = 'rgba(255,255,255,' + a + ')'; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(cx - RIBW + 1, P - 10); ctx.quadraticCurveTo(cx, P - 32, cx + RIBW - 1, P - 10); ctx.stroke(); });
+      ctx.lineCap = 'butt';
     });
     /* pleural line, and the shimmer of lung sliding where there is sliding */
     if (pat === 'ards') raggedPleura(ctx, x0, x1, P, [[136, 148], [218, 228]]);
     else if (pat === 'fibrosis') raggedPleura(ctx, x0, x1, P, [[170, 176]]);
-    else { ctx.fillStyle = 'rgba(255,255,255,0.93)'; ctx.fillRect(x0, P - 1.5, x1 - x0, 3); }
+    else { [[11, 0.10], [6, 0.30], [2.8, 0.97]].forEach(([w, a]) => { ctx.fillStyle = 'rgba(255,255,255,' + a + ')'; ctx.fillRect(x0, P - w / 2, x1 - x0, w); }); }
     const from = pat === 'normal' || pat === 'blines3' || pat === 'blines8' || pat === 'infarct' ? x0 : pat === 'lungpoint' ? 190 : pat === 'bulla' ? 242 : null;
     if (from !== null) {
       speckle(ctx, pt, from, P - 2, x1 - from, 14, 0.5, jit(), jit());
       for (let i = 0; i < 26; i++) { const sp = 18 + (i % 4) * 9, xx = from + ((i * 41 + t * sp) % (x1 - from)); ctx.fillStyle = 'rgba(255,255,255,' + (0.5 + 0.4 * ((i % 3) / 2)) + ')'; ctx.fillRect(xx, P - 2 + (i % 3), 7, 2.4); }
     }
     if (pat === 'lungpoint' && mark) { ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.moveTo(190, P - 8); ctx.lineTo(184, P - 20); ctx.lineTo(196, P - 20); ctx.closePath(); ctx.fill(); }
+    /* the grain over the whole picture, and less signal the deeper it goes */
+    ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(GRAIN, 0, 0, NW, NH);
+    ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.05; ctx.drawImage(GRAIN, -5, -3, NW + 10, NH + 6); ctx.restore();
+    const far = ctx.createLinearGradient(0, P + 40, 0, NH); far.addColorStop(0, 'rgba(0,0,0,0)'); far.addColorStop(1, 'rgba(0,0,0,0.3)'); ctx.fillStyle = far; ctx.fillRect(0, P + 40, NW, NH - P - 40);
     /* depth ticks and the probe marker */
     ctx.fillStyle = 'rgba(255,255,255,0.5)'; for (let yy = 40; yy < NH - 20; yy += 40) ctx.fillRect(NW - 8, yy, 6, 1.2);
     ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(10, 34, 3.5, 0, TAU); ctx.fill();
@@ -428,7 +457,7 @@
     ctx.textAlign = 'left';
     if (LAYERS) { /* numbered structures, as in the manual's eFAST picture; the names are in the list under the picture */
       const badge = (n, bx, by) => { ctx.fillStyle = '#14b8a6'; ctx.beginPath(); ctx.arc(bx, by, 8, 0, TAU); ctx.fill(); ctx.fillStyle = '#04201c'; ctx.font = 'bold 10px system-ui, Segoe UI, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(n), bx, by + 0.5); };
-      badge(1, 22, 29); badge(2, 22, 47); badge(3, 180, 76); badge(4, RIBX[0], P - 11); badge(5, 180, P + 13); badge(6, 180, 170); badge(7, RIBX[0], P + 54);
+      badge(1, 22, 37); badge(2, 22, 57); badge(3, 180, 76); badge(4, RIBX[0], P - 11); badge(5, 180, P + 13); badge(6, 180, 170); badge(7, RIBX[0], P + 54);
       ctx.textAlign = 'left';
     }
   }
@@ -442,7 +471,7 @@
     if (st.streak <= 0 && streakP && Math.random() < streakP) st.streak = 1 + Math.floor(Math.random() * 2);
     for (let y = 0; y < H; y++) {
       let v;
-      if (y < PM - 1) v = wallRow(y);
+      if (y < PM - 1) v = wallRow(y) + (Math.random() - 0.5) * 26;
       else if (y < PM + 2) v = 235;
       else if (pat === 'effusion' || pat === 'complex') { const ys = 46 + 7 * Math.sin(t * 2.2); v = Math.abs(y - ys) < 2 ? 210 : y > 88 && y < 92 ? 220 : y >= 92 ? 40 + Math.random() * 40 : (pat === 'complex' ? 5 + Math.random() * 45 : 5); }
       else if (pat === 'consolidation' || pat === 'atelectasis' || pat === 'mass') v = 55 + Math.random() * 55 * (1 - (y - PM) / 160);

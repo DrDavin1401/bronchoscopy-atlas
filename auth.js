@@ -105,6 +105,30 @@
       write(localStorage, TEAM, list);
     },
     removeMember(name) { write(localStorage, TEAM, Auth.team().filter(x => x.name !== name)); },
+    /* change a member's username, role or password; an empty password keeps the old one */
+    async editMember(oldName, next) {
+      const list = Auth.team(), i = list.findIndex(x => x.name === oldName);
+      if (i < 0) throw new Error('That member is not in the list any more.');
+      const name = String(next.name || '').trim(), pass = next.pass || '';
+      if (name.length < 3 || name.length > 40) throw new Error('The username needs 3 to 40 characters.');
+      if (/[\u0000-\u001f\u007f]/.test(name)) throw new Error('The username has a character that is not allowed.');
+      if (list.some((x, k) => k !== i && x.name.toLowerCase() === name.toLowerCase())) throw new Error('"' + name + '" is already a member.');
+      if (pass && pass.length < 8) throw new Error('The password needs at least 8 characters.');
+      const u = { name, role: next.role === 'admin' ? 'admin' : 'premium', salt: list[i].salt, bits: list[i].bits };
+      if (pass) { const salt = random(16); u.salt = b64(salt); u.bits = b64(await derive(pass, salt)); }
+      list[i] = u;
+      if (!write(localStorage, TEAM, list)) throw new Error('This browser could not save the list.');
+      return u;
+    },
+    /* put a saved member list (a private file) back into this browser; names in the file replace the same names here */
+    loadTeam(json) {
+      let file; try { file = JSON.parse(json); } catch (e) { file = null; }
+      if (!Array.isArray(file) || !file.length || !file.every(u => u && typeof u.name === 'string' && typeof u.salt === 'string' && typeof u.bits === 'string')) throw new Error('That file is not a member list.');
+      const taken = new Set(file.map(u => u.name.toLowerCase()));
+      const list = Auth.team().filter(x => !taken.has(x.name.toLowerCase())).concat(file.map(u => ({ name: u.name, role: u.role === 'admin' ? 'admin' : 'premium', salt: u.salt, bits: u.bits })));
+      if (!write(localStorage, TEAM, list)) throw new Error('This browser could not save the list.');
+      return list.length;
+    },
 
     /* ---------- buying: the buyer makes a request code, the admin adds it after payment ----------
        The code holds the username, a random salt and the key made from the password (never the password itself).

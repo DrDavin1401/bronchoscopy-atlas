@@ -464,13 +464,48 @@
         field('How many people (1 to 100)', count), field('Start of the username (a number is added: audience01, audience02…)', prefix), field('Website address for the message', address),
         makeBtn, makeMsg));
 
+      /* one member: name and role, with Edit (name, password, role) and Remove */
+      const memberRow = u => {
+        const row = h('div', { class: 'entry member' }, h('span', { 'data-notr': true }, u.name + ' · ' + (u.role === 'admin' ? 'Administrator' : 'Premium member')),
+          h('span', { class: 'row' }, h('button', { class: 'chip', type: 'button', onclick: () => {
+            const newName = text({ value: u.name, maxlength: 40 }), newPass = h('input', { type: 'password', autocomplete: 'new-password' });
+            const newRole = h('select', {}, h('option', { value: 'premium' }, 'Premium member'), h('option', { value: 'admin' }, 'Administrator'));
+            newRole.value = u.role === 'admin' ? 'admin' : 'premium';
+            const note = h('p', { class: 'answer', role: 'alert' });
+            const form = h('form', { class: 'form member-edit', onsubmit: async e => {
+              e.preventDefault();
+              try {
+                await Auth.editMember(u.name, { name: newName.value, pass: newPass.value, role: newRole.value });
+                show('publish');
+                toast('Saved on this computer. Download members.js and upload it to change the website.');
+              } catch (err) { note.textContent = err.message; }
+            } }, field('Username', newName), field('New password (leave empty to keep the old one)', newPass), field('Role', newRole),
+              h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'submit' }, 'Save'), h('button', { class: 'btn', type: 'button', onclick: () => show('publish') }, 'Cancel')), note);
+            row.replaceWith(form);
+            newName.focus();
+          } }, 'Edit'), h('button', { class: 'chip', type: 'button', onclick: () => { if (confirm('Remove ' + u.name + ' from the member list?')) { Auth.removeMember(u.name); show('publish'); } } }, 'Remove')));
+        return row;
+      };
+      /* members.js is rebuilt from this browser's list only, so warn before anyone online is dropped */
+      const online = window.MEMBERS ? window.MEMBERS.users.length : 0;
+      const listNote = online > team.length ? h('p', { class: 'answer' }, 'The website has ' + online + ' members but this list has ' + team.length + '. Load your saved member list first, or the others will be locked out when you upload a new members.js.') : null;
+      const loadList = h('input', { type: 'file', accept: '.json,application/json', onchange: e => {
+        const f = e.target.files[0];
+        if (!f) return;
+        f.text().then(t => { const n = Auth.loadTeam(t); show('publish'); toast(n + ' members in the list.'); }).catch(err => toast(err.message));
+      } });
+
       host.append(...batchCards,
         h('div', { class: 'card form' }, h('h2', {}, 'New buyer'), h('p', { class: 'muted' }, 'When a buyer has paid, paste their request code here. They become a Premium member. The code never holds their password.'),
           code, h('button', { class: 'btn primary', type: 'button', onclick: () => {
             try { const added = Auth.addFromRequest(code.value); toast('Added ' + added + '. Now make members.js (step 2) and upload it.'); show('publish'); } catch (err) { codeMsg.textContent = err.message; }
           } }, 'Add buyer'), codeMsg),
         h('div', { class: 'card' }, h('h2', {}, '1. Members'), h('p', { class: 'muted' }, 'Give each student their own username and password. Include yourself as Administrator so you can sign in on your phone.'),
-          team.length ? team.map(u => h('div', { class: 'entry' }, h('span', {}, u.name + ' · ' + (u.role === 'admin' ? 'Administrator' : 'Premium member')), h('button', { class: 'chip', onclick: () => { Auth.removeMember(u.name); show('publish'); } }, 'Remove'))) : h('p', { class: 'muted' }, 'No members yet.'),
+          listNote,
+          team.length ? team.map(memberRow) : h('p', { class: 'muted' }, 'No members yet.'),
+          h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', disabled: !team.length, onclick: () => { download('audience-member-list-BACKUP-KEEP-PRIVATE.json', JSON.stringify(Auth.team()), 'application/json'); toast('Saved in your Downloads folder. Never upload it.'); } }, 'Save member list'),
+            field('Load a saved member list', loadList)),
+          h('p', { class: 'muted small' }, 'The member list is kept in this browser only. Keep the saved file private and never upload it to the website.'),
           h('form', { class: 'form', onsubmit: async e => {
             e.preventDefault();
             try { await Auth.addMember(name.value, pass.value, role.value); show('publish'); } catch (err) { msg.textContent = err.message; }

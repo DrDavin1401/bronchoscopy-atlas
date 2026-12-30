@@ -135,7 +135,12 @@
 
   /* ---------- the bones (the CT model leaves them out here: they are added below) ---------- */
   const RIBS = Array.from({ length: 12 }, (_, k) => ({ yp: 0.90 - 0.105 * k, ya: k <= 6 ? 0.80 - 0.16 * k : -0.16 - 0.07 * (k - 6), th0: [0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.5, 0.8, 1.1, 1.5, 1.9][k] }));
-  const RIB_HALF = 0.022, RIB_MU = 1.3;
+  const RIB_HALF = 0.022, RIB_MU = 1.1;
+  /* collar bones (S shaped), shoulder blades and the heads of the arm bones, one side; the other side is a mirror */
+  const CLAV = [[0.05, 0.79, 0.53], [0.34, 0.83, 0.57], [0.66, 0.90, 0.40], [1.04, 0.935, 0.10]];
+  const clavD2 = (ax, y, z) => { let d = 9; for (let i = 0; i < 3; i++) { const a = CLAV[i], b = CLAV[i + 1], q = segD2(ax, y, z, a[0], a[1], a[2], b[0], b[1], b[2]); if (q < d) d = q; } return d; };
+  const SCAP = [[0.68, 0.80], [0.62, 0.62], [0.63, 0.42], [0.70, 0.24], [0.81, 0.12], [0.91, 0.27], [1.00, 0.46], [1.08, 0.60], [1.04, 0.84], [0.86, 0.83]];
+  const HUM = [1.15, 0.73, -0.04, 0.12];
   /* the same ribs for the shaded 3D chest: each one ends in a costal cartilage that rises to the breastbone; the spine runs on below the 12 ribs */
   const VERT_Y = Array.from({ length: 16 }, (_, n) => 0.945 - 0.105 * n);
   function ribLists() {
@@ -149,7 +154,7 @@
     return out;
   }
   /* height of a rib along its curve: lowest at the breastbone, highest at the spine; the slope is steady when seen from the front */
-  const ribY = (r, th) => { const sn = Math.sin(th) / 2; return r.ya + (r.yp - r.ya) * (th < Math.PI / 2 ? sn : 1 - sn); };
+  const ribY = (r, th) => { const s = Math.sin(th), mid = r.yp - (r.yp - r.ya) * 0.5, lat = mid + 0.039; return th > Math.PI / 2 ? r.yp + 0.055 * Math.sin(Math.PI * 0.75 * s) - (r.yp - mid) * Math.pow(s, 2.2) : r.ya + (lat - r.ya) * Math.pow(s, 1.7) - 0.035 * Math.sin(Math.PI * s); }; /* as on a film (Gray Fig 3.50): the back part arches out from the spine and comes down at the side, the front part droops toward the breastbone */
   function segD2(px, py, pz, ax, ay, az, bx, by, bz) {
     const dx = bx - ax, dy = by - ay, dz = bz - az, l2 = dx * dx + dy * dy + dz * dz || 1e-9;
     let t = ((px - ax) * dx + (py - ay) * dy + (pz - az) * dz) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
@@ -164,19 +169,31 @@
     if (rho > 0.955 && rho < 1.045) {
       const th = Math.abs(Math.atan2(x, z / BD));
       /* the front part of a rib is mostly cartilage and holds back much less than the bony back part, as on a real film */
-      if (th < 2.93) for (let k = 0; k < 12; k++) { const r = RIBS[k]; if (th > r.th0 && Math.abs(y - ribY(r, th)) < RIB_HALF) { mu = RIB_MU * (0.15 + 0.85 * clamp((th - 1.1) / 0.9, 0, 1)) * (1 - 0.7 * Math.exp(-(((th - 1.57) / 0.4) ** 2))); break; } }
+      if (th < 2.93) { const h = th < 1.4 ? 0.028 : RIB_HALF; for (let k = 0; k < 12; k++) { const r = RIBS[k]; if (th <= r.th0) continue; const q = Math.abs(y - ribY(r, th)) / h; if (q < 1) { mu = RIB_MU * (q > 0.55 ? 1.3 : 0.7) * (0.14 + 0.86 * clamp((th - 1.1) / 0.9, 0, 1)) * (1 - 0.6 * Math.exp(-(((th - 1.57) / 0.4) ** 2))); break; } } }
     }
     if (z < -0.33 && ax < 0.34) {
       const ph = (0.9525 - y) / 0.105, fr = ph - Math.floor(ph), disc = fr < 0.09 || fr > 0.91;
       const bx = x / 0.105, bz = (z + 0.47) / 0.088, d = bx * bx + bz * bz;
-      if (d < 1) mu = Math.max(mu, (disc ? 0.3 : 0.45) + (d > 0.72 ? 0.1 : 0));
+      if (d < 1) mu = Math.max(mu, disc ? 0.12 : (fr < 0.18 || fr > 0.82 ? 0.46 : 0.22) + (d > 0.72 ? 0.12 : 0)); /* bright end plates, dark disc spaces */
+      const px = (ax - 0.058) / 0.024, py = (fr - 0.34) / 0.17, pd = px * px + py * py;
+      if (pd < 1 && z < -0.52 && z > -0.60) mu = Math.max(mu, pd > 0.4 ? 0.95 : 0.3); /* the two pedicles, like a pair of eyes */
       const cx = x / 0.062, cz = (z + 0.606) / 0.05, e = cx * cx + cz * cz;
-      if (e > 0.36 && e < 1) mu = Math.max(mu, 0.4);
-      if (ax < 0.02 && z < -0.64 && z > -0.8) mu = Math.max(mu, 0.45);
+      if (e > 0.36 && e < 1) mu = Math.max(mu, 0.2);
+      if (ax < 0.016 && z < -0.64 && z > -0.8 && fr > 0.5) mu = Math.max(mu, 0.4);
       if (ax > 0.05 && ax < 0.28 && Math.abs(z + 0.606) < 0.016 && fr > 0.38 && fr < 0.62) mu = Math.max(mu, 0.3);
     }
-    if (z > 0.535 && z < 0.645 && y > -0.12 && y < 0.84 && ax < (y > 0.7 ? 0.12 : y > -0.04 ? 0.065 : 0.03)) mu = Math.max(mu, 0.7);
-    if (y > 0.72 && segD2(ax, y, z, 0.05, 0.80, 0.52, 1.0, 0.97, 0.10) < 0.026 * 0.026) mu = Math.max(mu, 1.2);
+    if (z > 0.535 && z < 0.645 && y > -0.12 && y < 0.84 && ax < (y > 0.7 ? 0.12 : y > -0.04 ? 0.065 : 0.03)) mu = Math.max(mu, 0.18);
+    if (y > 0.70) { const d2 = clavD2(ax, y, z); if (d2 < 0.039 * 0.039) mu = Math.max(mu, d2 > 0.024 * 0.024 ? 1.85 : 0.9); }
+    if (z < -0.05 && rho > 1.05 && rho < 1.115 && ax > 0.55 && y > 0.1 && y < 0.9) {
+      let inside = false, edge = 9;
+      for (let i = 0, j = SCAP.length - 1; i < SCAP.length; j = i++) {
+        const a = SCAP[i], b = SCAP[j];
+        if ((a[1] > y) !== (b[1] > y) && ax < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+        edge = Math.min(edge, segD2(ax, y, 0, a[0], a[1], 0, b[0], b[1], 0));
+      }
+      if (inside) mu = Math.max(mu, edge < 0.022 * 0.022 ? 0.85 : 0.22);
+    }
+    if (y > HUM[1] - HUM[3] && ax > HUM[0] - HUM[3]) { const d = Math.hypot(ax - HUM[0], y - HUM[1], z - HUM[2]) / HUM[3]; if (d < 1) mu = Math.max(mu, d > 0.82 ? 0.8 : 0.38); }
     return mu;
   }
 
@@ -201,7 +218,7 @@
             const z = zs[iz], base = (iy * GZ + iz) * GX;
             for (let ix = 0; ix < GX; ix++) {
               const px = xs[ix], rho = Math.sqrt(px * px + z * z * INVB2), ax = Math.abs(px);
-              const cand = (rho > 0.93 && rho < 1.07) || (z < -0.3 && ax < 0.36) || (z > 0.5 && ax < 0.16 && y > -0.2) || (y > 0.7 && y < 1.02 && segD2(ax, y, z, 0.05, 0.80, 0.52, 1.0, 0.97, 0.10) < 0.0036);
+              const cand = (rho > 0.93 && rho < 1.12) || (ax > 1.02 && y > 0.6 && y < 0.86) || (z < -0.3 && ax < 0.36) || (z > 0.5 && ax < 0.16 && y > -0.2) || (y > 0.7 && y < 1.02 && clavD2(ax, y, z) < 0.0045);
               if (!cand) continue;
               let sum = 0;
               for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let c = 0; c < 2; c++) sum += boneMu(px + o[a], y + o[b], z + o[c]);
@@ -256,7 +273,7 @@
                 const xv = ix + OFX;
                 if (xv >= 0 && xv < NXv) {
                   const iv = (izv * NYv + ixv) * NXv + xv, vw = VW[iv], lu = LU[iv];
-                  if (vw) { const q = Math.min(1, vw / 255 * copdK); d += (VESSEL_MU - d) * q; }
+                  if (vw) { const q = Math.min(1, vw / 255 * copdK * 1.4); d += (VESSEL_MU - d) * q; }
                   if (lu) d *= 1 - lu / 255;
                 }
               }
@@ -303,7 +320,7 @@
       for (let c = 0; c < NCOL; c++) { const j = CJ[c], tj = CT_[c]; ATT[o + c] = (SUMS[a + j] * (1 - tj) + SUMS[a + j + 1] * tj) * (1 - t) + (SUMS[b + j] * (1 - tj) + SUMS[b + j + 1] * tj) * t; }
     }
     /* grey level, then a little sharpening like the processing of a digital X-ray */
-    const span = WIN.hi - WIN.lo;
+    const span = WIN.hi + 0.6 * Math.abs(Math.sin(yaw)) - WIN.lo; /* more exposure for the side view, as on a real lateral film */
     for (let i = 0; i < NCOL * NROW; i++) { const g = (ATT[i] - WIN.lo) / span; GRAY[i] = g < 0 ? 0 : g > 1 ? 1 : g; }
     const R = 3; /* box blur, across then down */
     for (let r = 0; r < NROW; r++) for (let c = 0; c < NCOL; c++) {
@@ -321,7 +338,7 @@
       let g = GRAY[i] + 0.9 * (GRAY[i] - BLUR[i]);
       g = g < 0 ? 0 : g > 1 ? 1 : g;
       g = Math.pow(g, WIN.gamma);
-      const nz = ((Math.imul(i, 2654435761) >>> 0) / 4294967296 - 0.5) * 0.02;
+      const nz = ((Math.imul(i, 2654435761) >>> 0) / 4294967296 - 0.5) * 0.035;
       const v = clamp((g + (g > 0.02 ? nz : 0)) * 255, 0, 255), o = i * 4;
       d[o] = v; d[o + 1] = v; d[o + 2] = v * 0.99 + 1; d[o + 3] = 255;
     }

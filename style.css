@@ -241,6 +241,9 @@ main { padding: 18px; max-width: 1180px; width: 100%; margin: 0 auto; }
 /* report */
 .report-out { white-space: pre-wrap; background: var(--panel2); border-radius: 12px; padding: 14px; font: 13.5px/1.55 Consolas, "Cascadia Mono", monospace; }
 .entry { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 6px 0; }
+.entry.member { align-items: center; flex-wrap: wrap; } .entry.member > span:first-child { overflow-wrap: anywhere; min-width: 0; } .entry.member .row { margin: 0; }
+.member-edit { border: 1px solid var(--teal); border-radius: 12px; padding: 12px; margin: 6px 0; }
+.row > label { min-width: 0; max-width: 100%; } input[type="file"] { max-width: 100%; }
 .form { display: grid; gap: 8px; } .form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); } .form label > * { color: var(--text); }
 table.tests { width: 100%; border-collapse: collapse; font-size: 13.5px; } table.tests td { border-bottom: 1px solid var(--line); padding: 5px 8px; vertical-align: top; }
 

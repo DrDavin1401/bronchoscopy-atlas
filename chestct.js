@@ -218,7 +218,7 @@
     const ex = (x - hcx) / (HR[0] * 1.06), ey = (y - HC[1]) / (HR[1] * 1.06), ez = (z - HC[2]) / (HR[2] * 1.06);
     return ex * ex + ey * ey + ez * ez >= 1;
   }
-  const obl = (x, y, z) => (y + 0.95 * z - 0.1275) * 0.7252; /* oblique fissure: negative = lower lobe */
+  const obl = (x, y, z) => { const a = Math.abs(x) - 0.55; return (y + 0.95 * z - 0.1275 - 0.55 * a * a + 0.03) * 0.7252; }; /* oblique fissure, a gently curved sheet: negative = lower lobe */
   const zf = (x, y) => -0.58 + 0.66 * sstep(0.22, -0.34, y) + 0.12 * Math.pow(clamp((-x - 0.5) / 0.4, 0, 1), 2); /* the top of the fluid */
   function fissure(side, x, y, z) {
     const d = obl(x, y, z), ad = Math.abs(d); let w = 0;
@@ -235,7 +235,7 @@
     cap([-0.03, 0.62, 0.14], [-0.10, 0.98, 0.10], 0.04, 4, 42), cap([0.08, 0.62, 0.02], [0.12, 0.98, 0.0], 0.033, 4, 42), cap([0.11, 0.60, -0.14], [0.17, 0.97, -0.12], 0.034, 4, 42),
     cap([-0.13, 0.12, 0.10], [-0.13, 0.62, 0.10], 0.045, 5, 38), cap([0.13, 0.65, 0.20], [0.14, 0.98, 0.22], 0.04, 5, 38), cap([-0.15, 0.62, 0.17], [-0.16, 0.98, 0.20], 0.04, 5, 38),
     cap([0.10, 0.14, 0.22], [0.10, 0.33, 0.20], 0.068, 6, 40), cap([0.10, 0.30, 0.18], [0.30, 0.26, -0.14], 0.055, 6, 40), cap([0.05, 0.27, -0.04], [-0.30, 0.24, -0.12], 0.055, 6, 40),
-    cap([0.03, -0.75, -0.31], [0.03, 0.96, -0.31], 0.034, 8, 36)
+    cap([0.03, -0.75, -0.31], [0.03, 0.96, -0.31], 0.034, 8, 36), cap([-0.055, -0.55, -0.375], [-0.055, 0.45, -0.375], 0.022, 0, 38) /* azygos vein */
   ];
 
   /* ---------- the airway and vessel tree (made once, drawn into a volume) ---------- */
@@ -282,7 +282,7 @@
     [[[-0.17, 0.40, -0.21], [-0.45, 0.55, 0.0], 0.030], [[-0.27, 0.12, -0.22], [-0.50, 0.00, 0.30], 0.027], [[-0.27, 0.12, -0.22], [-0.42, -0.30, -0.35], 0.034],
       [[0.19, 0.37, -0.22], [0.50, 0.60, 0.0], 0.030], [[0.30, 0.28, -0.24], [0.52, 0.00, 0.28], 0.026], [[0.30, 0.28, -0.24], [0.45, -0.28, -0.35], 0.033]].forEach(sd => grow(sd[0], vnorm(vsub(sd[1], sd[0])), sd[2], 1));
     /* many small vessels spread through the lung edge, like the fine dots of a real lung CT */
-    for (let k = 0, got = 0; got < 3600 && k < 60000; k++) {
+    for (let k = 0, got = 0; got < 1300 && k < 60000; k++) {
       const sd = rnd() < 0.5 ? 1 : 2, px = sd === 1 ? -0.95 + 0.83 * rnd() : 0.17 + 0.78 * rnd(), py = -0.5 + 1.35 * rnd(), pz = -0.55 + 1.1 * rnd(), p = [px, py, pz];
       if (!inside(p)) continue;
       const hil = sd === 1 ? [-0.2, 0.25, -0.2] : [0.25, 0.25, -0.24];
@@ -290,6 +290,28 @@
       if (!inside(e)) continue;
       TREE.push({ a: p, b: e, r: 0.0046, r2: 0.0042, gen: 9, fill: true }); got++;
     }
+    /* the blood vessels a CT slice shows: from each hilum they branch again and again and get thinner toward the lung edge.
+       Points are spread through the lung and each is joined to a branch on the way back to the hilum; a branch is as thick as the number of tips it feeds */
+    const vr = rng(31415), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    [1, 2].forEach(sd => {
+      const hil = sd === 1 ? [-0.2, 0.25, -0.2] : [0.25, 0.25, -0.24], tips = [];
+      for (let k = 0; tips.length < 250 && k < 40000; k++) {
+        const p = [sd === 1 ? -0.95 + 0.87 * vr() : 0.15 + 0.8 * vr(), -0.45 + 1.3 * vr(), -0.57 + 1.12 * vr()];
+        if (inside(p) && !tips.some(q => far(p, q) < 0.07)) tips.push(p);
+      }
+      tips.sort((a, b) => far(a, hil) - far(b, hil));
+      const nodes = [{ p: hil, up: -1, n: 0, path: 0 }];
+      tips.forEach(tp => {
+        let best = 0, bc = 1e9;
+        for (let i = 0; i < nodes.length; i++) { const c = far(nodes[i].p, tp) + 0.35 * nodes[i].path; if (c < bc) { bc = c; best = i; } }
+        const a = nodes[best], len = far(a.p, tp), j = () => (vr() - 0.5) * 0.3 * len;
+        const mid = [(a.p[0] + tp[0]) / 2 + j(), (a.p[1] + tp[1]) / 2 + j(), (a.p[2] + tp[2]) / 2 + j()];
+        nodes.push({ p: mid, up: best, n: 0, path: a.path + far(a.p, mid) });
+        nodes.push({ p: tp, up: nodes.length - 1, n: 1, path: a.path + far(a.p, mid) + far(mid, tp) });
+      });
+      for (let i = nodes.length - 1; i > 0; i--) nodes[nodes[i].up].n += nodes[i].n;
+      for (let i = 1; i < nodes.length; i++) { const r = Math.min(0.034, 0.0042 * Math.pow(nodes[i].n, 0.42)); TREE.push({ a: nodes[nodes[i].up].p, b: nodes[i].p, r, r2: r, gen: 9, fill: true, ves: true }); }
+    });
   }
   const fibrotic = (y, rho) => sstep(0.12, -0.28, y) * (0.25 + 0.75 * sstep(0.58, 0.9, rho));
   function stamp(arr, cx, cy, cz, rad, v) {
@@ -319,6 +341,7 @@
       let off = vnorm(vcross([dx, dy, dz], ref)); if (sg.gen % 2) off = [-off[0], -off[1], -off[2]];
       for (let i = 0; i <= n; i++) {
         const t = i / n, cx = sg.a[0] + dx * t, cy = sg.a[1] + dy * t, cz = sg.a[2] + dz * t, r = (sg.r + (sg.r2 - sg.r) * t), R = r * m;
+        if (sg.ves) { stamp(VW, cx, cy, cz, Math.max(r, 0.0062), r > 0.0072 ? 255 : 150 + 105 * (r / 0.0072)); continue; }
         if (sg.fill) { stamp(VW, cx, cy, cz, 0.0072, 175); continue; }
         stamp(VW, cx, cy, cz, R > 0.0072 ? R : 0.0072, R > 0.0072 ? 255 : 130 + 125 * (R / 0.0072));
         if (R >= 0.008 && !plug) stamp(LU, cx, cy, cz, R * (sg.gen === 0 ? 0.78 : 0.62), 255);
@@ -341,47 +364,96 @@
 
   /* ---------- what is at each point of the chest (in CT numbers, Hounsfield units) ---------- */
   let TAG = 0;
+  /* vertebra as on an axial cut: kidney-shaped body with spongy bone, discs between, canal with cord and fluid, pedicles and laminae, side and back processes */
   function spineHU(x, y, z) {
-    const bx = x / 0.105, bz = (z + 0.47) / 0.088, d = bx * bx + bz * bz;
-    if (d < 1) { TAG = 9; return d > 0.7 ? 430 : 230; }
-    const cx = x / 0.062, cz = (z + 0.606) / 0.05, e = cx * cx + cz * cz;
-    if (e < 0.36) { TAG = 9; return 24; }
-    if (e < 1) { TAG = 9; return 320; }
-    if (z < -0.56 && z > -0.66 && Math.abs(z + 0.61) < 0.016 && Math.abs(x) < 0.3 && Math.abs(x) > 0.05) { TAG = 9; return 300; }
-    if (Math.abs(x) < 0.02 && z < -0.64 && z > -0.8) { TAG = 9; return 300; }
+    const ph = (0.9525 - y) / 0.105, fr = ph - Math.floor(ph), disc = fr < 0.09 || fr > 0.91;
+    const bx = x / 0.105, bz = (z + 0.47) / 0.088, d = bx * bx + bz * bz, cx = x / 0.075, cz = (z + 0.567) / 0.024;
+    if (d < 1 && cx * cx + cz * cz > 1) { TAG = 9; if (disc) return d > 0.55 ? 110 : 70; return d > 0.76 ? 560 : 175 + (n3(x * 55, y * 55, z * 55) - 0.5) * 190; }
+    const ex = x / 0.060, ez = (z + 0.606) / 0.046, e = ex * ex + ez * ez;
+    if (e < 0.22) { TAG = 9; return 40; }
+    if (e < 0.58) { TAG = 9; return 6; }
+    if (e < 1.3) { TAG = 9; return 430; }
+    if (fr > 0.22 && fr < 0.78 && segD2(Math.abs(x), 0, z, 0.062, 0, -0.60, 0.235, 0, -0.668) < 0.00045) { TAG = 9; return 370; }
+    if (z < -0.645 && z > -0.80 && Math.abs(x) < 0.03 - 0.1 * (-0.645 - z)) { TAG = 9; return 400; }
     return -9999;
   }
-  function wallHU(x, y, z, rho, mus, nz, nb) {
-    const th = Math.atan2(x, z * INVB), ath = Math.abs(th);
-    if (!nb && rho > 0.955 && rho < 1.045 && ath > 0.14 && ath < 2.93) {
+  /* the chest wall: ribs with a hard shell and soft middle, cartilage in front, shoulder blades, and the muscles with the fat between them */
+  function wallHU(x, y, z, rho, mus, nz, nb, xr) {
+    const th = Math.atan2(x, z * INVB), ath = Math.abs(th), g = nz - 0.5;
+    if (!nb && ath > 0.14 && ath < 2.93) {
       const v = y - 0.075 * (1 - Math.cos(th)), k = Math.round((0.78 - v) / 0.135);
-      if (k >= 0 && k <= 9 && Math.abs(v - (0.78 - 0.135 * k)) < 0.021) { TAG = 11; return 470 + nz * 60; }
+      if (k >= 0 && k <= 9) { const dr = (rho - 1.0) / 0.043, dv = (v - (0.78 - 0.135 * k)) / 0.024, q = dr * dr + dv * dv; if (q < 1) { TAG = 11; if (ath < 0.55) return 150 + g * 70; return q > 0.4 ? 640 + g * 90 : 180 + g * 140; } }
     }
-    if (!nb && ath > 1.75 && ath < 2.75 && rho > 1.045 && rho < 1.095 && rho < mus && y > -0.05 && y < 0.85) { TAG = 19; return 380 + nz * 50; }
-    if (rho > mus) { TAG = 21; return -100 + nz * 24; }
-    TAG = 20; return 46 + nz * 13;
+    if (xr) { if (rho > mus) { TAG = 21; return -100 + nz * 24; } TAG = 20; return 46 + nz * 13; }
+    const blade = !nb && y > -0.05 && y < 0.85;
+    if (blade && ath > 1.78 && ath < 2.72 && rho > 1.062 && rho < 1.090 && rho < mus + 0.03) { TAG = 19; return rho > 1.069 && rho < 1.083 ? 200 + g * 120 : 600 + g * 80; }
+    const muscle = () => { TAG = 20; return n3(x * 24, y * 8, z * 24) > 0.76 ? -35 + g * 30 : 52 + g * 30 + (n3(x * 46, y * 14, z * 46) - 0.5) * 46; }; /* muscle with thin streaks of fat */
+    /* one muscle as a band between two angles round the chest, thickest in its middle */
+    const band = (a, b, r0, t) => t > 0 && ath > a && ath < b && rho > r0 && rho < r0 + t * Math.sqrt(Math.sin(Math.PI * (ath - a) / (b - a)));
+    if (rho < 1.046) return muscle(); /* between and inside the ribs: the intercostal muscles */
+    if (z < -0.55) { const px = (Math.abs(x) - 0.185) / 0.152, pz = (z + 0.662) / 0.084; if (px * px + pz * pz < 1) return muscle(); } /* the long back muscles beside the spine */
+    if (blade && (band(1.68, 2.82, 1.047, 0.016) || band(1.75, 2.9, 1.093, 0.05))) return muscle(); /* under and behind the shoulder blade */
+    if (band(0.10, 1.18, 1.058, 0.09 * sstep(-0.1, 0.25, y))) return muscle(); /* pectoralis major */
+    if (y > 0.4 && band(0.5, 1.1, 1.048, 0.018)) return muscle(); /* pectoralis minor */
+    if (band(1.0, 2.0, 1.052, 0.038)) return muscle(); /* serratus anterior */
+    if (band(1.7, 2.5, 1.105, 0.042 * sstep(0.95, 0.55, y))) return muscle(); /* latissimus dorsi */
+    if (y > 0.28 && (band(2.32, 3.3, 1.108, 0.048) || band(2.5, 3.1, 1.056, 0.034))) return muscle(); /* trapezius and rhomboids */
+    TAG = 21; return -105 + nz * 26 + (n3(x * 30, y * 30, z * 30) > 0.72 ? 55 : 0); /* fat with fine strands */
+  }
+  /* the lung as the CT slice shows it: it fills the chest out to the ribs, and in front and behind it reaches in toward the midline (Gray Fig 3.49) */
+  function lungShape(side, x, y, z, rho, P, hcx, film) {
+    if (rho > CAV * 0.994) return false;
+    if (film && y > 0.45) { const t = Math.min(1, (y - 0.45) / 0.58); if (rho > CAV * Math.sqrt(1 - 0.72 * t * t)) return false; } /* on the X-ray the lung tops are rounded domes */
+    const med = side === 1 ? -0.1 + 0.085 * sstep(0.28, 0.46, z) + (y < 0.5 ? 0.055 * sstep(-0.2, -0.36, z) : 0) : 0.165 - (y > 0.14 ? 0.14 * sstep(0.30, 0.48, z) : 0);
+    if (side === 1 ? x > med + (n3(y * 7, z * 9, 2.5) - 0.5) * 0.085 : x < med + (n3(y * 7, z * 9, 7.5) - 0.5) * 0.085) return false; /* the middle of the chest has soft, curving borders */
+    const q = side === 1 ? P.R : P.L;
+    const dx = (x - q.cx) / (q.rx * 1.22), dy = (y - 0.32 * z - q.cy) / q.ry, dz = (z - q.cz) / (q.rz * 1.22);
+    if (dx * dx + dy * dy + dz * dz > 1) return false;
+    if (q.dome && y < domeY(q.dome, x, z)) return false;
+    const ex = (x - hcx) / (HR[0] * 1.04), ey = (y - HC[1]) / (HR[1] * 1.04), ez = (z - HC[2]) / (HR[2] * 1.04);
+    return ex * ex + ey * ey + ez * ez >= 1;
+  }
+  /* inside the heart, measured from its middle (-1..1): right atrium to the patient's right, right ventricle in front, thick-walled left ventricle behind it on the left, left atrium at the back */
+  function heartHU(x, y, z, ex, ey, ez, hd, nz) {
+    const at = (cx, cy, cz, rx, ry, rz) => { const a = (ex - cx) / rx, b = (ey - cy) / ry, c = (ez - cz) / rz; return a * a + b * b + c * c; };
+    const wob = (n3(x * 38, y * 38, z * 38) - 0.5) * 0.5, lv = at(0.36, -0.14, -0.04, 0.33, 0.60, 0.37), wall = 96 + (nz - 0.5) * 24;
+    if (lv < 1 + wob) return 176 + (nz - 0.5) * 24;
+    if (lv < 2.15) return wall;
+    if (at(-0.58, 0.02, 0.0, 0.34, 0.58, 0.44) < 1 || at(-0.04, 0.24, -0.55, 0.40, 0.46, 0.33) < 1 || at(0.0, 0.60, 0.06, 0.22, 0.45, 0.22) < 1) return 182 + (nz - 0.5) * 24;
+    const rv = at(-0.04, -0.16, 0.48, 0.50, 0.60, 0.33);
+    if (rv < 1 + wob) return 170 + (nz - 0.5) * 24;
+    if (rv < 1.4) return wall;
+    if (hd > 0.955) return n3(x * 10, y * 10, z * 10) > 0.42 ? 50 : -70; /* the thin bag round the heart, seen only in places */
+    if ((hd > 0.78 && n3(x * 9, y * 9, z * 9) > 0.47) || n3(x * 13, y * 13, z * 13) > 0.66) return -82 + (nz - 0.5) * 26;
+    return wall;
   }
   function innerHU(x, y, z, rho, S, nz, V) {
+    let rim = false;
     if (x > -0.36 && x < 0.40 && z > -0.45) {
-      for (let i = 0; i < CAPS.length; i++) { const c = CAPS[i]; if (segD2(x, y, z, c[0], c[1], c[2], c[3], c[4], c[5]) < c[6]) { TAG = c[7]; return c[8] + nz * 12; } }
+      for (let i = 0; i < CAPS.length; i++) {
+        const c = CAPS[i], d2 = segD2(x, y, z, c[0], c[1], c[2], c[3], c[4], c[5]);
+        if (d2 < c[6] * (S.xr ? 1 : 0.87 + 0.26 * n3(x * 11, y * 11, z * 11))) { TAG = c[7]; if (S.xr) return c[8] + nz * 12; if (c[7] === 8) return d2 < c[6] * 0.08 ? -420 : 40 + (nz - 0.5) * 30; return (c[7] === 4 ? 188 : c[7] === 5 ? 200 : 212) + (nz - 0.5) * 24; } /* the great vessels are bright, as after contrast in Gray Figs 3.49 and 3.89 */
+        if (d2 < (c[9] + 0.013) * (c[9] + 0.013)) rim = true;
+      }
     }
-    const hcx = HC[0] + (S.hx || 0), ex = (x - hcx) / HR[0], ey = (y - HC[1]) / HR[1], ez = (z - HC[2]) / HR[2], hd = ex * ex + ey * ey + ez * ez;
-    if (hd < 1) { TAG = 3; return hd > 0.82 ? -78 + nz * 25 : 40 + nz * 9; }
+    const hcx = HC[0] + (S.hx || 0), ex = (x - hcx) / HR[0], ey = (y - HC[1]) / HR[1], ez = (z - HC[2]) / HR[2], hd0 = ex * ex + ey * ey + ez * ez;
+    /* a real heart outline, not an egg: the apex reaches forward to the left, the right border bulges back, and the edge is uneven */
+    const hd = hd0 < 1.7 ? hd0 * (1 + 0.42 * Math.max(0, ex) * Math.max(0, -ez) + 0.45 * Math.max(0, -ex) * Math.max(0, ez) - 0.30 * Math.max(0, ex) * Math.max(0, ez) - 0.22 * Math.max(0, -ex) * Math.max(0, -ez) - 0.3 * Math.max(0, ex) * Math.max(0, -ey) + (n3(x * 8 + 3, y * 8, z * 8) - 0.5) * 0.36) : hd0;
+    if (hd < 1) { TAG = 3; return S.xr ? (hd > 0.82 ? -78 + nz * 25 : 40 + nz * 9) : heartHU(x, y, z, ex, ey, ez, hd, nz); }
     const P = S.lung || LUNG0, side = x < 0.03 ? 1 : 2;
     let inL = false, air = false, bx = x, by = y, bz = z, brho = rho;
-    if (side === 1 ? x <= -0.1 : x >= 0.165) {
-      if (S.ptx && side === 1) {
-        air = inLung(1, x, y, z, rho, P, hcx);
-        bx = HIL[0] + (x - HIL2[0]) / PS; by = HIL[1] + (y - HIL2[1]) / PS; bz = HIL[2] + (z - HIL2[2]) / PS;
-        brho = Math.sqrt(bx * bx + bz * bz * INVB2);
-        inL = inLung(1, bx, by, bz, brho, P, hcx);
-      } else inL = inLung(side, x, y, z, rho, P, hcx);
-    }
+    if (S.ptx && side === 1) {
+      air = lungShape(1, x, y, z, rho, P, hcx, S.xr);
+      bx = HIL[0] + (x - HIL2[0]) / PS; by = HIL[1] + (y - HIL2[1]) / PS; bz = HIL[2] + (z - HIL2[2]) / PS;
+      brho = Math.sqrt(bx * bx + bz * bz * INVB2);
+      inL = lungShape(1, bx, by, bz, brho, P, hcx, S.xr);
+    } else inL = lungShape(side, x, y, z, rho, P, hcx, S.xr);
     if (air && !inL) { TAG = 18; return -1000 + nz * 12; }
     if (!inL) {
       sampleVol(V, x, y, z);
       if (LUs > 0.5) { TAG = y > 0.5 && x > -0.09 && x < 0.09 ? 7 : (x < 0 ? 24 : 25); return -1000; }
       if (VWs > 0.45) { TAG = y > 0.5 && x > -0.09 && x < 0.09 ? 7 : 0; return 34 + nz * 10; }
+      if (rim && !S.xr) return -80 + (nz - 0.5) * 30;
       if (S.xr && (side === 1 ? x <= -0.1 : x >= 0.165) && y < 0.1) { /* under the dome of the diaphragm: liver on the right; stomach (with its gas bubble) and spleen on the left */
         const dq = (side === 1 ? P.R : P.L).dome;
         if (dq && y < domeY(dq, x, z)) {
@@ -398,7 +470,9 @@
         if (q * q + r * r + s * s < 1) { TAG = 14; return 26 + nz * 12; }
       }
       if (y < -0.36) return 22 + nz * 15;
-      return (Math.abs(x - 0.03) < 0.2 ? -85 : 38) + nz * 25;
+      if (S.xr) return (Math.abs(x - 0.03) < 0.2 ? -85 : 38) + nz * 25;
+      if (rho > 0.74 && Math.abs(x - 0.03) > 0.34) return 44 + (nz - 0.5) * 30;
+      return (n3(x * 21, y * 21, z * 21) > 0.67 ? 22 : -90) + (nz - 0.5) * 34; /* mediastinal fat with small nodes and strands */
     }
     /* inside a lung: the tag is the lobe (26 right upper, 27 right middle, 28 right lower, 29 left upper, 30 left lower), as Gray's Fig 3.49 names them */
     { const od = obl(x, y, z); TAG = side === 1 ? (od < 0 ? 28 : (y < 0.14 + 0.03 * z ? 27 : 26)) : (od < 0 ? 30 : 29); }
@@ -458,22 +532,26 @@
   function huAt(x, y, z, S, nz, V) {
     TAG = 0;
     const rho = Math.sqrt(x * x + z * z * INVB2);
-    if (rho > 1.2) {
-      if (!S.nb && !S.xr && x > -0.95 && x < 0.95 && z < -0.5) { const zt = tableZ(x); if (z <= zt && z > zt - 0.04) return 120 + nz * 20; }
+    let out = 1.2;
+    if (!S.xr && rho > 1.1) { /* a real outline: fuller over the breast muscles, a groove down the middle of the back */
+      const ath = Math.abs(Math.atan2(x, z * INVB)), p = (ath - 0.62) / 0.34, q = (Math.PI - ath) / 0.13;
+      out += 0.05 * Math.exp(-p * p) * sstep(-0.35, 0.0, y) * sstep(0.75, 0.45, y) - 0.035 * Math.exp(-q * q);
+    }
+    if (rho > out) {
+      if (!S.nb && !S.xr && x > -0.95 && x < 0.95 && z < -0.5) { const zt = tableZ(x); if (z <= zt && z > zt - 0.012) return -60 + nz * 20; if (z <= zt - 0.068 && z > zt - 0.080) return -250; if (z <= zt && z > zt - 0.068) return -930; }
       return -1000;
     }
     if (!S.nb && z < -0.36 && x > -0.32 && x < 0.32) { const hs = spineHU(x, y, z); if (hs > -900) return hs + nz * 24; }
-    if (!S.nb && z > 0.535 && z < 0.645 && y > 0.1 && y < 0.84 && Math.abs(x) < (y > 0.7 ? 0.12 : 0.07)) { TAG = 10; return 340 + nz * 50; }
+    if (!S.nb && z > 0.53 && z < 0.65 && y > 0.1 && y < 0.84) { const hw = y > 0.7 ? 0.12 : 0.07, p = x / hw, q = (z - 0.59) / 0.052, e = p * p + q * q; if (e < 1) { TAG = 10; return e > 0.5 ? 540 + nz * 60 : 190 + nz * 110; } }
     if (!S.nb && y > 0.78 && y < 0.97) {
-      const ax = Math.abs(x);
-      if (segD2(ax, y, z, 0.04, 0.86, 0.52, 0.95, 0.90, 0.12) < 0.0009) { TAG = 19; return 430 + nz * 50; }
+      const d2 = segD2(Math.abs(x), y, z, 0.04, 0.86, 0.52, 0.95, 0.90, 0.12);
+      if (d2 < 0.0009) { TAG = 19; return (d2 > 0.0004 ? 590 : 210) + nz * 60; }
     }
-    if (rho > 1.185) { TAG = 21; return 30; }
+    if (rho > out - 0.013) { TAG = 21; return 36 + (nz - 0.5) * 30; } /* skin */
     let mus = 1.06; if (z < 0) mus += 0.075 * clamp(-z / 0.45, 0, 1) * (x < 0.55 && x > -0.55 ? 1 : 0.35);
-    if (rho > CAV) return wallHU(x, y, z, rho, mus, nz, S.nb);
+    if (rho > CAV) return wallHU(x, y, z, rho, mus, nz, S.nb, S.xr);
     return innerHU(x, y, z, rho, S, nz, V);
   }
-
   /* ---------- 3D shapes ---------- */
   const RIB_Y = Array.from({ length: 10 }, (_, k) => 0.78 - 0.135 * k);
   const MESHES = {};
@@ -686,9 +764,9 @@
     let img = null, tagBuf = null, curGeo = null, huBuf = null, huTmp = null;
     function fitSlice() {
       const g = GEO[state.plane]; curGeo = g;
-      small.width = g.W; small.height = g.H; cs.width = g.W * 2; cs.height = g.H * 2;
+      small.width = Math.round(g.W * 1.5); small.height = Math.round(g.H * 1.5); cs.width = g.W * 2; cs.height = g.H * 2;
       cs.style.maxWidth = state.plane === 'sa' ? '62%' : '100%';
-      img = sctx.createImageData(g.W, g.H); tagBuf = new Uint8Array(g.W * g.H); huBuf = new Float32Array(g.W * g.H); huTmp = new Float32Array(g.W * g.H);
+      const W = small.width, H = small.height; img = sctx.createImageData(W, H); tagBuf = new Uint8Array(W * H); huBuf = new Float32Array(W * H); huTmp = new Float32Array(W * H);
     }
     /* the scanner's own softness: every picture point is blended a little with its neighbours (this also turns the pixel noise into the fine grain of a real scan) */
     function scanBlur(a, t, W, H) {
@@ -697,7 +775,7 @@
       for (let y = 0; y < H; y++) { const u = (y ? y - 1 : 0) * W, r = y * W, d = (y < H - 1 ? y + 1 : y) * W; for (let x = 0; x < W; x++) a[r + x] = k0 * t[u + x] + k1 * t[r + x] + k0 * t[d + x]; }
     }
     function renderSlice(res) {
-      const g = curGeo, s = S(), V = ensureVol(s.vol), W = g.W, H = g.H, pl = state.plane, lv = state.lvl[pl];
+      const g = curGeo, s = S(), V = ensureVol(s.vol), W = small.width, H = small.height, pl = state.plane, lv = state.lvl[pl];
       const win = WINDOWS[state.win], lo = win[0] - win[1] / 2, inv = 255 / win[1], d = img.data, key = Math.round((lv + 3) * 4000);
       const du = (g.u1 - g.u0) / W, dv = (g.v1 - g.v0) / H;
       for (let py = 0; py < H; py += res) {
@@ -745,7 +823,7 @@
       if (state.labels && (!state.quiz || state.picked)) drawLabels(g, W2, H2, k, fs);
     }
     function drawLabels(g, W2, H2, k, fs) {
-      const W = g.W, H = g.H, sum = {};
+      const W = small.width, H = small.height, sum = {}; k = W2 / W;
       for (let py = 0; py < H; py += 2) for (let px = 0; px < W; px += 2) { let t = tagBuf[py * W + px]; if (t === 31 && px >= W / 2) t = 32; /* one fissure name on each side of the picture */ if (t && LABEL_TAGS.indexOf(t) >= 0) { const o = sum[t] || (sum[t] = { x: 0, y: 0, n: 0, pts: [] }); o.x += px; o.y += py; o.n++; o.pts.push(px, py); } }
       const list = [];
       Object.keys(sum).forEach(t => {
