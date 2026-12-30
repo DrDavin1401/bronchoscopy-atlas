@@ -1,9 +1,9 @@
 /* Offline copy of the app. Newest files are fetched when online; the saved copy is used when offline.
    Raise VERSION after changing any file. */
-const VERSION = 'bronch-v40';
+const VERSION = 'bronch-v41';
 const FILES = ['./', 'index.html', 'style.css', 'published.js', 'members.js', 'data-airway.js', 'data-learn.js', 'data-patho.js', 'data-guide.js', 'i18n.js', 'airway.js', 'render.js', 'paint.js', 'ui.js', 'auth.js', 'sim.js', 'views.js', 'perform.js', 'games.js', 'quiz.js', 'tools.js', 'realpics.js', 'tree3d.js', 'lungus.js', 'chestct.js', 'chest3d.js', 'scope3d.js', 'xray.js', 'patho.js', 'doctor3d.js', 'patient.js', 'live.js', 'admin.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 /* patient audio and the Khmer font are saved too, but a missing file must not stop the install */
-const AUDIO = ['NotoSansKhmer.woff2', 'LibreBaskerville.woff2', 'logo.png', 'rigid-scope.png', 'conf3.jpg', 'segment-map.png', 'narrowing-types.png', 'lus-blines.jpg', 'lus-seashore.jpg',
+const AUDIO = ['NotoSansKhmer.woff2', 'LibreBaskerville.woff2', 'logo.png', 'host-davin.webp', 'bg-lungs.webp', 'bg-steth.webp', 'bg-scope.webp', 'segment-map.png', 'narrowing-types.png', 'lus-blines.jpg', 'lus-seashore.jpg',
   'real-xr-normal-pa.jpg', 'real-xr-normal-lat.jpg', 'real-xr-pneumonia.jpg', 'real-xr-effusion.png', 'real-xr-mass.png', 'real-xr-copd.jpg', 'real-xr-collapse.jpg',
   'real-ct-normal-ax.jpg', 'real-ct-normal-cor.jpg', 'real-ct-pneumonia.jpg', 'real-ct-effusion.jpg', 'real-ct-mass.jpg', 'real-ct-copd.png', 'real-ct-fibrosis.png', 'real-ct-collapse.jpg', 'real-ct-ptx.png',
   'real-sc-lung-cancer.png', 'real-sc-trachea-mets.png', 'real-sc-dumon-stent.jpg', 'real-sc-tracheomalacia.jpg', 'real-sc-laryngotracheal-stenosis.jpg', 'real-sc-virtual-larynx.png', 'real-sc-doctor-scope.jpg'];
