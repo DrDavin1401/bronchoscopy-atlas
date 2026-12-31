@@ -1,0 +1,73 @@
+/* 3D anatomy explorer */
+main.page-explore { max-width: 1500px; }
+.x3 h1 { margin: 0 0 4px; }
+.x3-scenes { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: thin; }
+.x3-scenes .x3-btn { flex: 0 0 auto; }
+.x3-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 10px; align-items: start; }
+.x3-btn { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; min-height: 34px; min-width: 36px; padding: 4px 12px; font: 600 13px/1.3 system-ui, "Noto Sans Khmer", sans-serif; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.x3-btn:hover { border-color: var(--teal); }
+.x3-btn.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.x3-btn.go { border-color: var(--teal); color: var(--teal); }
+.x3-btn:disabled { opacity: .45; cursor: default; }
+.x3-btn[hidden] { display: none; }
+
+.x3-stage { position: relative; height: clamp(440px, 74vh, 780px); border-radius: 14px; overflow: hidden; background: var(--panel2); border: 1px solid var(--line); }
+.x3-stage:fullscreen { height: 100vh; border-radius: 0; }
+.x3-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.x3-over { touch-action: none; cursor: grab; }
+.x3-over.pen { cursor: crosshair; }
+.x3-wait { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 10px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); text-align: center; max-width: 90%; z-index: 3; }
+.x3-wait[hidden] { display: none; }
+.x3-tools { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }
+.x3-tools .x3-btn, .x3-views .x3-btn { pointer-events: auto; min-height: 30px; padding: 3px 10px; font-size: 12px; box-shadow: var(--shadow); }
+.x3-views { position: absolute; right: 8px; bottom: 8px; display: flex; flex-direction: column; align-items: stretch; gap: 4px; pointer-events: none; }
+.x3-cutbar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: min(420px, calc(100% - 90px)); padding: 8px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.x3-cutbar[hidden] { display: none; }
+.x3-cutbar input { width: 100%; }
+.x3-cutbar .x3-btn { min-height: 28px; font-size: 12px; }
+
+.x3-card { position: absolute; left: 8px; bottom: 8px; width: min(330px, calc(100% - 90px)); max-height: 46%; overflow: auto; padding: 10px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.x3-card[hidden] { display: none; }
+.x3-card h3 { margin: 0 22px 4px 0; font-size: 15px; }
+.x3-card p { margin: 4px 0; font-size: 13px; }
+.x3-kind { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.x3-x { position: absolute; right: 6px; top: 4px; border: 0; background: none; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
+.x3-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 6px; }
+.x3-row > span { font-size: 13px; color: var(--muted); min-width: 44px; }
+.x3-row .x3-btn { min-height: 28px; font-size: 12px; padding: 2px 10px; }
+.x3-quiz { position: absolute; left: 8px; bottom: 8px; width: min(360px, calc(100% - 90px)); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--panel); border: 2px solid var(--teal); }
+.x3-quiz[hidden] { display: none; }
+.x3-quiz b { flex: 1 0 100%; }
+.x3-quiz .ok { color: var(--good); font-weight: 700; }
+.x3-quiz .no { color: var(--bad); font-weight: 700; }
+
+.x3-side { display: flex; flex-direction: column; gap: 6px; height: clamp(440px, 74vh, 780px); padding: 8px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); min-width: 0; }
+.x3-search { width: 100%; min-height: 36px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font: inherit; }
+.x3-tree { flex: 1; min-height: 0; overflow: auto; }
+.x3-group[hidden], .x3-items[hidden], .x3-item[hidden] { display: none; }
+.x3-ghead { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
+.x3-ghead input { width: 18px; height: 18px; flex: 0 0 auto; }
+.x3-grp { flex: 1; display: flex; justify-content: space-between; gap: 8px; align-items: center; background: none; border: 0; color: var(--text); font: 700 13px/1.4 system-ui, "Noto Sans Khmer", sans-serif; text-align: left; padding: 8px 0; cursor: pointer; }
+.x3-grp small { color: var(--muted); font-weight: 400; }
+.x3-item { display: flex; gap: 6px; align-items: flex-start; padding: 2px 0 2px 6px; }
+.x3-eye { flex: 0 0 26px; height: 26px; border: 0; background: none; color: var(--teal); cursor: pointer; font-size: 13px; }
+.x3-name { flex: 1; background: none; border: 0; text-align: left; color: var(--text); font: 13px/1.4 system-ui, sans-serif; padding: 4px; border-radius: 6px; cursor: pointer; }
+.x3-item.off .x3-name { color: var(--muted); }
+.x3-item.sel .x3-name { background: var(--teal); color: #fff; }
+.x3-credit { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+
+@media (max-width: 860px) {
+  .x3-grid { grid-template-columns: minmax(0, 1fr); }
+  .x3-stage { height: clamp(420px, 68vh, 640px); }
+  .x3-side { height: auto; max-height: 60vh; }
+}
+@media (max-width: 560px) {
+  /* fit between the page heading and the bottom bar of a phone */
+  .x3-stage { height: clamp(400px, calc(100vh - 290px), 640px); }
+  .x3-tools { flex-wrap: nowrap; overflow-x: auto; pointer-events: auto; scrollbar-width: none; }
+  .x3-tools .x3-btn { flex: 0 0 auto; }
+  .x3-views { flex-direction: row; left: 8px; right: 8px; overflow-x: auto; pointer-events: auto; scrollbar-width: none; }
+  .x3-views .x3-btn { flex: 0 0 auto; }
+  .x3-card, .x3-quiz { bottom: 48px; width: calc(100% - 16px); max-height: 40%; }
+  .x3-cutbar { bottom: 48px; width: calc(100% - 16px); }
+}

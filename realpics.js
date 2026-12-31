@@ -174,5 +174,17 @@
       videoBlock);
   }
 
-  window.RealPics = { PICS, section };
+  /* one picture with its credit, for the lessons page; null if the name is not in the list */
+  function figure(src) {
+    const { h, L } = UI, p = PICS.find(q => q.src === src);
+    if (!p) return null;
+    const l = LIC[p.lic], alt = L(p.name);
+    return h('figure', { class: 'ls-fig' },
+      h('button', { type: 'button', class: 'figure-pic', 'aria-label': alt, onclick: () => (window.zoomPicture ? window.zoomPicture(p.src, alt) : window.open(p.src, '_blank', 'noopener')) },
+        h('img', { src: p.src, alt, loading: 'lazy', onerror: e => { const c = e.target.closest('figure'); if (c) c.remove(); } })),
+      h('figcaption', {}, h('b', {}, L(T.tag) + ': '), alt,
+        h('span', { class: 'ls-credit', 'data-notr': true }, ' · Photo: ' + p.author + ' · ', h('a', { href: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.file.replace(/ /g, '_')), target: '_blank', rel: 'noopener' }, 'Wikimedia Commons'), ' · ', h('a', { href: l[1], target: '_blank', rel: 'noopener' }, l[0]))));
+  }
+
+  window.RealPics = { PICS, section, figure };
 })();

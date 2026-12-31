@@ -202,6 +202,7 @@
     ['admin', 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4'],
     ['sim', 'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0'],
     ['atlas', 'M12 3v8M12 11l-5 5v5M12 11l5 5v5M7 16l-4 1M17 16l4 1'],
+    ['airmap', 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14'],
     ['orient', 'M12 12m-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0M15.500 8.500l-2 5-5 2 2-5z'],
     ['games', 'M7 8h10a5 5 0 0 1 5 5v1a3.5 3.5 0 0 1-6.3 2.1L15 15H9l-.7 1.1A3.5 3.5 0 0 1 2 14v-1a5 5 0 0 1 5-5zM7 11v4M5 13h4M16 12h.01M18 14h.01'],
     ['quiz', 'M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18h.01M12 12m-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0'],
@@ -212,12 +213,15 @@
     ['lungus', 'M12 4v7M12 11c-2-3-6-3-7 1-1 4-1 7 2 8 2 .5 4-1 5-4M12 11c2-3 6-3 7 1 1 4 1 7-2 8-2 .5-4-1-5-4M9 3h6'],
     ['chestct', 'M3 5h18v14H3zM12 8v10M12 11c-2-2-6-2-6 2 0 3 3 4 4 2M12 11c2-2 6-2 6 2 0 3-3 4-4 2'],
     ['chestx', 'M4 3h16v18H4zM12 6v13M8 8c2 0 3 .5 4 2M16 8c-2 0-3 .5-4 2M7 12c2 0 4 .5 5 2M17 12c-2 0-4 .5-5 2M8 16c1.500 0 3 .3 4 1.500M16 16c-1.500 0-3 .3-4 1.500'],
+    ['lessons', 'M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 2 3 3 0 0 0-2-2H4zM12 6v15'],
+    ['scan3d', 'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10'],
+    ['explore', 'M12 3a3 3 0 1 0 .1 0M12 9v7M7 11l5-1 5 1M9 21l3-5 3 5M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4'],
     ['scope3d', 'M7 3h6v8H7zM10 11v3M10 14c0 5 4 5 8 5M4 21h16M17 5h4v7h-4z'],
     ['report', 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7'],
     ['edit', 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4'],
     ['about', 'M12 12m-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 11v6M12 7h.01']
   ];
-  const MENU = [['', ['home']], ['learn', ['orient', 'patho', 'sim', 'atlas', 'inspect', 'nodes', 'variants', 'ct', 'lungus', 'chestct', 'chestx', 'scope3d']], ['practise', ['quiz', 'games', 'library']], ['clinic', ['patient', 'live', 'report']], ['settings', ['account', 'buy', 'admin', 'edit', 'install', 'about']]];
+  const MENU = [['', ['home']], ['learn', ['explore', 'orient', 'lessons','patho', 'sim', 'airmap', 'atlas', 'inspect', 'nodes', 'variants', 'ct', 'lungus', 'chestct', 'chestx', 'scope3d', 'scan3d']], ['practise', ['quiz', 'games', 'library']], ['clinic', ['patient', 'live', 'report']], ['settings', ['account', 'buy', 'admin', 'edit', 'install', 'about']]];
   const icon = d => s('svg', { viewBox: '0 0 24 24', class: 'ic', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, s('path', { d }));
   const navIcon = name => icon((NAV.find(n => n[0] === name) || NAV[0])[1]);
 

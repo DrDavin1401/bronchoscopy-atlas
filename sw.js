@@ -1,7 +1,9 @@
 /* Offline copy of the app. Newest files are fetched when online; the saved copy is used when offline.
    Raise VERSION after changing any file. */
-const VERSION = 'bronch-v42';
-const FILES = ['./', 'index.html', 'style.css', 'published.js', 'members.js', 'data-airway.js', 'data-learn.js', 'data-patho.js', 'data-guide.js', 'i18n.js', 'airway.js', 'render.js', 'paint.js', 'ui.js', 'auth.js', 'sim.js', 'views.js', 'perform.js', 'games.js', 'quiz.js', 'tools.js', 'realpics.js', 'tree3d.js', 'lungus.js', 'chestct.js', 'chest3d.js', 'scope3d.js', 'xray.js', 'patho.js', 'doctor3d.js', 'patient.js', 'live.js', 'admin.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const VERSION = 'bronch-v46';
+/* the 3D explorer's model files are big and seldom change: saved on first use and kept when the app is updated */
+const MODELS = 'atlas3d-v1';
+const FILES = ['./', 'index.html', 'style.css', 'published.js', 'members.js', 'data-airway.js', 'data-learn.js', 'data-patho.js', 'data-guide.js', 'data-lessons.js', 'data-ra.js', 'lessons.js','i18n.js', 'airway.js', 'render.js', 'paint.js', 'ui.js', 'auth.js', 'sim.js', 'views.js', 'perform.js', 'games.js', 'quiz.js', 'tools.js', 'realpics.js', 'tree3d.js', 'airmap.js', 'scan3d.js', 'explore3d.js', 'explore3d.css', 'lungus.js','chestct.js', 'chest3d.js', 'scope3d.js', 'xray.js', 'patho.js', 'doctor3d.js', 'patient.js', 'live.js', 'admin.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 /* patient audio and the Khmer font are saved too, but a missing file must not stop the install */
 const AUDIO = ['NotoSansKhmer.woff2', 'LibreBaskerville.woff2', 'logo.png', 'host-davin.webp', 'bg-lungs.webp', 'bg-steth.webp', 'bg-scope.webp', 'segment-map.png', 'narrowing-types.png', 'lus-blines.jpg', 'lus-seashore.jpg',
   'real-xr-normal-pa.jpg', 'real-xr-normal-lat.jpg', 'real-xr-pneumonia.jpg', 'real-xr-effusion.png', 'real-xr-mass.png', 'real-xr-copd.jpg', 'real-xr-collapse.jpg',
@@ -34,6 +36,11 @@ self.addEventListener('fetch', e => {
   const range = e.request.headers.get('range');
   if (range) {
     e.respondWith(caches.match(url.href, { ignoreSearch: true }).then(hit => hit ? piece(hit, range) : fetch(e.request)));
+    return;
+  }
+  /* model shapes and surface pictures (their address changes when they do): the saved copy first */
+  if (/\/atlas3d\/.+\.(gz|jpg|png)$/.test(url.pathname)) {
+    e.respondWith(caches.open(MODELS).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(res => { if (res.status === 200) c.put(e.request, res.clone()); return res; }))));
     return;
   }
   e.respondWith(
