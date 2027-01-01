@@ -15,6 +15,7 @@
     allTitle: ['Chest articles on The Radiology Assistant', 'អត្ថបទអំពីទ្រូងលើ The Radiology Assistant', 'Articles thoraciques de The Radiology Assistant'],
     allNote: ['Each link opens the original article on their own website, in English. It needs the internet.', 'តំណនីមួយៗបើកអត្ថបទដើមលើគេហទំព័ររបស់គេ ជាភាសាអង់គ្លេស។ ត្រូវការអ៊ីនធឺណិត។', 'Chaque lien ouvre l\'article original sur leur site, en anglais. Internet requis.'],
     contents: ['Contents', 'មាតិកា', 'Sommaire'],
+    films: ['Pictures to study', 'រូបភាពសម្រាប់សិក្សា', 'Images à étudier'],
     scroll: ['Scroll through the images', 'រំកិលមើលរូបភាព', 'Faites défiler les images'],
     scrollHow: ['Turn the mouse wheel over the picture, or move the slider.', 'បង្វិលកង់ mouse លើរូប ឬអូសរបារ។', 'Utilisez la molette sur l\'image ou le curseur.'],
     slice: ['Slice', 'ផ្នែកកាត់', 'Coupe'],
@@ -351,8 +352,10 @@
         return;
       }
 
+      const films = window.LessonPics && window.LessonPics.section(l.id); /* rendered films and slices (lessonpics.js) */
       const stacks = (l.stacks || []).map(st => ({ fig: stack(st), caption: st[3] })).filter(st => st.fig);
       const parts = [['ls-look', x('look')]];
+      if (films) parts.push(['ls-films', x('films')]);
       if (stacks.length) parts.push(['ls-scroll', x('scroll')]);
       if (l.table) parts.push(['ls-table', x('table')]);
       parts.push(['ls-keep', x('keep')], ['ls-ask', x('ask')]);
@@ -377,6 +380,7 @@
             i === at ? parts.map(([id, name]) => h('button', { type: 'button', class: 'sub', onclick: () => go(id) }, name)) : null])),
           h('div', { class: 'ra-box' }, h('p', {}, L(l.intro)))),
         l.pics.length ? row(l.pics.map(drawing), [h('h3', {}, x('look')), h('ul', { class: 'ls-points' }, l.points.map(p => h('li', {}, L(p))))], 'ls-look') : h('section', { class: 'ra-box', id: 'ls-look' }, h('h3', {}, x('look')), h('ul', { class: 'ls-points' }, l.points.map(p => h('li', {}, L(p))))),
+        films,
         stacks.length ? h('div', { id: 'ls-scroll' }, stacks.map(st => row(st.fig, [h('h3', {}, x('scroll')), h('p', {}, L(st.caption)), h('p', { class: 'ra-small' }, x('scrollHow'))]))) : null,
         l.table ? h('section', { class: 'ra-box ls-tablewrap', id: 'ls-table' }, h('table', { class: 'ls-table' },
           h('thead', {}, h('tr', {}, l.table.head.map(c => h('th', {}, L(c))))),

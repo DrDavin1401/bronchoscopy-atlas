@@ -619,7 +619,8 @@
   let EMPTY = null;
   window.CHESTMODEL = {
     A, BD, SCENS, huAt, ensureVol, xScene, meshFor, heartMesh, patch3, domeY, effLvl, CE, MS, MR, BU, BR, HC, HR, CAPS,
-    SC, obl, HIL, HIL2, PS, CAV, tableZ, LUNG0,
+    SC, obl, HIL, HIL2, PS, CAV, tableZ, LUNG0, LBL,
+    tag: () => TAG, /* what the last huAt() point was, for labels on the lesson pictures */
     emptyVol: () => EMPTY || (EMPTY = { VW: new Uint8Array(NX * NY * NZ), LU: new Uint8Array(NX * NY * NZ) }),
     getTree: () => { if (!TREE) makeTree(); return TREE; },
     grid: { VX, VOX0, VOY0, VOZ0, NX, NY, NZ }

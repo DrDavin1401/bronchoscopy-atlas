@@ -1,9 +1,9 @@
 /* Offline copy of the app. Newest files are fetched when online; the saved copy is used when offline.
    Raise VERSION after changing any file. */
-const VERSION = 'bronch-v49';
+const VERSION = 'bronch-v50';
 /* the 3D explorer's model files are big and seldom change: saved on first use and kept when the app is updated */
 const MODELS = 'atlas3d-v1';
-const FILES = ['./', 'index.html', 'style.css', 'published.js', 'members.js', 'data-airway.js', 'data-learn.js', 'data-patho.js', 'data-guide.js', 'data-lessons.js', 'lessons.js','i18n.js', 'airway.js', 'render.js', 'paint.js', 'ui.js', 'auth.js', 'sim.js', 'views.js', 'perform.js', 'games.js', 'quiz.js', 'tools.js', 'realpics.js', 'tree3d.js', 'airmap.js', 'scan3d.js', 'explore3d.js', 'explore3d.css', 'design.css', 'icons.js', 'lungus.js','chestct.js', 'chest3d.js', 'scope3d.js', 'xray.js', 'patho.js', 'doctor3d.js', 'patient.js', 'live.js', 'admin.js', 'toolmap.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'index.html', 'style.css', 'published.js', 'members.js', 'data-airway.js', 'data-learn.js', 'data-patho.js', 'data-guide.js', 'data-lessons.js', 'lessons.js','i18n.js', 'airway.js', 'render.js', 'paint.js', 'ui.js', 'auth.js', 'sim.js', 'views.js', 'perform.js', 'games.js', 'quiz.js', 'tools.js', 'realpics.js', 'tree3d.js', 'airmap.js', 'scan3d.js', 'explore3d.js', 'explore3d.css', 'design.css', 'icons.js', 'lungus.js','chestct.js', 'chest3d.js', 'scope3d.js', 'xray.js', 'patho.js', 'doctor3d.js', 'patient.js', 'live.js', 'admin.js', 'toolmap.js', 'lessonpics.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 /* patient audio and the Khmer font are saved too, but a missing file must not stop the install */
 const AUDIO = ['NotoSansKhmer.woff2', 'LibreBaskerville.woff2', 'logo.png', 'host-davin.webp', 'bg-lungs.webp', 'bg-steth.webp', 'bg-scope.webp', 'segment-map.png'];
 ['en', 'km', 'fr'].forEach(lang => {

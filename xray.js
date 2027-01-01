@@ -347,6 +347,24 @@
   const LABEL = { name: 'Dr. KHOEURN Davin', role: 'Pulmonologist', app: 'Dr.Share Chest Atlas', what: 'Chest X-ray' };
   const GOOD = () => { try { sound.play('good'); } catch (e) { /* no sound */ } }, BAD = () => { try { sound.play('bad'); } catch (e) { /* no sound */ } };
 
+  /* still films for the lessons (lessonpics.js): the same chest and the same rays as this page */
+  const stillJobs = {};
+  window.XRAYMODEL = {
+    NM, CASES, W: NCOL, H: NROW,
+    /* builds the chest for this case a little at a time; true when it is ready */
+    step(scen, ms) {
+      if (!BONE) { if (!boneJob) boneJob = boneBuilder(); if (boneJob.step(ms)) boneJob = null; return false; }
+      if (CACHE[scen]) return true;
+      const j = stillJobs[scen] || (stillJobs[scen] = caseBuilder(scen));
+      if (j.step(ms)) delete stillJobs[scen];
+      return !!CACHE[scen];
+    },
+    image(scen, yaw, out) { makeImage(CACHE[scen], yaw, out); },
+    /* where a point of the chest lands on the film, as parts of its width and height */
+    spot: (X, Y, Z, yaw) => [(X * Math.cos(yaw) + Z * Math.sin(yaw) + UMAX) / UC / NCOL, (YT - Y) / UC / NROW],
+    rib: () => [-0.909, ribY(RIBS[2], 2.0), BD * Math.cos(2.0)]
+  };
+
   views.chestx = main => {
     const state = { scen: 'normal', quiz: false, target: null, picked: null, right: 0, total: 0, labels: false };
     const cam = { yaw: 0, pitch: 0.2, ty: null, tp: null };
