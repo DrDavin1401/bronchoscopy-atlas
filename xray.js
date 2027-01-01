@@ -30,7 +30,7 @@
     disclaimer: ['For learning only. A real chest X-ray is read by a doctor with the whole patient history.', 'សម្រាប់សិក្សាប៉ុណ្ណោះ។ រូបថត X-ray ទ្រូងពិតត្រូវបានអានដោយគ្រូពេទ្យ ជាមួយប្រវត្តិអ្នកជំងឺទាំងមូល។', 'Pour apprendre uniquement. Une vraie radiographie est lue par un médecin avec toute l\'histoire du patient.'],
     sim: ['SIMULATION', 'ការក្លែងធ្វើ', 'SIMULATION'],
     making: ['Making the X-ray…', 'កំពុងបង្កើតរូប X-ray…', 'Préparation de la radio…'],
-    realNote: ['The pictures above are simulations. Real X-rays with a free licence are at the bottom of this page, with credit.', 'រូបភាពខាងលើជាការក្លែងធ្វើ។ រូបថត X-ray ពិតដែលមានអាជ្ញាប័ណ្ណសេរី នៅខាងក្រោមបំផុតនៃទំព័រនេះ ជាមួយឈ្មោះអ្នកនិពន្ធ។', 'Les images ci-dessus sont des simulations. De vraies radiographies sous licence libre sont en bas de cette page, avec leur crédit.'],
+    realNote: ['The pictures above are simulations, not patient images.', 'រូបភាពខាងលើជាការក្លែងធ្វើ មិនមែនរូបអ្នកជំងឺទេ។', 'Les images ci-dessus sont des simulations, pas des images de patients.'],
     front: ['front', 'មុខ', 'avant'], back: ['back', 'ក្រោយ', 'arrière'],
     names: ['Show names', 'បង្ហាញឈ្មោះ', 'Afficher les noms'], namesOff: ['Hide names', 'លាក់ឈ្មោះ', 'Masquer les noms'],
     namesHint: ['Names appear on the front (PA or AP) and side views. Turn the chest to one of them.', 'ឈ្មោះបង្ហាញនៅទិដ្ឋភាពពីមុខ (PA ឬ AP) និងចំហៀង។ បង្វិលទ្រូងទៅមួយក្នុងចំណោមទាំងនោះ។', 'Les noms s\'affichent de face (PA ou AP) et de profil. Tournez le thorax vers l\'une de ces vues.'],

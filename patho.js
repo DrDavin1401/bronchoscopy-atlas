@@ -119,7 +119,7 @@
     const host = h('div', {});
     const tabs = h('div', { class: 'tabs' });
     let stop = null, tab = arg === 'quiz' ? 'quiz' : 'atlas', group = 'all';
-    main.append(h('header', { class: 'page-head' }, h('h1', {}, L(['Pathology', 'រោគសញ្ញាក្នុងកែវឆ្លុះ', 'Pathologies'])), h('p', {}, 'Computer-made pictures for learning. They are not patient images. Real bronchoscopy views with a free licence are at the bottom of the picture atlas.')), tabs, host);
+    main.append(h('header', { class: 'page-head' }, h('h1', {}, L(['Pathology', 'រោគសញ្ញាក្នុងកែវឆ្លុះ', 'Pathologies'])), h('p', {}, 'Computer-made pictures for learning. They are not patient images.')), tabs, host);
 
     const clear = () => { if (stop) { stop(); stop = null; } host.textContent = ''; };
     const draw = () => {
@@ -151,10 +151,9 @@
         list.filter(x => group === 'all' || x.group === group).forEach(x => grid.append(h('button', { class: 'pic-tile', onclick: () => detail(x) }, picture(x, 220, 'pic'), h('span', {}, L(x.name)), x.premium ? h('em', {}, 'Premium') : null)));
       };
       chips.append(h('button', { class: 'chip', 'data-g': 'all', onclick: () => { group = 'all'; fill(); } }, L(['All', 'ទាំងអស់', 'Tout'])), groups.map(g => h('button', { class: 'chip', 'data-g': g, onclick: () => { group = g; fill(); } }, L(GROUPS[g]))));
-      const narrowing = window.figureCard ? window.figureCard('narrowing-types.png', 'Sheet of eight patterns of airway narrowing, each with a line drawing and a picture', 'Airway narrowing patterns', 'Eight patterns of airway narrowing, each with a line drawing and a picture. Unlike the computer-made pictures below, this sheet has real images. No patient name or details are shown.') : null;
       /* links to real bronchoscopy videos (realpics.js) */
       const real = window.RealPics ? window.RealPics.section('sc') : null;
-      host.append(narrowing, chips, grid, real, Auth.premium() ? null : lockCard('More pictures (tumours, infections, rare airway diseases, after-treatment views), clinical cases and a timed practice exam.'));
+      host.append(chips, grid, real, Auth.premium() ? null : lockCard('More pictures (tumours, infections, rare airway diseases, after-treatment views), clinical cases and a timed practice exam.'));
       fill();
     }
 

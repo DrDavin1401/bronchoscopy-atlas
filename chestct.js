@@ -45,7 +45,7 @@
     lmAbd: ['Upper abdomen: liver, stomach, spleen', 'ពោះផ្នែកលើ៖ ថ្លើម ក្រពះ ស្ពៀន', 'Haut de l\'abdomen : foie, estomac, rate'],
     lmCo: ['Front-to-back position of the plane', 'ទីតាំងពីមុខទៅក្រោយនៃប្លង់', 'Position d\'avant en arrière du plan'],
     lmSa: ['Right-to-left position of the plane', 'ទីតាំងពីស្តាំទៅឆ្វេងនៃប្លង់', 'Position de droite à gauche du plan'],
-    realNote: ['The pictures above are simulations. Real CT scans with a free licence are at the bottom of this page, with credit.', 'រូបភាពខាងលើជាការក្លែងធ្វើ។ ការស្កែន CT ពិតដែលមានអាជ្ញាប័ណ្ណសេរី នៅខាងក្រោមបំផុតនៃទំព័រនេះ ជាមួយឈ្មោះអ្នកនិពន្ធ។', 'Les images ci-dessus sont des simulations. De vrais scanners sous licence libre sont en bas de cette page, avec leur crédit.']
+    realNote: ['The pictures above are simulations, not patient images.', 'រូបភាពខាងលើជាការក្លែងធ្វើ មិនមែនរូបអ្នកជំងឺទេ។', 'Les images ci-dessus sont des simulations, pas des images de patients.']
   };
   const x = k => L(TXT[k]);
 
