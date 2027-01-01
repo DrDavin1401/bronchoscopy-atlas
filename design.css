@@ -1,0 +1,72 @@
+/* The app's design, "Hospital Navy". Loaded after style.css and explore3d.css, so it wins over their colours.
+   The [data-theme] in the selectors gives these rules the same weight as the older light-theme rules. */
+
+:root[data-theme="light"] { --bg: #eef1f6; --panel: #ffffff; --panel2: #eef2f7; --line: #d7deea; --text: #10233f; --muted: #586a85; --teal: #0d6e68; --shadow: 0 1px 2px #10233f1a, 0 4px 14px #10233f0d; }
+:root[data-theme="dark"] { --bg: #0a1220; --panel: #121e33; --panel2: #1a2942; --line: #2a3b59; --text: #e8eef7; --muted: #9db0cb; --teal: #2dd4bf; --shadow: 0 1px 2px #0006, 0 8px 24px #0004; }
+
+/* type and background */
+:root[data-theme] body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans Khmer", "Khmer UI", "Leelawadee UI", sans-serif; }
+:root[data-theme] body::before, :root[data-theme] body::after { display: none; }
+:root[data-theme] h1, :root[data-theme] h2 { letter-spacing: -.02em; font-weight: 700; }
+:root[data-theme] .page-head p { color: var(--muted); text-shadow: none; }
+
+/* navy header, side menu and phone bar */
+:root[data-theme] .top { background: #0f2440; box-shadow: none; border-bottom: 3px solid #14b8a6; }
+:root[data-theme] #side { background: #0f2440; border-right: 0; }
+:root[data-theme] #side a { color: #b9c8de; }
+:root[data-theme] #side a.on, :root[data-theme] #side a:hover { background: #ffffff17; color: #ffffff; }
+:root[data-theme] #side a.on { box-shadow: inset 3px 0 0 #2dd4bf; }
+:root[data-theme] .nav-group { color: #7d93b6; }
+:root[data-theme] .menu-switches .chip { background: #ffffff14; border-color: #ffffff30; color: #fff; }
+@media (max-width: 860px) {
+  :root[data-theme] #bar { background: #0f2440; border-top: 3px solid #14b8a6; }
+  :root[data-theme] #bar a, :root[data-theme] #bar button { color: #b9c8de; }
+  :root[data-theme] #bar a.on { color: #5eead4; }
+}
+
+/* cards */
+:root[data-theme] .card, :root[data-theme] .tile { background: var(--panel); border-radius: 14px; box-shadow: var(--shadow); }
+
+/* home: banner, then the tools, then the rest */
+:root[data-theme] main.page-home { display: flex; flex-direction: column; }
+:root[data-theme] main.page-home > .tiles { order: 1; margin-bottom: 18px; }
+:root[data-theme] main.page-home > .card { order: 2; }
+:root[data-theme] .hero { background: linear-gradient(120deg, #0f2440, #153a63 70%, #0d6e68); color: #ffffff; border: 0; border-radius: 14px; padding: 20px 22px; }
+:root[data-theme] .hero h1 { font-size: 32px; }
+:root[data-theme] .hero .muted { color: #c3d3ea; }
+:root[data-theme] .hero .kicker { color: #5eead4; }
+:root[data-theme] .hero .ring .bg { stroke: #ffffff26; }
+:root[data-theme] .hero .ring .fg { stroke: #2dd4bf; }
+:root[data-theme] .hero .ring text { fill: #ffffff; }
+:root[data-theme] .hero .btn.primary { background: #2dd4bf; border-color: #2dd4bf; color: #06231f; }
+:root[data-theme] .hero .btn.accent { background: #ffffff1c; border-color: #ffffff55; color: #fff; }
+:root[data-theme] .host-photos { width: auto; max-width: 100%; }
+:root[data-theme] .host-photos button { flex-basis: 150px; border-color: #ffffff55; }
+
+/* home: one card for each tool, icon on top */
+:root[data-theme] .tiles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+:root[data-theme] .tile { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; text-align: center; padding: 18px 10px 14px; row-gap: 6px; }
+:root[data-theme] .tile .ic { width: 54px; height: 54px; padding: 13px; border-radius: 16px; background: #0f2440; color: #5eead4; }
+:root[data-theme="dark"] .tile .ic { background: #0a2a3a; box-shadow: inset 0 0 0 1px #2dd4bf44; }
+:root[data-theme] .tile b { font-size: 14px; font-weight: 650; line-height: 1.35; }
+:root[data-theme] .tile span { font-size: 12px; line-height: 1.45; }
+
+/* phones: a short banner, so the tools show on the first screen */
+@media (max-width: 560px) {
+  :root[data-theme] .hero { padding: 14px 16px; gap: 4px; }
+  :root[data-theme] .hero h1 { font-size: 26px; margin-bottom: 2px; }
+  :root[data-theme] .hero p { margin-bottom: 4px; }
+  :root[data-theme] .host-photos { margin: 2px 0 8px; }
+  :root[data-theme] .host-photos button { flex-basis: 84px; }
+  :root[data-theme] .ring-box { grid-auto-flow: column; justify-content: start; align-items: center; gap: 10px; }
+  :root[data-theme] .ring { width: 52px; height: 52px; }
+  :root[data-theme] .ring text { font-size: 27px; }
+}
+
+/* two spots that were hard to read */
+:root[data-theme="light"] .tag.ok { color: #15803d; border-color: #15803d; }
+:root[data-theme] .ra-links .btn.primary { color: #1d1400; }
+:root[data-theme="dark"] .ra-box a:not(.btn) { color: #0d6e68; } /* these boxes stay white in the dark theme */
+
+/* dark text on the bright teal of the dark theme */
+:root[data-theme="dark"] .x3-btn.on { color: #04161b; }

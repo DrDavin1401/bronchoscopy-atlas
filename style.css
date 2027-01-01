@@ -584,3 +584,11 @@ main.page-scan3d { max-width: 1500px; }
 .ls-view .ls-frames[hidden] { display: none; }
 .ls-view .ls-frames input { flex: 1; min-width: 0; }
 .ls-view .ls-frames p { width: 100%; margin: 0; text-align: center; }
+
+/* tool icons (icons.js): one line icon on every tool button */
+.ti { width: 1.2em; height: 1.2em; flex: none; vertical-align: -0.22em; margin-right: 7px; }
+.chip .ti { margin-right: 0; }
+.x3-btn .ti { margin-right: 5px; }
+.ti.after { margin: 0 0 0 7px; }
+.ti.only, .x3-btn .ti.only { margin: 0; vertical-align: -0.2em; }
+.ctl i .ti { width: 23px; height: 23px; margin: 0; display: block; }
