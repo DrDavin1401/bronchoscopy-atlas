@@ -7,15 +7,18 @@
   UI.chrome();
   UI.route();
   let wasGated = Auth.gateOn();
+  let wasUser = !!Auth.user();
   Auth.onChange(() => {
     const gated = Auth.gateOn();
     UI.chrome();
-    if (wasGated && !gated && location.hash.startsWith('#/account')) {
-      /* just signed in through the password gate: open the page they wanted, or Home */
+    const justSignedIn = !!Auth.user() && !wasUser;
+    wasUser = !!Auth.user();
+    if (justSignedIn && location.hash.startsWith('#/account')) {
+      /* just signed in: open the page they wanted, or the tool map */
       wasGated = gated;
       let next = '';
       try { next = sessionStorage.getItem('drshare-bronch-next') || ''; sessionStorage.removeItem('drshare-bronch-next'); } catch (e) { /* private mode */ }
-      location.hash = /^#\/[a-z]/.test(next) && !next.startsWith('#/account') ? next : '#/home';
+      location.hash = /^#\/[a-z]/.test(next) && !next.startsWith('#/account') ? next : '#/map';
       return;
     }
     wasGated = gated;

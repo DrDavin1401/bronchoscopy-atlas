@@ -1,6 +1,5 @@
 /* Lung ultrasound 3D: a chest you can turn, 12 scan zones, and a simulated ultrasound picture for each zone.
-   The chest and the scan pictures are drawn by this file (no libraries): a teaching simulation. At the bottom of the page are two real scans
-   with a free licence (CC BY-SA 4.0, author Tinss, Wikimedia Commons), shown with credit, licence and source link. */
+   The chest and the scan pictures are drawn by this file (no libraries): a teaching simulation. */
 (function () {
   const { h, s, views, L, sound } = UI;
   const TAU = Math.PI * 2;
@@ -10,7 +9,7 @@
   /* ---------- words: [English, Khmer, French] ---------- */
   const TXT = {
     title: ['Lung ultrasound 3D', 'អ៊ុលត្រាសោនសួត 3D', 'Échographie pulmonaire 3D'],
-    sub: ['Turn the chest, put the probe on a zone, and see the picture you would get. The pictures here are simulated for learning. Two real scans are at the bottom.', 'បង្វិលទ្រូង ដាក់ប្រូបលើតំបន់មួយ ហើយមើលរូបភាពដែលអ្នកនឹងឃើញ។ រូបភាពនៅទីនេះជាការក្លែងធ្វើសម្រាប់សិក្សា។ ការស្កេនពិតពីរនៅខាងក្រោមបំផុត។', 'Tournez le thorax, posez la sonde sur une zone et voyez l\'image obtenue. Les images ici sont simulées pour apprendre. Deux vraies échographies sont en bas.'],
+    sub: ['Turn the chest, put the probe on a zone, and see the picture you would get. The pictures here are simulated for learning.', 'បង្វិលទ្រូង ដាក់ប្រូបលើតំបន់មួយ ហើយមើលរូបភាពដែលអ្នកនឹងឃើញ។ រូបភាពនៅទីនេះជាការក្លែងធ្វើសម្រាប់សិក្សា។', 'Tournez le thorax, posez la sonde sur une zone et voyez l\'image obtenue. Les images ici sont simulées pour apprendre.'],
     draft: ['Simulation · draft for review', 'ការក្លែងធ្វើ · សេចក្តីព្រាង ត្រូវពិនិត្យ', 'Simulation · brouillon à relire'],
     case: ['Case', 'ករណី', 'Cas'],
     hint: ['Drag the chest to turn it. Tap a dot to put the probe there.', 'អូសទ្រូងដើម្បីបង្វិល។ ចុចលើចំណុចដើម្បីដាក់ប្រូប។', 'Faites glisser le thorax pour le tourner. Touchez un point pour poser la sonde.'],
@@ -32,28 +31,8 @@
     random: ['Random case', 'ករណីចៃដន្យ', 'Cas au hasard'],
     disclaimer: ['For learning only. Real scanning needs hands-on training and clinical judgement.', 'សម្រាប់សិក្សាប៉ុណ្ណោះ។ ការស្កេនពិតត្រូវការហ្វឹកហាត់ និងការវិនិច្ឆ័យគ្លីនិក។', 'Pour apprendre uniquement. L\'échographie réelle demande une formation pratique et un jugement clinique.'],
     turning: ['Turning…', 'កំពុងបង្វិល…', 'Rotation…'],
-    realTitle: ['Real ultrasound pictures', 'រូបអ៊ុលត្រាសោនពិតប្រាកដ', 'Vraies images d\'échographie'],
-    realSub: ['Two real lung scans with a free licence. Compare each one with the simulation above. The rest of this page is simulated.', 'ការស្កេនសួតពិតប្រាកដពីរ មានអាជ្ញាប័ណ្ណសេរី។ ប្រៀបធៀបនីមួយៗជាមួយការក្លែងធ្វើខាងលើ។ ផ្នែកផ្សេងទៀតនៃទំព័រនេះជាការក្លែងធ្វើ។', 'Deux vraies échographies pulmonaires sous licence libre. Comparez chacune à la simulation ci-dessus. Le reste de la page est simulé.'],
-    realTag: ['Real image', 'រូបភាពពិត', 'Image réelle'],
-    realTap: ['Tap the picture to see it at full size.', 'ចុចលើរូបភាពដើម្បីមើលទំហំពេញ។', 'Touchez l\'image pour la voir en grand.'],
-    realSim: ['Show the matching simulation', 'បង្ហាញការក្លែងធ្វើដែលត្រូវគ្នា', 'Voir la simulation correspondante'],
-    realLic: ['Licence', 'អាជ្ញាប័ណ្ណ', 'Licence'], realSrc: ['Source page', 'ទំព័រប្រភព', 'Page source'],
-    realRule: ['Shared under CC BY-SA 4.0: if you reuse it, credit the author and share it under the same licence. The picture is not changed. No patient name is shown.', 'ចែករំលែកតាម CC BY-SA 4.0៖ បើប្រើឡើងវិញ សូមដាក់ឈ្មោះអ្នកនិពន្ធ ហើយចែកក្រោមអាជ្ញាប័ណ្ណដូចគ្នា។ រូបភាពមិនត្រូវបានកែប្រែទេ។ មិនបង្ហាញឈ្មោះអ្នកជំងឺទេ។', 'Partagée sous CC BY-SA 4.0 : si vous la réutilisez, citez l\'auteur et partagez-la sous la même licence. L\'image n\'est pas modifiée. Aucun nom de patient n\'apparaît.']
   };
 
-  /* real pictures (free licence). Credit, licence and source are shown with each one. */
-  const REAL = [
-    { src: 'lus-blines.jpg', page: 'https://commons.wikimedia.org/wiki/File:B_lines_on_a_lung_ultrasound_of_a_patient_with_fibrosis.jpg', author: 'Tinss',
-      name: ['B-lines (real scan)', 'B-lines (ការស្កេនពិត)', 'Lignes B (vraie échographie)'],
-      alt: ['Real lung ultrasound with bright vertical B-lines', 'អ៊ុលត្រាសោនសួតពិត ដែលមាន B-lines បញ្ឈរភ្លឺ', 'Vraie échographie pulmonaire avec des lignes B verticales brillantes'],
-      text: ['Real scan, shared by its author as a patient with lung fibrosis. Bright vertical streaks (B-lines) start at the pleural line, run to the bottom of the picture and wipe out the A-lines. B-lines are not specific: fluid, fibrosis and inflammation can all cause them.', 'ការស្កេនពិត ចែករំលែកដោយអ្នកនិពន្ធថាជាអ្នកជំងឺសួតរឹង (fibrosis)។ ឆ្នូតបញ្ឈរភ្លឺ (B-lines) ចេញពីបន្ទាត់ស្រទាប់ស្រោមសួត រត់ដល់បាតរូប ហើយលុប A-lines។ B-lines មិនបង្ហាញជាក់លាក់ទេ៖ ទឹក សួតរឹង និងការរលាក សុទ្ធតែអាចបង្កបាន។', 'Vraie échographie, présentée par son auteur comme celle d\'un patient avec une fibrose pulmonaire. Des traînées verticales brillantes (lignes B) partent de la ligne pleurale, vont jusqu\'au bas de l\'image et effacent les lignes A. Les lignes B ne sont pas spécifiques : liquide, fibrose et inflammation peuvent les causer.'],
-      sim: { scen: 'fibrosis', zone: 'R-post-low', mode: 'b' } },
-    { src: 'lus-seashore.jpg', page: 'https://commons.wikimedia.org/wiki/File:Sea_shore_sign_on_a_lung_ultrasound.jpg', author: 'Tinss',
-      name: ['Sea-shore sign (real scan)', 'សញ្ញាឆ្នេរសមុទ្រ (ការស្កេនពិត)', 'Signe de la plage (vraie échographie)'],
-      alt: ['Real lung ultrasound with the picture on top and M-mode below showing the sea-shore sign', 'អ៊ុលត្រាសោនសួតពិត រូបនៅខាងលើ និង M-mode នៅខាងក្រោមបង្ហាញសញ្ញាឆ្នេរសមុទ្រ', 'Vraie échographie pulmonaire, image en haut et mode M en bas montrant le signe de la plage'],
-      text: ['Real scan: the picture is on top and M-mode is below. Above the pleural line the M-mode shows straight horizontal lines (the chest wall, which does not move). Below it the picture is grainy like sand (the lung sliding). Together they make the sea-shore sign, which means the lung is sliding on the chest wall.', 'ការស្កេនពិត៖ រូបនៅខាងលើ ហើយ M-mode នៅខាងក្រោម។ ខាងលើបន្ទាត់ស្រទាប់ស្រោមសួត M-mode បង្ហាញបន្ទាត់ផ្ដេកត្រង់ (ជញ្ជាំងទ្រូង ដែលមិនកម្រើក)។ ខាងក្រោមវាមានគ្រាប់ដូចខ្សាច់ (សួតរអិល)។ ទាំងពីរបង្កើតបានជាសញ្ញាឆ្នេរសមុទ្រ មានន័យថាសួតកំពុងរអិលលើជញ្ជាំងទ្រូង។', 'Vraie échographie : l\'image est en haut et le mode M en bas. Au-dessus de la ligne pleurale, le mode M montre des lignes horizontales droites (la paroi, qui ne bouge pas). En dessous, l\'aspect est granuleux comme du sable (le poumon qui glisse). Ensemble, ils forment le signe de la plage : le poumon glisse contre la paroi.'],
-      sim: { scen: 'normal', zone: 'R-ant-up', mode: 'm' } }
-  ];
   /* words added from the Ultrasound Teaching Manual (Hofer, 4th ed., Thieme 2021), Lesson 8: own wording and own drawings */
   Object.assign(TXT, {
     layers: ['Show layers', 'បង្ហាញស្រទាប់', 'Afficher les couches'], layersOff: ['Hide layers', 'លាក់ស្រទាប់', 'Masquer les couches'],
@@ -685,25 +664,7 @@
       h('div', { class: 'lus-split' },
         h('section', { class: 'card' }, caseBar, stage, h('p', { class: 'muted small' }, x('hint')), viewBar, zoneBox),
         h('section', { class: 'card' }, probeLine, modeBar, cb, layerBox, cm, mCap, holdBox, infoBox, h('p', { class: 'source' }, x('disclaimer')))),
-      manualSection(),
-      h('section', { class: 'lus-real' },
-        h('h2', {}, x('realTitle')), h('p', { class: 'muted' }, x('realSub')),
-        h('div', { class: 'lus-realgrid' }, REAL.map(r => h('article', { class: 'card figure-card' },
-          h('div', { class: 'row between' }, h('h3', {}, L(r.name)), h('span', { class: 'tag' }, x('realTag'))),
-          h('button', { type: 'button', class: 'figure-pic', 'aria-label': L(r.alt), onclick: () => (window.zoomPicture ? window.zoomPicture(r.src, L(r.alt)) : window.open(r.src, '_blank', 'noopener')) },
-            h('img', { src: r.src, alt: L(r.alt), loading: 'lazy', onerror: e => { const c = e.target.closest('.figure-card'); if (c) c.remove(); } })),
-          h('p', {}, L(r.text)),
-          h('p', { class: 'muted small' }, x('realTap')),
-          h('p', { class: 'lus-credit', style: 'font-size:12px', 'data-notr': true }, 'Photo: ' + r.author + ' · Wikimedia Commons · CC BY-SA 4.0'),
-          h('p', { class: 'small' }, h('a', { href: r.page, target: '_blank', rel: 'noopener' }, x('realSrc')), ' · ', h('a', { href: 'https://creativecommons.org/licenses/by-sa/4.0/', target: '_blank', rel: 'noopener' }, x('realLic') + ' CC BY-SA 4.0')),
-          h('p', { class: 'muted small' }, x('realRule')),
-          h('button', { type: 'button', class: 'btn', onclick: () => showSim(r.sim) }, x('realSim')))))));
-    function showSim(s) {
-      state.quiz = false; state.answers = {}; state.right = 0; state.scen = s.scen; state.mode = s.mode;
-      cm.style.display = s.mode === 'm' ? '' : 'none'; mCap.style.display = s.mode === 'm' ? '' : 'none';
-      select(s.zone, true); refresh();
-      try { main.scrollIntoView({ behavior: 'smooth', block: 'start' }); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { /* ok */ }
-    }
+      manualSection());
     buildZones(); refresh(); select(state.zone, false);
 
     /* ---------- 3D drawing ---------- */

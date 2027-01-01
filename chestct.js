@@ -753,13 +753,6 @@
       h('div', { class: 'lus-split' },
         h('section', { class: 'card' }, caseBar, stage, h('p', { class: 'muted small' }, x('hint')), viewBar, optBar, h('b', { class: 'small' }, x('plane')), planeBar, range, presetBar, g3 ? h('p', { class: 'muted small' }, x('note3d')) : null),
         h('section', { class: 'card' }, levelLine, lmLine, cs, winBar, infoBox)));
-    /* real CT scans with a free licence (realpics.js); the button shows the matching simulated case and plane */
-    if (window.RealPics) main.append(window.RealPics.section('ct', p => {
-      if (state.quiz) toggleQuiz();
-      chooseCase(p.sim.scen); if (p.sim.plane && p.sim.plane !== state.plane) setPlane(p.sim.plane);
-      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { /* ok */ }
-    }));
-
     /* ---------- the CT picture ---------- */
     let img = null, tagBuf = null, curGeo = null, huBuf = null, huTmp = null;
     function fitSlice() {

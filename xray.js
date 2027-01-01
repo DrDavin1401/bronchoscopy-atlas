@@ -425,13 +425,6 @@
       h('div', { class: 'lus-split' },
         h('section', { class: 'card' }, caseBar, stage, h('p', { class: 'muted small' }, x('hint')), viewBar, h('div', { class: 'row', style: 'align-items:center;gap:8px' }, h('b', { class: 'small' }, x('angle')), angleVal), slider),
         h('section', { class: 'card' }, viewLine, cs, quizBar, infoBox)));
-    /* real X-rays with a free licence (realpics.js); the button shows the matching simulated case */
-    if (window.RealPics) main.append(window.RealPics.section('xr', p => {
-      if (state.quiz) toggleQuiz();
-      chooseCase(p.sim.scen); if (p.sim.yaw != null) turnTo(p.sim.yaw);
-      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { /* ok */ }
-    }));
-
     /* ---------- the X-ray picture on the page ---------- */
     function viewNameKey(yaw) {
       const a = Math.abs(yaw);

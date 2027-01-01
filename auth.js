@@ -25,6 +25,23 @@
   async function open(keyBytes, box) { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, await aes(keyBytes), unb64(box.ct))); }
   const userId = async name => b64(await crypto.subtle.digest('SHA-256', enc.encode('drshare-bronch:' + name.trim().toLowerCase())));
 
+  /* ---------- subscriptions: a member with an "until" date can sign in up to and including that day ---------- */
+  const PLANS = { month: 1, year: 12 };
+  const pad = n => String(n).padStart(2, '0');
+  const isoDay = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const today = () => isoDay(new Date());
+  const isDay = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+  /* the same day of a later month (or its last day, if that month is shorter) */
+  const addMonths = (day, n) => {
+    const [y, m, d] = day.split('-').map(Number);
+    const first = new Date(y, m - 1 + n, 1);
+    first.setDate(Math.min(d, new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()));
+    return isoDay(first);
+  };
+  const over = u => u.role !== 'admin' && isDay(u.until) && u.until < today();
+  const terms = u => ({ plan: PLANS[u.plan] ? u.plan : '', until: isDay(u.until) ? u.until : '' });
+  let endedOn = '';
+
   let session = null;
   const listeners = [];
   const changed = () => listeners.forEach(f => f());
@@ -59,14 +76,16 @@
     },
 
     async signIn(name, pass) {
+      endedOn = '';
       const m = members();
       if (m) {
         const id = await userId(name);
         for (const u of m.users.filter(x => x.id === id)) {
           try {
             const content = await open(await derive(pass, unb64(u.salt)), u.key);
-            session = { name: name.trim(), role: u.role, data: await unlockData(content) };
-            write(sessionStorage, SESSION, { name: session.name, role: u.role, key: b64(content) });
+            if (over(u)) { endedOn = u.until; continue; }
+            session = Object.assign({ name: name.trim(), role: u.role, data: await unlockData(content) }, terms(u));
+            write(sessionStorage, SESSION, Object.assign({ name: session.name, role: u.role, key: b64(content) }, terms(u)));
             changed();
             return true;
           } catch (e) { /* wrong password */ }
@@ -88,20 +107,34 @@
     async restore() {
       const s = read(sessionStorage, SESSION);
       if (!s) return;
+      if (over(s)) { write(sessionStorage, SESSION, null); return; }
       try {
         if (s.device && isLocal()) session = { name: s.name, role: s.role, data: null };
-        else if (s.key && members()) session = { name: s.name, role: s.role, data: await unlockData(unb64(s.key)) };
+        else if (s.key && members()) session = Object.assign({ name: s.name, role: s.role, data: await unlockData(unb64(s.key)) }, terms(s));
       } catch (e) { write(sessionStorage, SESSION, null); }
       if (session) changed();
     },
 
     /* ---------- members, kept on the admin's computer ---------- */
     team: () => read(localStorage, TEAM) || [],
+    /* after a refused sign-in: the day the subscription ended, or '' */
+    endedOn: () => endedOn,
+    today,
+    addMonths,
+    renew(name, months) {
+      const list = Auth.team(), u = list.find(x => x.name === name);
+      if (!u) throw new Error('That member is not in the list any more.');
+      u.until = addMonths(isDay(u.until) && u.until > today() ? u.until : today(), months);
+      u.plan = months === 12 ? 'year' : 'month';
+      if (!write(localStorage, TEAM, list)) throw new Error('This browser could not save the list.');
+      return u.until;
+    },
     async addMember(name, pass, role) {
       if (name.trim().length < 3) throw new Error('The username needs at least 3 characters.');
       if (pass.length < 8) throw new Error('The password needs at least 8 characters.');
       const salt = random(16), list = Auth.team().filter(x => x.name.toLowerCase() !== name.trim().toLowerCase());
-      list.push({ name: name.trim(), role: role === 'admin' ? 'admin' : 'premium', salt: b64(salt), bits: b64(await derive(pass, salt)) });
+      const old = Auth.team().find(x => x.name.toLowerCase() === name.trim().toLowerCase()) || {};
+      list.push(Object.assign({ name: name.trim(), role: role === 'admin' ? 'admin' : 'premium', salt: b64(salt), bits: b64(await derive(pass, salt)) }, terms(old)));
       write(localStorage, TEAM, list);
     },
     removeMember(name) { write(localStorage, TEAM, Auth.team().filter(x => x.name !== name)); },
@@ -114,7 +147,9 @@
       if (/[\u0000-\u001f\u007f]/.test(name)) throw new Error('The username has a character that is not allowed.');
       if (list.some((x, k) => k !== i && x.name.toLowerCase() === name.toLowerCase())) throw new Error('"' + name + '" is already a member.');
       if (pass && pass.length < 8) throw new Error('The password needs at least 8 characters.');
-      const u = { name, role: next.role === 'admin' ? 'admin' : 'premium', salt: list[i].salt, bits: list[i].bits };
+      const until = next.until === undefined ? list[i].until : next.until;
+      if (until && !isDay(until)) throw new Error('The end date is not a date.');
+      const u = Object.assign({ name, role: next.role === 'admin' ? 'admin' : 'premium', salt: list[i].salt, bits: list[i].bits }, terms({ plan: list[i].plan, until }));
       if (pass) { const salt = random(16); u.salt = b64(salt); u.bits = b64(await derive(pass, salt)); }
       list[i] = u;
       if (!write(localStorage, TEAM, list)) throw new Error('This browser could not save the list.');
@@ -125,7 +160,7 @@
       let file; try { file = JSON.parse(json); } catch (e) { file = null; }
       if (!Array.isArray(file) || !file.length || !file.every(u => u && typeof u.name === 'string' && typeof u.salt === 'string' && typeof u.bits === 'string')) throw new Error('That file is not a member list.');
       const taken = new Set(file.map(u => u.name.toLowerCase()));
-      const list = Auth.team().filter(x => !taken.has(x.name.toLowerCase())).concat(file.map(u => ({ name: u.name, role: u.role === 'admin' ? 'admin' : 'premium', salt: u.salt, bits: u.bits })));
+      const list = Auth.team().filter(x => !taken.has(x.name.toLowerCase())).concat(file.map(u => Object.assign({ name: u.name, role: u.role === 'admin' ? 'admin' : 'premium', salt: u.salt, bits: u.bits }, terms(u))));
       if (!write(localStorage, TEAM, list)) throw new Error('This browser could not save the list.');
       return list.length;
     },
@@ -133,13 +168,13 @@
     /* ---------- buying: the buyer makes a request code, the admin adds it after payment ----------
        The code holds the username, a random salt and the key made from the password (never the password itself).
        A code can only ever make a Premium member, never an administrator. */
-    async makeRequest(name, pass) {
+    async makeRequest(name, pass, plan) {
       name = name.trim();
       if (name.length < 3 || name.length > 40) throw new Error('The username needs 3 to 40 characters.');
       if (/[\u0000-\u001f\u007f]/.test(name)) throw new Error('The username has a character that is not allowed.');
       if (pass.length < 8) throw new Error('The password needs at least 8 characters.');
       const salt = random(16);
-      return REQUEST + b64(enc.encode(JSON.stringify({ n: name, s: b64(salt), b: b64(await derive(pass, salt)) })));
+      return REQUEST + b64(enc.encode(JSON.stringify({ n: name, s: b64(salt), b: b64(await derive(pass, salt)), p: PLANS[plan] ? plan : undefined })));
     },
     readRequest(code) {
       const clean = String(code || '').replace(/\s+/g, '');
@@ -149,21 +184,24 @@
       let ok = r && typeof r.n === 'string' && r.n.trim().length >= 3 && r.n.length <= 40 && !/[\u0000-\u001f\u007f]/.test(r.n) && typeof r.s === 'string' && typeof r.b === 'string';
       try { ok = ok && unb64(r.s).length === 16 && unb64(r.b).length === 32; } catch (e) { ok = false; }
       if (!ok) throw new Error('The code is damaged. Ask the buyer to copy it again, all of it.');
-      return { name: r.n.trim(), salt: r.s, bits: r.b };
+      return { name: r.n.trim(), salt: r.s, bits: r.b, plan: PLANS[r.p] ? r.p : '' };
     },
-    addFromRequest(code) {
+    /* plan: 'month', 'year', 'none' (no end date), or left out to use the plan the buyer chose */
+    addFromRequest(code, plan) {
       const r = Auth.readRequest(code), list = Auth.team();
       if (list.some(x => x.name.toLowerCase() === r.name.toLowerCase())) throw new Error('"' + r.name + '" is already a member. To replace it, remove that member first, or ask the buyer for a request with another username.');
-      list.push({ name: r.name, role: 'premium', salt: r.salt, bits: r.bits });
+      const chosen = PLANS[plan] ? plan : plan === 'none' ? '' : r.plan;
+      const until = chosen ? addMonths(today(), PLANS[chosen]) : '';
+      list.push({ name: r.name, role: 'premium', salt: r.salt, bits: r.bits, plan: chosen, until });
       write(localStorage, TEAM, list);
-      return r.name;
+      return { name: r.name, plan: chosen, until };
     },
     async buildMembersFile(data) {
       const list = Auth.team();
       if (!list.length) throw new Error('Add at least one member first.');
       const content = random(32);
       const users = [];
-      for (const u of list) users.push({ id: await userId(u.name), role: u.role, salt: u.salt, key: await seal(unb64(u.bits), content) });
+      for (const u of list) users.push(Object.assign({ id: await userId(u.name), role: u.role, salt: u.salt, key: await seal(unb64(u.bits), content) }, u.until ? terms(u) : {}));
       const out = { v: 1, made: new Date().toISOString().slice(0, 10), users, data: await seal(content, enc.encode(JSON.stringify(data))) };
       return '/* Made by Admin > Members & publish. Premium content is encrypted. */\nwindow.MEMBERS = ' + JSON.stringify(out) + ';\n';
     }

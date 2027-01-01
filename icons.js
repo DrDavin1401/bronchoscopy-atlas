@@ -79,6 +79,7 @@
   /* button words (English) -> icon; the first match wins */
   const EXACT = {};
   const add = (name, ...words) => words.forEach(w => { EXACT[w.toLowerCase()] = name; });
+  add('grid', 'Tool map'); add('star', 'Subscribe', 'Renew', 'Renew subscription'); add('plus', '+1 month', '+1 year');
   add('drive', 'Free drive', 'Drive to target'); add('compass', 'Guided tour', 'Compass'); add('target', 'Find a target', 'Show me where', 'Tip');
   add('pin', 'Where am I?', 'Put one on the CT', 'RMB', 'LMB', 'BI', 'RUL', 'RML', 'RLL', 'RLL basal', 'LUL', 'LUL upper div', 'Lingula', 'LLL', 'LLL basal',
     'Nasal passage', 'Nasopharynx', 'Mouth', 'Oropharynx and hypopharynx', 'Larynx and vocal cords', 'Trachea and main carina', 'Lung tops', 'Aortic arch', 'Carina', 'Hila', 'Lung bases', 'Liver');

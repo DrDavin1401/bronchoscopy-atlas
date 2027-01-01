@@ -103,7 +103,7 @@
         h('div', {}, h('p', { class: 'kicker' }, 'Dr.Share'), h('h1', {}, 'Chest Atlas'), h('p', {}, 'Know the airway before you enter it.'),
           h('div', { class: 'host-line' }, h('p', { class: 'muted' }, 'Host: Dr. KHOEURN Davin, Pulmonologist')),
           h('div', { class: 'host-photos' }, hostPhoto('host-davin.webp', 'Photo of Dr. KHOEURN Davin')),
-          h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/sim' }, t('openScope')), h('a', { class: 'btn accent', href: '#/games' }, t('games')))),
+          h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/map' }, t('map')), h('a', { class: 'btn accent', href: '#/sim' }, t('openScope')), h('a', { class: 'btn accent', href: '#/games' }, t('games')))),
         h('div', { class: 'ring-box' }, ring, h('span', {}, t('mastered')))),
       h('section', { class: 'card promo' }, h('div', { class: 'promo-stage' }, scene.el),
         h('div', {}, h('h2', {}, 'Explain it to your patient'), h('p', {}, 'Words and audio in three languages'), h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/patient' }, 'Open the patient guide'), h('a', { class: 'btn', href: '#/patho/quiz' }, 'Pathology quizzes')))),

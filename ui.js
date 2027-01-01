@@ -192,6 +192,7 @@
   let cleanup = null;
   const NAV = [
     ['home', 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10'],
+    ['map', 'M10 3h4v4h-4zM3 17h4v4H3zM10 17h4v4h-4zM17 17h4v4h-4zM12 7v5M5 17v-5h14v5M12 12v5'],
     ['patho', 'M11 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4M8 11h6M11 8v6'],
     ['patient', 'M12 7m-3.500 0a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0M5 21c0-4 3-7 7-7s7 3 7 7'],
     ['live', 'M3 7h12v10H3zM15 11l6-3v8l-6-3'],
@@ -221,7 +222,7 @@
     ['edit', 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4'],
     ['about', 'M12 12m-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 11v6M12 7h.01']
   ];
-  const MENU = [['', ['home']], ['learn', ['explore', 'orient', 'lessons','patho', 'sim', 'airmap', 'atlas', 'inspect', 'nodes', 'variants', 'ct', 'lungus', 'chestct', 'chestx', 'scope3d', 'scan3d']], ['practise', ['quiz', 'games', 'library']], ['clinic', ['patient', 'live', 'report']], ['settings', ['account', 'buy', 'admin', 'edit', 'install', 'about']]];
+  const MENU = [['', ['home', 'map']], ['learn', ['explore', 'orient', 'lessons','patho', 'sim', 'airmap', 'atlas', 'inspect', 'nodes', 'variants', 'ct', 'lungus', 'chestct', 'chestx', 'scope3d', 'scan3d']], ['practise', ['quiz', 'games', 'library']], ['clinic', ['patient', 'live', 'report']], ['settings', ['account', 'buy', 'admin', 'edit', 'install', 'about']]];
   const icon = d => s('svg', { viewBox: '0 0 24 24', class: 'ic', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, s('path', { d }));
   const navIcon = name => icon((NAV.find(n => n[0] === name) || NAV[0])[1]);
 

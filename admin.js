@@ -25,6 +25,19 @@
     img.src = url;
   }
 
+  /* ---------- subscription words ---------- */
+  const PLAN_NAME = { month: ['Monthly', 'ប្រចាំខែ', 'Mensuel'], year: ['Yearly', 'ប្រចាំឆ្នាំ', 'Annuel'] };
+  const dayText = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(L(['en-GB', 'km-KH', 'fr-FR']), { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const daysLeft = iso => Math.round((new Date(iso + 'T00:00:00') - new Date(Auth.today() + 'T00:00:00')) / 86400000);
+  /* "Monthly · active until 2 Feb 2027 (32 days left)" */
+  function planLine(u) {
+    if (!u.until) return L(['No end date', 'គ្មានថ្ងៃផុតកំណត់', 'Sans date de fin']);
+    const left = daysLeft(u.until);
+    return (u.plan ? L(PLAN_NAME[u.plan]) + ' · ' : '') + L(['active until ', 'ប្រើបានដល់ ', 'actif jusqu\'au ']) + dayText(u.until) + (left <= 7 ? ' (' + left + L([' days left)', ' ថ្ងៃទៀត)', ' jours restants)']) : '');
+  }
+  window.Subscription = { planLine, dayText, daysLeft };
+  const SUBSCRIBE = ['Subscribe to learn premium', 'ជាវដើម្បីរៀន Premium', 'Abonnez-vous pour apprendre en Premium'];
+
   /* ---------- sign in ---------- */
   views.account = main => {
     const host = h('div', { class: 'narrow' });
@@ -34,20 +47,28 @@
       const u = Auth.user();
       if (u) {
         host.append(h('div', { class: 'card' }, h('h2', {}, u.name), h('p', {}, h('span', { class: 'tag premium' }, u.role === 'admin' ? 'Administrator' : 'Premium member')),
+          u.role === 'admin' ? null : h('p', { class: 'plan-line', 'data-notr': true }, planLine(u)),
           h('p', {}, 'Premium pictures, clinical cases and the practice exam are open.'),
-          h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/patho/quiz' }, 'Premium quizzes'), Auth.isAdmin() ? h('a', { class: 'btn accent', href: '#/admin' }, 'Open admin') : null, h('button', { class: 'btn', onclick: () => { Auth.signOut(); show(); } }, 'Sign out'))));
+          h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/map' }, 'Tool map'), h('a', { class: 'btn', href: '#/patho/quiz' }, 'Premium quizzes'), u.until && u.role !== 'admin' ? h('a', { class: 'btn accent', href: '#/buy' }, 'Renew') : null, Auth.isAdmin() ? h('a', { class: 'btn accent', href: '#/admin' }, 'Open admin') : null, h('button', { class: 'btn', onclick: () => { Auth.signOut(); show(); } }, 'Sign out'))));
         return;
       }
       const gated = Auth.gateOn();
       if (gated) host.append(h('div', { class: 'card' }, h('h2', {}, 'Sign in to open the app'), h('p', {}, 'Use the username and password you were given. Then every item, the scope, the games and the quizzes are open.')));
       const name = text({ autocomplete: 'username', required: true }), pass = h('input', { type: 'password', autocomplete: 'current-password', required: true });
       const msg = h('p', { class: 'answer', role: 'alert' });
+      const renew = h('div', { class: 'row' });
       const form = h('form', { class: 'card form', onsubmit: async e => {
         e.preventDefault();
         msg.textContent = 'Checking…';
+        renew.textContent = '';
         const ok = await Auth.signIn(name.value, pass.value);
-        if (ok) { sound.play('good'); show(); } else { msg.textContent = 'Wrong username or password.'; sound.play('bad'); }
-      } }, h('h2', {}, 'Sign in'), field('Username', name), field('Password', pass), h('button', { class: 'btn primary', type: 'submit' }, 'Sign in'), msg);
+        if (ok) { sound.play('good'); show(); return; }
+        sound.play('bad');
+        if (Auth.endedOn()) {
+          msg.textContent = L(['Your subscription ended on ', 'ការជាវរបស់អ្នកបានផុតកំណត់នៅ ', 'Votre abonnement a pris fin le ']) + dayText(Auth.endedOn()) + '.';
+          renew.append(h('a', { class: 'btn accent', href: '#/buy' }, L(['Renew subscription', 'បន្តការជាវ', 'Renouveler l\'abonnement'])));
+        } else msg.textContent = 'Wrong username or password.';
+      } }, h('h2', {}, 'Sign in'), field('Username', name), field('Password', pass), h('button', { class: 'btn primary', type: 'submit' }, 'Sign in'), msg, renew);
       host.append(form);
       if (Auth.isLocal() && !Auth.hasDeviceAdmin() && !gated) {
         const n = text({ autocomplete: 'username' }), p1 = h('input', { type: 'password', autocomplete: 'new-password' }), p2 = h('input', { type: 'password', autocomplete: 'new-password' });
@@ -59,7 +80,9 @@
         } }, h('h2', {}, 'First time: create your admin account'), h('p', { class: 'muted' }, 'Choose your own username and password. They are saved on this computer only. Write the password down.'),
           field('Admin username', n), field('Password (8 characters or more)', p1), field('Repeat password', p2), h('button', { class: 'btn accent', type: 'submit' }, 'Create admin account'), m2));
       }
-      host.append(h('div', { class: 'card' }, h('h2', {}, gated ? 'No password yet?' : 'Do you want premium?'), h('p', {}, 'Make your account and pay. The administrator then opens it for you.'), h('a', { class: 'btn accent', href: '#/buy' }, 'Get premium')));
+      host.append(h('div', { class: 'card subscribe' }, h('h2', {}, L(SUBSCRIBE)),
+        h('p', {}, L(['Monthly or yearly plan. Make your account and pay; the administrator then opens it for you.', 'គម្រោងប្រចាំខែ ឬប្រចាំឆ្នាំ។ បង្កើតគណនី ហើយបង់ប្រាក់ បន្ទាប់មកអ្នកគ្រប់គ្រងបើកវាឱ្យអ្នក។', 'Formule mensuelle ou annuelle. Créez votre compte et payez ; l\'administrateur l\'ouvre ensuite pour vous.'])),
+        h('a', { class: 'btn accent', href: '#/buy' }, 'Subscribe')));
       if (!gated) host.append(h('p', { class: 'muted small' }, 'No account is needed for the free lessons, games and quizzes.'));
     }
     show();
@@ -96,15 +119,27 @@
   views.buy = main => {
     const shop = Content.shop(), u = Auth.user();
     const host = h('div', { class: 'narrow' });
-    main.append(head(L(['Get premium', 'ទិញ Premium', 'Obtenir Premium']), 'More pictures (tumours, infections, rare airway diseases, after-treatment views), clinical cases and a timed practice exam.'), host);
-    if (u && u.role !== 'admin') {
-      host.append(h('div', { class: 'card' }, h('h2', {}, 'You already have premium.'), h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/patho/quiz' }, 'Premium quizzes'), h('a', { class: 'btn', href: '#/account' }, 'Account'))));
-      return;
-    }
-    if (u) host.append(h('div', { class: 'card warn' }, h('p', {}, 'You are signed in as the administrator. This is the page your buyers see.')));
+    main.append(head(L(SUBSCRIBE), 'More pictures (tumours, infections, rare airway diseases, after-treatment views), clinical cases and a timed practice exam.'), host);
+    const member = u && u.role !== 'admin' ? u : null;
+    if (u && !member) host.append(h('div', { class: 'card warn' }, h('p', {}, 'You are signed in as the administrator. This is the page your buyers see.')));
 
-    host.append(h('div', { class: 'card' }, h('h2', {}, 'Price'),
-      shop.price ? h('p', { class: 'price', 'data-notr': true }, shop.price) : h('p', {}, 'Ask the course administrator for the price.')));
+    /* the two plans; the buyer picks one and it goes into the request code */
+    let plan = member && member.plan ? member.plan : 'year';
+    const price = p => (p === 'month' ? shop.priceMonth : shop.priceYear) || '';
+    const cards = ['month', 'year'].map(p => h('button', { type: 'button', class: 'plan-card', 'aria-pressed': 'false', onclick: () => pick(p) },
+      window.ToolIcons ? window.ToolIcons.icon('star') : null,
+      h('b', {}, L(PLAN_NAME[p])),
+      price(p) ? h('span', { class: 'plan-price', 'data-notr': true }, price(p)) : h('span', { class: 'plan-ask' }, L(['Ask the administrator for the price', 'សួរអ្នកគ្រប់គ្រងអំពីតម្លៃ', 'Demandez le prix à l\'administrateur'])),
+      h('small', {}, p === 'month' ? L(['Premium for 1 month', 'Premium រយៈពេល ១ ខែ', 'Premium pendant 1 mois']) : L(['Premium for 12 months', 'Premium រយៈពេល ១២ ខែ', 'Premium pendant 12 mois']))));
+    function pick(p) { plan = p; cards.forEach((c, i) => { const on = ['month', 'year'][i] === p; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
+    pick(plan);
+    const plans = h('div', { class: 'card' }, h('h2', {}, member ? L(['Renew your subscription', 'បន្តការជាវរបស់អ្នក', 'Renouvelez votre abonnement']) : L(['1. Choose a plan', '១. ជ្រើសរើសគម្រោង', '1. Choisissez une formule'])),
+      h('div', { class: 'plans' }, cards), shop.price ? h('p', { class: 'price-note', 'data-notr': true }, shop.price) : null);
+    if (member) {
+      host.append(h('div', { class: 'card' }, h('h2', { 'data-notr': true }, member.name), h('p', { class: 'plan-line', 'data-notr': true }, planLine(member)),
+        h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/map' }, 'Tool map'), h('a', { class: 'btn', href: '#/account' }, 'Account'))));
+    }
+    host.append(plans);
 
     const name = text({ autocomplete: 'username', required: true, maxlength: 40 });
     const p1 = h('input', { type: 'password', autocomplete: 'new-password', required: true }), p2 = h('input', { type: 'password', autocomplete: 'new-password', required: true });
@@ -122,17 +157,17 @@
         h('p', {}, 'Send this code to the administrator, together with your payment. Then wait for the message that your account is ready.'),
         h('p', { class: 'muted small' }, 'Write your username and password on paper now. The administrator cannot see or recover your password.'));
     }
-    host.append(h('form', { class: 'card form', onsubmit: async e => {
+    if (!member) host.append(h('form', { class: 'card form', onsubmit: async e => {
       e.preventDefault();
       if (p1.value !== p2.value) { msg.textContent = 'The two passwords are not the same.'; return; }
       msg.textContent = 'Working…';
-      try { showCode(await Auth.makeRequest(name.value, p1.value)); msg.textContent = ''; p1.value = ''; p2.value = ''; sound.play('good'); } catch (err) { msg.textContent = err.message; }
-    } }, h('h2', {}, '1. Make your account'), h('p', { class: 'muted' }, 'Choose your own username and password. They are not sent anywhere: this only makes a code to give to the administrator.'),
+      try { showCode(await Auth.makeRequest(name.value, p1.value, plan)); msg.textContent = ''; p1.value = ''; p2.value = ''; sound.play('good'); } catch (err) { msg.textContent = err.message; }
+    } }, h('h2', {}, L(['2. Make your account', '២. បង្កើតគណនីរបស់អ្នក', '2. Créez votre compte'])), h('p', { class: 'muted' }, 'Choose your own username and password. They are not sent anywhere: this only makes a code to give to the administrator.'),
       field('Username', name), field('Password (8 characters or more)', p1), field('Repeat password', p2), h('button', { class: 'btn primary', type: 'submit' }, 'Make my request code'), msg, out));
 
     const abroadLink = contactUrl(shop.payAbroadLink);
     const qrFile = /^[\w-]+\.(png|jpe?g|webp)$/i.test(shop.qr || '') ? shop.qr : '';
-    host.append(h('div', { class: 'card' }, h('h2', {}, '2. Pay'),
+    host.append(h('div', { class: 'card' }, h('h2', {}, member ? L(['Pay', 'បង់ប្រាក់', 'Payer']) : L(['3. Pay', '៣. បង់ប្រាក់', '3. Payez'])),
       h('h3', {}, 'In Cambodia'),
       shop.pay ? h('p', { class: 'pre', 'data-notr': true }, shop.pay) : h('p', {}, 'The administrator will tell you how to pay.'),
       qrFile ? h('img', { class: 'pay-qr', src: qrFile, alt: 'Payment QR code. Scan it with your banking app.', title: 'Tap to make it bigger', onclick: () => zoom(qrFile, 'Payment QR code') }) : null,
@@ -140,9 +175,12 @@
       h('h3', {}, 'From another country'),
       shop.payAbroad ? h('p', { class: 'pre', 'data-notr': true }, shop.payAbroad) : h('p', {}, 'Living outside Cambodia? Send your request code first. The administrator will tell you how to pay from your country.'),
       abroadLink ? h('div', { class: 'row' }, h('a', { class: 'btn accent', href: abroadLink, target: '_blank', rel: 'noopener', 'data-notr': true }, shop.payAbroadLabel || 'Pay from abroad')) : null),
-      h('div', { class: 'card' }, h('h2', {}, '3. Open premium'), h('p', {}, 'After you pay, the administrator adds your account. When they tell you it is ready, close the app, open it again, and sign in with your username and password.'),
-        h('a', { class: 'btn', href: '#/account' }, 'Sign in')),
-      h('p', { class: 'muted small' }, 'The request code does not contain your password, but treat it like one: send it only to the administrator in a private message, and choose a password you do not use anywhere else. For medical education only.'));
+      member
+        ? h('div', { class: 'card' }, h('h2', {}, L(['After you pay', 'បន្ទាប់ពីបង់ប្រាក់', 'Après le paiement'])), h('p', {}, L(['Send the administrator your username, the plan you chose and a screenshot of the payment. You keep the same password. When they tell you it is ready, close the app and open it again.', 'ផ្ញើឈ្មោះអ្នកប្រើ គម្រោងដែលអ្នកជ្រើស និងរូបអេក្រង់នៃការបង់ប្រាក់ទៅអ្នកគ្រប់គ្រង។ អ្នកប្រើពាក្យសម្ងាត់ដដែល។ ពេលគេប្រាប់ថារួចរាល់ សូមបិទកម្មវិធី ហើយបើកឡើងវិញ។', 'Envoyez à l\'administrateur votre nom d\'utilisateur, la formule choisie et une capture d\'écran du paiement. Vous gardez le même mot de passe. Quand il vous dit que c\'est prêt, fermez l\'application et rouvrez-la.'])),
+          contactUrl(shop.contact) ? h('a', { class: 'btn accent', href: contactUrl(shop.contact), target: '_blank', rel: 'noopener', 'data-notr': true }, shop.contactLabel || 'Open chat') : null)
+        : h('div', { class: 'card' }, h('h2', {}, L(['4. Open premium', '៤. បើក Premium', '4. Ouvrez le Premium'])), h('p', {}, 'After you pay, the administrator adds your account. When they tell you it is ready, close the app, open it again, and sign in with your username and password.'),
+          h('a', { class: 'btn', href: '#/account' }, 'Sign in')),
+      member ? null : h('p', { class: 'muted small' }, 'The request code does not contain your password, but treat it like one: send it only to the administrator in a private message, and choose a password you do not use anywhere else. For medical education only.'));
   };
 
   /* ---------- library: what the admin added ---------- */
@@ -406,7 +444,10 @@
       const shared = Content.local().items.filter(x => x.shareName && x.file && !x.premium);
       const code = h('textarea', { rows: 3, placeholder: 'Paste the request code here (it starts with DSB1.)', 'data-notr': true }), codeMsg = h('p', { class: 'answer', role: 'alert' });
       const shop = Content.shop();
-      const price = text({ value: shop.price || '', placeholder: 'Write the price and what it covers' });
+      const buyPlan = h('select', {}, h('option', { value: '' }, 'As the buyer chose'), h('option', { value: 'month' }, '1 month'), h('option', { value: 'year' }, '1 year'), h('option', { value: 'none' }, 'No end date'));
+      const priceMonth = text({ value: shop.priceMonth || '', placeholder: 'e.g. the amount and currency for 1 month' });
+      const priceYear = text({ value: shop.priceYear || '', placeholder: 'e.g. the amount and currency for 1 year' });
+      const price = text({ value: shop.price || '', placeholder: 'A note under the plans (optional)' });
       const pay = h('textarea', { rows: 4, placeholder: 'How to pay: bank, Wing or KHQR number, account name, what to write in the note…' }, shop.pay || '');
       const contact = text({ value: shop.contact || '', placeholder: 'https://t.me/yourname   (or a Facebook, WhatsApp or mailto: link)' });
       const contactLabel = text({ value: shop.contactLabel || '', placeholder: 'Button words, e.g. Send on Telegram' });
@@ -466,20 +507,27 @@
 
       /* one member: name and role, with Edit (name, password, role) and Remove */
       const memberRow = u => {
-        const row = h('div', { class: 'entry member' }, h('span', { 'data-notr': true }, u.name + ' · ' + (u.role === 'admin' ? 'Administrator' : 'Premium member')),
-          h('span', { class: 'row' }, h('button', { class: 'chip', type: 'button', onclick: () => {
+        const isMember = u.role !== 'admin';
+        const ends = !isMember ? '' : ' · ' + (!u.until ? 'no end date' : (u.until < Auth.today() ? 'ENDED ' : 'until ') + u.until + (u.plan ? ' (' + PLAN_NAME[u.plan][0] + ')' : ''));
+        const extend = months => () => { try { const until = Auth.renew(u.name, months); show('publish'); toast(u.name + ' is paid until ' + until + '. Download members.js and upload it.'); } catch (err) { toast(err.message); } };
+        const row = h('div', { class: 'entry member' }, h('span', { 'data-notr': true }, u.name + ' · ' + (isMember ? 'Premium member' : 'Administrator') + ends),
+          h('span', { class: 'row' },
+          isMember && u.until ? h('button', { class: 'chip', type: 'button', onclick: extend(1) }, '+1 month') : null,
+          isMember && u.until ? h('button', { class: 'chip', type: 'button', onclick: extend(12) }, '+1 year') : null,
+          h('button', { class: 'chip', type: 'button', onclick: () => {
             const newName = text({ value: u.name, maxlength: 40 }), newPass = h('input', { type: 'password', autocomplete: 'new-password' });
+            const newUntil = h('input', { type: 'date', value: u.until || '' });
             const newRole = h('select', {}, h('option', { value: 'premium' }, 'Premium member'), h('option', { value: 'admin' }, 'Administrator'));
             newRole.value = u.role === 'admin' ? 'admin' : 'premium';
             const note = h('p', { class: 'answer', role: 'alert' });
             const form = h('form', { class: 'form member-edit', onsubmit: async e => {
               e.preventDefault();
               try {
-                await Auth.editMember(u.name, { name: newName.value, pass: newPass.value, role: newRole.value });
+                await Auth.editMember(u.name, { name: newName.value, pass: newPass.value, role: newRole.value, until: newUntil.value });
                 show('publish');
                 toast('Saved on this computer. Download members.js and upload it to change the website.');
               } catch (err) { note.textContent = err.message; }
-            } }, field('Username', newName), field('New password (leave empty to keep the old one)', newPass), field('Role', newRole),
+            } }, field('Username', newName), field('New password (leave empty to keep the old one)', newPass), field('Role', newRole), field('Paid until (leave empty for no end date)', newUntil),
               h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'submit' }, 'Save'), h('button', { class: 'btn', type: 'button', onclick: () => show('publish') }, 'Cancel')), note);
             row.replaceWith(form);
             newName.focus();
@@ -496,9 +544,9 @@
       } });
 
       host.append(...batchCards,
-        h('div', { class: 'card form' }, h('h2', {}, 'New buyer'), h('p', { class: 'muted' }, 'When a buyer has paid, paste their request code here. They become a Premium member. The code never holds their password.'),
-          code, h('button', { class: 'btn primary', type: 'button', onclick: () => {
-            try { const added = Auth.addFromRequest(code.value); toast('Added ' + added + '. Now make members.js (step 2) and upload it.'); show('publish'); } catch (err) { codeMsg.textContent = err.message; }
+        h('div', { class: 'card form' }, h('h2', {}, 'New buyer'), h('p', { class: 'muted' }, 'When a buyer has paid, paste their request code here. They become a Premium member. The code never holds their password. For a renewal, use "+1 month" or "+1 year" beside their name instead.'),
+          code, field('Plan they paid for', buyPlan), h('button', { class: 'btn primary', type: 'button', onclick: () => {
+            try { const added = Auth.addFromRequest(code.value, buyPlan.value); toast('Added ' + added.name + (added.until ? ', paid until ' + added.until : ', no end date') + '. Now make members.js (step 2) and upload it.'); show('publish'); } catch (err) { codeMsg.textContent = err.message; }
           } }, 'Add buyer'), codeMsg),
         h('div', { class: 'card' }, h('h2', {}, '1. Members'), h('p', { class: 'muted' }, 'Give each student their own username and password. Include yourself as Administrator so you can sign in on your phone.'),
           listNote,
@@ -541,14 +589,14 @@
           h('li', {}, 'Tell the buyer their account is ready. They close and reopen the app, then sign in.')),
           h('p', { class: 'muted small' }, 'Use long passwords. Anyone who knows a member password can open the premium content. To remove a member, delete them here, make members.js again and upload it.')),
         h('div', { class: 'card form' }, h('h2', {}, 'Buy page (what buyers see)'), h('p', { class: 'muted' }, 'You write the price and how to pay. Nothing here is filled in for you. Press Save, then Download published.js and upload it.'),
-          field('Price', price), field('How to pay (in Cambodia)', pay), field('Where buyers send the code (link)', contact), field('Words on that button', contactLabel),
+          field('Price for 1 month', priceMonth), field('Price for 1 year', priceYear), field('Price note (optional)', price), field('How to pay (in Cambodia)', pay),field('Where buyers send the code (link)', contact), field('Words on that button', contactLabel),
           h('h3', {}, 'How buyers from other countries pay'),
           field('How to pay from another country', payAbroad),
           h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { if (!payAbroad.value.trim()) payAbroad.value = abroadExample; else toast('The box already has text. Clear it first to use the example.'); } }, 'Fill in an example layout')),
           field('Payment link for buyers abroad (optional)', payAbroadLink), field('Words on that button', payAbroadLabel),
           h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => {
             if (/\[[^\]\n]*\]/.test(payAbroad.value)) { toast('Replace or remove the [square brackets] in "How to pay from another country" first.'); return; }
-            Content.setShop({ price: price.value.trim(), pay: pay.value.trim(), contact: contactUrl(contact.value), contactLabel: contactLabel.value.trim(), payAbroad: payAbroad.value.trim(), payAbroadLink: contactUrl(payAbroadLink.value), payAbroadLabel: payAbroadLabel.value.trim() });
+            Content.setShop({ priceMonth: priceMonth.value.trim(), priceYear: priceYear.value.trim(), price: price.value.trim(), pay: pay.value.trim(),contact: contactUrl(contact.value), contactLabel: contactLabel.value.trim(), payAbroad: payAbroad.value.trim(), payAbroadLink: contactUrl(payAbroadLink.value), payAbroadLabel: payAbroadLabel.value.trim() });
             if ((contact.value.trim() && !contactUrl(contact.value)) || (payAbroadLink.value.trim() && !contactUrl(payAbroadLink.value))) toast('Saved, but a link must start with https:// or mailto: so it was left out.'); else toast('Saved on this device. Download published.js to put it online.');
           } }, 'Save'), h('a', { class: 'btn', href: '#/buy' }, 'See the Buy page'))),
         h('div', { class: 'card' }, h('h2', {}, 'Backup of your added content'), h('div', { class: 'row' },

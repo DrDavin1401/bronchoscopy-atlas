@@ -1,7 +1,6 @@
 /* CT and chest X-ray lessons: the page and the drawings. The words are in data-lessons.js.
-   All drawings are made here for this app. Real pictures come from realpics.js (free licence, credit shown).
-   Pictures from The Radiology Assistant are listed in data-ra.js; its terms allow educational reuse of pictures with
-   credit, so every one is shown with the authors and the site. Its text is not copied. */
+   All drawings are made here for this app; there are no photos from other people or sites.
+   The Radiology Assistant is linked to, nothing is copied from it. */
 (() => {
   const { h, s, L, views, store, sound } = window.UI;
   const RA = 'https://radiologyassistant.nl';
@@ -16,7 +15,6 @@
     allTitle: ['Chest articles on The Radiology Assistant', 'អត្ថបទអំពីទ្រូងលើ The Radiology Assistant', 'Articles thoraciques de The Radiology Assistant'],
     allNote: ['Each link opens the original article on their own website, in English. It needs the internet.', 'តំណនីមួយៗបើកអត្ថបទដើមលើគេហទំព័ររបស់គេ ជាភាសាអង់គ្លេស។ ត្រូវការអ៊ីនធឺណិត។', 'Chaque lien ouvre l\'article original sur leur site, en anglais. Internet requis.'],
     contents: ['Contents', 'មាតិកា', 'Sommaire'],
-    reals: ['Real pictures', 'រូបភាពពិត', 'Images réelles'],
     scroll: ['Scroll through the images', 'រំកិលមើលរូបភាព', 'Faites défiler les images'],
     scrollHow: ['Turn the mouse wheel over the picture, or move the slider.', 'បង្វិលកង់ mouse លើរូប ឬអូសរបារ។', 'Utilisez la molette sur l\'image ou le curseur.'],
     slice: ['Slice', 'ផ្នែកកាត់', 'Coupe'],
@@ -30,16 +28,9 @@
     prev: ['Previous', 'មុន', 'Précédent'],
     next: ['Next', 'បន្ទាប់', 'Suivant'],
     more: ['Read more on The Radiology Assistant', 'អានបន្ថែមលើ The Radiology Assistant', 'En savoir plus sur The Radiology Assistant'],
-    note: ['The words of these lessons are written for this app, and the drawings are made for it. Pictures marked “The Radiology Assistant” belong to their authors and that free website, and are used here for teaching with credit; their text is not copied. This is not a tool for diagnosis.',
-      'ពាក្យក្នុងមេរៀនទាំងនេះសរសេរសម្រាប់កម្មវិធីនេះ ហើយរូបគំនូរធ្វើឡើងសម្រាប់វា។ រូបភាពដែលមានសរសេរ “The Radiology Assistant” ជារបស់អ្នកនិពន្ធ និងគេហទំព័រឥតគិតថ្លៃនោះ ហើយប្រើទីនេះសម្រាប់បង្រៀន ដោយបញ្ជាក់ប្រភព។ អត្ថបទរបស់គេមិនត្រូវបានចម្លងទេ។ នេះមិនមែនជាឧបករណ៍ធ្វើរោគវិនិច្ឆ័យទេ។',
-      'Les textes de ces leçons sont rédigés pour cette application et les dessins sont faits pour elle. Les images marquées « The Radiology Assistant » appartiennent à leurs auteurs et à ce site gratuit ; elles sont utilisées ici pour l\'enseignement, avec mention de la source. Leurs textes ne sont pas copiés. Ceci n\'est pas un outil de diagnostic.'],
-    theirs: ['Pictures from The Radiology Assistant', 'រូបភាពពី The Radiology Assistant', 'Images de The Radiology Assistant'],
-    theirsNote: ['Their pictures, used for teaching with credit. The words beside them are ours.', 'រូបភាពរបស់គេ ប្រើសម្រាប់បង្រៀន ដោយបញ្ជាក់ប្រភព។ ពាក្យនៅក្បែររូបជារបស់យើង។', 'Leurs images, utilisées pour l\'enseignement avec mention de la source. Les textes à côté sont les nôtres.'],
-    tap: ['Tap a picture to enlarge it.', 'ចុចលើរូបដើម្បីពង្រីក។', 'Touchez une image pour l\'agrandir.'],
-    close: ['Close', 'បិទ', 'Fermer'],
-    frames: ['Scroll the mouse wheel or drag the bar to go through the images.', 'រំកិលកង់កណ្ដុរ ឬអូសរបារ ដើម្បីមើលរូបបន្តបន្ទាប់។', 'Tournez la molette ou faites glisser la barre pour parcourir les images.'],
-    stackTip: ['A number on a picture means several images to scroll through.', 'លេខលើរូប មានន័យថាមានរូបច្រើនសម្រាប់មើលបន្តបន្ទាប់។', 'Un nombre sur une image signale plusieurs images à parcourir.'],
-    theirArticle: ['Their article', 'អត្ថបទរបស់គេ', 'Leur article']
+    note: ['The words of these lessons are written for this app, and the drawings are made for it. This is not a tool for diagnosis.',
+      'ពាក្យក្នុងមេរៀនទាំងនេះសរសេរសម្រាប់កម្មវិធីនេះ ហើយរូបគំនូរធ្វើឡើងសម្រាប់វា។ នេះមិនមែនជាឧបករណ៍ធ្វើរោគវិនិច្ឆ័យទេ។',
+      'Les textes de ces leçons sont rédigés pour cette application et les dessins sont faits pour elle. Ceci n\'est pas un outil de diagnostic.'],
   };
   const x = k => L(W[k]);
 
@@ -325,91 +316,6 @@
     return h('figure', { class: 'ls-fig' }, cv, range, h('figcaption', { class: 'ra-cap' }, count, ' · ' + x('sim')));
   }
 
-  /* ---------- pictures from The Radiology Assistant (data-ra.js), always shown with their credit ---------- */
-  const sourceOf = file => window.RA_PICS.src[file.slice(0, file.indexOf('-'))];
-  /* some of their pictures are a set to scroll through: the first picture, then the rest */
-  const framesOf = file => [file, ...((window.RA_PICS.stacks || {})[file] || [])];
-  let closeViewer = null;
-  /* one picture full screen, with its credit, and the other pictures of the lesson one step away */
-  function viewer(list, at) {
-    if (closeViewer) closeViewer();
-    /* fill the screen (their pictures are small, so up to 2.5 times); a tap doubles it */
-    let frames = [], k = 0, turned = 0;
-    const fit = () => { const p = list[at]; return Math.round(p.width * Math.min(window.innerWidth * 0.94 / p.width, window.innerHeight * (frames.length > 1 ? 0.64 : 0.74) / p.height, 2.5)); };
-    const img = h('img', { onclick: e => { e.stopPropagation(); img.style.width = fit() * (img.classList.toggle('full') ? 2 : 1) + 'px'; } });
-    const cap = h('p', { class: 'muted small', 'data-notr': true });
-    const range = h('input', { type: 'range', min: 1, step: 1, 'aria-label': x('frames') });
-    const count = h('span', { 'data-notr': true });
-    const bar = h('div', { class: 'ls-frames', onclick: e => e.stopPropagation() }, range, count, h('p', { class: 'small' }, x('frames')));
-    const show = n => {
-      k = Math.max(0, Math.min(frames.length - 1, n));
-      img.src = 'ra/' + frames[k];
-      range.value = String(k + 1); count.textContent = (k + 1) + ' / ' + frames.length;
-    };
-    range.addEventListener('input', () => show(+range.value - 1));
-    /* the wheel goes through a set; when the picture is doubled it moves around it instead */
-    img.addEventListener('wheel', e => {
-      if (frames.length < 2 || img.classList.contains('full')) return;
-      e.preventDefault();
-      turned += e.deltaY;
-      if (Math.abs(turned) >= 40) { show(k + Math.sign(turned)); turned = 0; }
-    }, { passive: false });
-    const paint = () => {
-      const p = list[at];
-      frames = framesOf(p.file); turned = 0;
-      bar.hidden = frames.length < 2; range.max = String(frames.length);
-      frames.slice(1).forEach(file => { new Image().src = 'ra/' + file; });
-      img.classList.remove('full');
-      img.style.width = fit() + 'px';
-      img.alt = p.title;
-      show(0);
-      cap.textContent = p.title + ' · ' + (at + 1) + ' / ' + list.length + ' · © ' + sourceOf(p.file).by + ' · The Radiology Assistant';
-    };
-    const step = d => { at = (at + d + list.length) % list.length; paint(); };
-    const onKey = e => {
-      if (e.key === 'Escape') close();
-      else if (e.target === range) return;
-      else if (e.key === 'ArrowLeft') step(-1);
-      else if (e.key === 'ArrowRight') step(1);
-      else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && frames.length > 1) { e.preventDefault(); show(k + (e.key === 'ArrowDown' ? 1 : -1)); }
-    };
-    const close = () => { box.remove(); document.removeEventListener('keydown', onKey); closeViewer = null; };
-    const button = (label, name, act) => h('button', { type: 'button', class: 'btn', 'aria-label': name, onclick: e => { e.stopPropagation(); act(); } }, label);
-    const shut = button(x('close'), x('close'), close);
-    const box = h('div', { class: 'lightbox ls-view', role: 'dialog', 'aria-modal': 'true', 'aria-label': x('theirs'), onclick: close },
-      img, bar, cap, h('div', { class: 'row ls-viewbar' }, button('←', x('prev'), () => step(-1)), shut, button('→', x('next'), () => step(1))));
-    document.addEventListener('keydown', onKey);
-    document.body.append(box);
-    closeViewer = close;
-    paint();
-    shut.focus();
-  }
-
-  /* each topic: its pictures on the left, our own words in a white box on the right */
-  function gallery(id) {
-    const groups = window.RA_PICS && window.RA_PICS.lessons[id];
-    if (!groups || !groups.length) return null;
-    const list = [];
-    return h('div', { id: 'ls-ra' },
-      h('h3', { class: 'ra-h' }, x('theirs')), h('p', { class: 'ra-byline' }, x('theirsNote')),
-      groups.map(group => {
-        const title = L(group.t);
-        const sources = [...new Set(group.pics.map(p => sourceOf(p[0])))];
-        const thumbs = group.pics.map(([file, width, height], n) => {
-          const i = list.push({ file, title, width, height }) - 1;
-          const many = framesOf(file).length;
-          return h('button', { type: 'button', class: 'figure-pic', 'aria-label': title + ' ' + (n + 1), onclick: () => viewer(list, i) },
-            h('img', { src: 'ra/' + file, alt: title + ' ' + (n + 1), width, height, loading: 'lazy', onerror: e => { const b = e.target.closest('button'); if (b) b.remove(); } }),
-            many > 1 ? h('span', { class: 'ls-badge', 'data-notr': true }, '▤ ' + many) : null);
-        });
-        return h('section', { class: 'ra-row ls-gal' },
-          h('figure', { class: 'ls-fig' }, h('div', { class: 'ls-grid' + (thumbs.length === 1 ? ' one' : '') }, thumbs),
-            h('figcaption', { 'data-notr': true }, '© ' + [...new Set(sources.map(q => q.by))].join('; ') + ' · The Radiology Assistant')),
-          h('div', { class: 'ra-box' }, h('h3', {}, title), h('p', {}, L(group.d)), h('p', { class: 'ra-small' }, x('tap')), group.pics.some(p => framesOf(p[0]).length > 1) ? h('p', { class: 'ra-small' }, x('stackTip')) : null,
-            sources.map(q => h('p', { class: 'ra-small' }, x('theirArticle') + ': ', h('a', { href: RA + q.path, target: '_blank', rel: 'noopener', 'data-notr': true }, q.title + ' ↗')))));
-      }));
-  }
-
   /* ---------- the chest articles on The Radiology Assistant: titles and links only ---------- */
   const ARTICLES = [
     ['Chest X-Ray', [['Basic Interpretation', 'chest-x-ray/basic-interpretation'], ['Heart Failure', 'chest-x-ray/heart-failure'], ['Lung disease', 'chest-x-ray/lung-disease']]],
@@ -445,12 +351,8 @@
         return;
       }
 
-      const reals = l.pics.filter(p => p.real && window.RealPics).map(p => ({ fig: window.RealPics.figure(p.real), pic: window.RealPics.PICS.find(q => q.src === p.real) })).filter(r => r.fig && r.pic);
       const stacks = (l.stacks || []).map(st => ({ fig: stack(st), caption: st[3] })).filter(st => st.fig);
-      const theirs = gallery(l.id);
       const parts = [['ls-look', x('look')]];
-      if (theirs) parts.push(['ls-ra', x('theirs')]);
-      if (reals.length) parts.push(['ls-reals', x('reals')]);
       if (stacks.length) parts.push(['ls-scroll', x('scroll')]);
       if (l.table) parts.push(['ls-table', x('table')]);
       parts.push(['ls-keep', x('keep')], ['ls-ask', x('ask')]);
@@ -474,9 +376,7 @@
             h('button', { type: 'button', class: i === at ? 'on' : '', 'aria-current': i === at ? 'true' : 'false', onclick: () => { at = i; show(); } }, (done[q.id] ? '✓ ' : '') + L(q.t)),
             i === at ? parts.map(([id, name]) => h('button', { type: 'button', class: 'sub', onclick: () => go(id) }, name)) : null])),
           h('div', { class: 'ra-box' }, h('p', {}, L(l.intro)))),
-        row(l.pics.filter(p => !p.real).map(drawing), [h('h3', {}, x('look')), h('ul', { class: 'ls-points' }, l.points.map(p => h('li', {}, L(p))))], 'ls-look'),
-        theirs,
-        reals.length ? h('div', { id: 'ls-reals' }, reals.map(r => row(r.fig, h('p', {}, L(r.pic.text))))) : null,
+        l.pics.length ? row(l.pics.map(drawing), [h('h3', {}, x('look')), h('ul', { class: 'ls-points' }, l.points.map(p => h('li', {}, L(p))))], 'ls-look') : h('section', { class: 'ra-box', id: 'ls-look' }, h('h3', {}, x('look')), h('ul', { class: 'ls-points' }, l.points.map(p => h('li', {}, L(p))))),
         stacks.length ? h('div', { id: 'ls-scroll' }, stacks.map(st => row(st.fig, [h('h3', {}, x('scroll')), h('p', {}, L(st.caption)), h('p', { class: 'ra-small' }, x('scrollHow'))]))) : null,
         l.table ? h('section', { class: 'ra-box ls-tablewrap', id: 'ls-table' }, h('table', { class: 'ls-table' },
           h('thead', {}, h('tr', {}, l.table.head.map(c => h('th', {}, L(c))))),
@@ -495,6 +395,5 @@
 
     main.append(h('header', { class: 'page-head' }, h('h1', {}, x('title')), h('p', {}, x('sub')), h('span', { class: 'tag draft' }, x('draft'))), tabBar, body);
     show();
-    return () => { if (closeViewer) closeViewer(); };
   };
 })();

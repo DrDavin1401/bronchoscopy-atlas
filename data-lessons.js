@@ -8,7 +8,7 @@ window.LESSONS = (() => {
   const xr = [
     { id: 'xr-quality', t: ['Is the film good enough?', 'រូបថតល្អគ្រប់គ្រាន់ឬទេ?', 'Le cliché est-il bon ?'],
       intro: ['Before looking for disease, spend a few seconds on the film itself. A poor film can create disease that is not there, or hide disease that is.', 'មុននឹងរកជំងឺ ចំណាយពេលពីរបីវិនាទីពិនិត្យរូបថតសិន។ រូបថតមិនល្អ អាចបង្កើតជំងឺដែលគ្មាន ឬលាក់ជំងឺដែលមាន។', 'Avant de chercher une maladie, examinez le cliché quelques secondes. Un mauvais cliché peut créer une maladie absente ou en cacher une.'],
-      pics: [{ d: 'rotation' }, { real: 'real-xr-normal-pa.jpg' }],
+      pics: [{ d: 'rotation' }],
       points: [
         ['Name, date and side marker: confirm this is the right patient and the right side.', 'ឈ្មោះ កាលបរិច្ឆេទ និងសញ្ញាខាង៖ បញ្ជាក់ថាត្រូវអ្នកជំងឺ និងត្រូវខាង។', 'Nom, date et repère de côté : bon patient et bon côté.'],
         ['PA or AP? An AP (bedside) film makes the heart and mediastinum look wider.', 'PA ឬ AP? រូប AP (ថតលើគ្រែ) ធ្វើឲ្យបេះដូង និង mediastinum មើលទៅធំជាង។', 'PA ou AP ? Un cliché AP (au lit) élargit le cœur et le médiastin.'],
@@ -25,7 +25,7 @@ window.LESSONS = (() => {
 
     { id: 'xr-system', t: ['A fixed way to read', 'វិធីអានជាលំដាប់', 'Une méthode de lecture'],
       intro: ['Read every film in the same order, from the inside out, so nothing is skipped when one big abnormality catches your eye.', 'អានរូបថតគ្រប់សន្លឹកតាមលំដាប់ដដែល ពីក្នុងចេញក្រៅ ដើម្បីកុំរំលងអ្វី ពេលមានភាពមិនប្រក្រតីធំមួយទាក់ភ្នែក។', 'Lisez chaque cliché dans le même ordre, de l\'intérieur vers l\'extérieur, pour ne rien oublier quand une grosse anomalie attire l\'œil.'],
-      pics: [{ d: 'zones' }, { real: 'real-xr-normal-lat.jpg' }],
+      pics: [{ d: 'zones' }],
       points: [
         ['Windpipe: in the middle or slightly right; pushed, pulled or narrowed?', 'បំពង់ខ្យល់៖ នៅកណ្ដាល ឬស្តាំបន្តិច; ត្រូវរុញ ទាញ ឬចង្អៀត?', 'Trachée : médiane ou légèrement à droite ; refoulée, attirée ou rétrécie ?'],
         ['Heart and mediastinum: size, width and clear borders.', 'បេះដូង និង mediastinum៖ ទំហំ ទទឹង និងគែមច្បាស់។', 'Cœur et médiastin : taille, largeur et netteté des bords.'],
@@ -58,7 +58,7 @@ window.LESSONS = (() => {
 
     { id: 'xr-patterns', t: ['Four patterns of white lung', 'លំនាំបួននៃសួតស', 'Quatre aspects d\'opacité'],
       intro: ['Almost every white area in the lung fits one of four patterns. Naming the pattern gives you a short list of causes.', 'តំបន់សក្នុងសួតស្ទើរតែទាំងអស់ ចូលក្នុងលំនាំមួយក្នុងបួន។ ដាក់ឈ្មោះលំនាំ នឹងបានបញ្ជីមូលហេតុខ្លី។', 'Presque toute opacité pulmonaire entre dans l\'un de quatre aspects, qui donne une courte liste de causes.'],
-      pics: [{ d: 'patterns' }, { real: 'real-xr-pneumonia.jpg' }, { real: 'real-xr-collapse.jpg' }],
+      pics: [{ d: 'patterns' }],
       stacks: [['collapse', 'lung', -0.18, ['Collapse of the right lower lobe on CT: a small dense wedge beside the spine.', 'CT សួតផ្លែក្រោមស្តាំរួមតូច៖ ដុំក្រាស់តូចរាងត្រីកោណក្បែរឆ្អឹងខ្នង។', 'Atélectasie du lobe inférieur droit : petit coin dense contre le rachis.']]],
       points: [
         ['Consolidation: air sacs filled with pus, water, blood or cells. Pneumonia is the commonest cause; also oedema, bleeding, aspiration, TB and some cancers.', 'Consolidation៖ ថង់ខ្យល់ពេញដោយខ្ទុះ ទឹក ឈាម ឬកោសិកា។ រលាកសួតជាមូលហេតុញឹកញាប់បំផុត; ក៏មានហើមទឹក ហូរឈាម ស្លាក់ TB និងមហារីកខ្លះ។', 'Condensation : alvéoles remplies de pus, d\'eau, de sang ou de cellules. Surtout la pneumonie ; aussi œdème, hémorragie, inhalation, tuberculose, certains cancers.'],
@@ -76,7 +76,7 @@ window.LESSONS = (() => {
 
     { id: 'xr-pleura', t: ['Fluid and air around the lung', 'ទឹក និងខ្យល់ជុំវិញសួត', 'Liquide et air autour du poumon'],
       intro: ['The pleural space is normally invisible. Fluid settles low; air rises high. Where you look depends on the patient\'s position.', 'ចន្លោះស្រោមសួតជាធម្មតាមើលមិនឃើញ។ ទឹកធ្លាក់ទៅក្រោម ខ្យល់ឡើងទៅលើ។ កន្លែងដែលត្រូវមើល អាស្រ័យលើកាយវិការអ្នកជំងឺ។', 'L\'espace pleural est normalement invisible. Le liquide descend, l\'air monte : tout dépend de la position du patient.'],
-      pics: [{ d: 'pleura' }, { real: 'real-xr-effusion.png' }],
+      pics: [{ d: 'pleura' }],
       stacks: [['effusion', 'soft', -0.2, ['The same problem on CT: fluid lies at the back of the right chest when the patient lies down.', 'បញ្ហាដដែលលើ CT៖ ពេលដេក ទឹកនៅខាងក្រោយទ្រូងស្តាំ។', 'Au scanner : le liquide se place en arrière chez le patient couché.']], ['pneumothorax', 'lung', 0.12, ['Pneumothorax on CT: air without any vessel in front of the right lung.', 'Pneumothorax លើ CT៖ ខ្យល់គ្មានសរសៃឈាមនៅខាងមុខសួតស្តាំ។', 'Pneumothorax : de l\'air sans vaisseaux en avant du poumon droit.']]],
       points: [
         ['Upright, fluid blunts the side angle and makes a curved upper edge. A front film needs about 200 mL; a side view shows much less.', 'ពេលឈរ ទឹកធ្វើឲ្យមុំចំហៀងរាបមូល និងមានគែមលើកោង។ រូបពីមុខត្រូវការប្រហែល 200 mL; រូបចំហៀងឃើញតិចជាងនេះបាន។', 'Debout, le liquide émousse l\'angle et dessine une limite courbe. Environ 200 mL sont nécessaires de face, bien moins de profil.'],
@@ -110,7 +110,7 @@ window.LESSONS = (() => {
 
     { id: 'xr-nodule', t: ['Nodules and masses', 'Nodule និង mass', 'Nodules et masses'],
       intro: ['A round spot up to 3 cm is a nodule; larger is a mass. The question is always: is it harmless, or could it be cancer?', 'ចំណុចមូលរហូតដល់ 3 cm ហៅ nodule; ធំជាងនេះហៅ mass។ សំណួរតែងតែថា៖ វាស្លូត ឬអាចជាមហារីក?', 'Une opacité ronde jusqu\'à 3 cm est un nodule ; au-delà, une masse. La question : bénin ou cancer ?'],
-      pics: [{ d: 'calcium' }, { real: 'real-xr-mass.png' }],
+      pics: [{ d: 'calcium' }],
       points: [
         ['Check first that it is in the lung: nipple, skin lump, healed rib or the first rib joint can all pretend.', 'ពិនិត្យជាមុនថាវានៅក្នុងសួត៖ ក្បាលដោះ ដុំលើស្បែក ឆ្អឹងជំនីរជាសះ ឬសន្លាក់ជំនីរទី 1 អាចក្លែងបាន។', 'Vérifiez qu\'il est bien dans le poumon : mamelon, lésion cutanée, cal costal, 1re articulation chondro-costale.'],
         ['Find an old film. A solid nodule unchanged for 2 years is very likely harmless.', 'រករូបចាស់។ nodule រឹងដែលមិនប្រែរយៈពេល 2 ឆ្នាំ ទំនងជាស្លូតណាស់។', 'Cherchez un ancien cliché : un nodule solide stable depuis 2 ans est très probablement bénin.'],
@@ -145,7 +145,7 @@ window.LESSONS = (() => {
   const ct = [
     { id: 'ct-basics', t: ['How to read a chest CT', 'របៀបអាន CT ទ្រូង', 'Comment lire un scanner thoracique'],
       intro: ['A CT is a stack of slices. Each point has a number (Hounsfield unit) for its density, and the window decides which numbers you can tell apart.', 'CT ជាផ្នែកកាត់ជាច្រើនតម្រៀបគ្នា។ ចំណុចនីមួយៗមានលេខ (Hounsfield unit) តាមដង់ស៊ីតេ ហើយ window កំណត់ថាលេខណាខ្លះអ្នកអាចបែងចែកបាន។', 'Le scanner est une pile de coupes. Chaque point a une densité (unités Hounsfield) et la fenêtre décide de ce que l\'on distingue.'],
-      pics: [{ d: 'hu' }, { real: 'real-ct-normal-ax.jpg' }, { real: 'real-ct-normal-cor.jpg' }],
+      pics: [{ d: 'hu' }],
       stacks: [['normal', 'lung', 0.27, ['A normal chest on the lung window. Follow one vessel from slice to slice.', 'ទ្រូងធម្មតាលើ lung window។ តាមដានសរសៃឈាមមួយពីផ្នែកកាត់មួយទៅមួយ។', 'Thorax normal en fenêtre pulmonaire : suivez un vaisseau d\'une coupe à l\'autre.']], ['normal', 'soft', 0.0, ['The same chest on the soft-tissue window: the lungs turn black and the heart and vessels appear.', 'ទ្រូងដដែលលើ soft-tissue window៖ សួតខ្មៅ ហើយបេះដូង និងសរសៃលេចឡើង។', 'La même en fenêtre médiastinale : les poumons sont noirs, le cœur et les vaisseaux apparaissent.']]],
       points: [
         ['Axial slices are seen from the patient\'s feet: the patient\'s right is on your left.', 'ផ្នែកកាត់ផ្ដេកមើលពីជើងអ្នកជំងឺ៖ ខាងស្តាំអ្នកជំងឺនៅខាងឆ្វេងអ្នក។', 'Les coupes axiales sont vues depuis les pieds : la droite du patient est à votre gauche.'],
@@ -180,7 +180,7 @@ window.LESSONS = (() => {
 
     { id: 'ct-lines', t: ['Lines: septa and honeycombing', 'បន្ទាត់៖ septa និង honeycombing', 'Les lignes : septa et rayon de miel'],
       intro: ['Too many lines means the walls of the lung are thickened by fluid, cells or scar.', 'បន្ទាត់ច្រើនពេក មានន័យថាជញ្ជាំងក្នុងសួតក្រាស់ដោយទឹក កោសិកា ឬស្លាកស្នាម។', 'Trop de lignes : les cloisons sont épaissies par du liquide, des cellules ou de la fibrose.'],
-      pics: [{ patch: [['septal', ['Smooth septal thickening', 'septa ក្រាស់រលោង', 'Épaississement septal lisse']], ['honeycomb', ['Honeycombing under the pleura, with a pulled-wide airway', 'Honeycombing ក្រោមស្រោមសួត និងទងសួតត្រូវទាញឲ្យរីក', 'Rayon de miel sous-pleural et bronche de traction']]] }, { real: 'real-ct-fibrosis.png' }],
+      pics: [{ patch: [['septal', ['Smooth septal thickening', 'septa ក្រាស់រលោង', 'Épaississement septal lisse']], ['honeycomb', ['Honeycombing under the pleura, with a pulled-wide airway', 'Honeycombing ក្រោមស្រោមសួត និងទងសួតត្រូវទាញឲ្យរីក', 'Rayon de miel sous-pleural et bronche de traction']]] }],
       stacks: [['fibrosis', 'lung', -0.25, ['Fibrosis: watch the net-like lines and small cysts at the edge grow stronger towards the bases.', 'សួតរឹង៖ មើលបន្ទាត់ដូចសំណាញ់ និងថង់តូចៗនៅគែម ខ្លាំងឡើងទៅរកបាតសួត។', 'Fibrose : la réticulation et les petits kystes périphériques augmentent vers les bases.']]],
       points: [
         ['Smooth thick septa: oedema (with ground-glass, lower and back parts, effusion), spread of cancer in lymphatics, alveolar proteinosis.', 'septa ក្រាស់រលោង៖ ហើមទឹក (មាន ground-glass ផ្នែកក្រោម និងទឹក) មហារីករាលតាមទឹករងៃ alveolar proteinosis។', 'Septa lisses : œdème (verre dépoli, déclive, épanchement), lymphangite, protéinose.'],
@@ -213,7 +213,7 @@ window.LESSONS = (() => {
 
     { id: 'ct-white', t: ['Whiter lung: ground-glass to consolidation', 'សួតសជាង៖ ground-glass ដល់ consolidation', 'Poumon plus dense : du verre dépoli à la condensation'],
       intro: ['The one question: can you still see the vessels through it?', 'សំណួរតែមួយ៖ តើនៅឃើញសរសៃឈាមតាមវាទេ?', 'Une seule question : voit-on encore les vaisseaux au travers ?'],
-      pics: [{ patch: [['ggo', ['Ground-glass: vessels still seen', 'Ground-glass៖ នៅឃើញសរសៃ', 'Verre dépoli : vaisseaux visibles']], ['consol', ['Consolidation: vessels hidden, air bronchograms', 'Consolidation៖ បាំងសរសៃ មាន air bronchogram', 'Condensation : vaisseaux effacés, bronchogramme']], ['crazy', ['Crazy paving', 'Crazy paving', 'Crazy paving']], ['mosaic', ['Mosaic attenuation', 'Mosaic attenuation', 'Atténuation en mosaïque']]] }, { real: 'real-ct-pneumonia.jpg' }],
+      pics: [{ patch: [['ggo', ['Ground-glass: vessels still seen', 'Ground-glass៖ នៅឃើញសរសៃ', 'Verre dépoli : vaisseaux visibles']], ['consol', ['Consolidation: vessels hidden, air bronchograms', 'Consolidation៖ បាំងសរសៃ មាន air bronchogram', 'Condensation : vaisseaux effacés, bronchogramme']], ['crazy', ['Crazy paving', 'Crazy paving', 'Crazy paving']], ['mosaic', ['Mosaic attenuation', 'Mosaic attenuation', 'Atténuation en mosaïque']]] }],
       stacks: [['pneumonia', 'lung', -0.2, ['Pneumonia of the right lower lobe: consolidation with dark air bronchograms.', 'រលាកសួតផ្លែក្រោមស្តាំ៖ consolidation មាន air bronchogram ខ្មៅ។', 'Pneumonie du lobe inférieur droit : condensation avec bronchogramme aérien.']]],
       points: [
         ['Ground-glass: a haze with vessels still visible. Airways look unusually dark inside it.', 'Ground-glass៖ ស្រអាប់ ប៉ុន្តែនៅឃើញសរសៃ។ ទងសួតមើលទៅខ្មៅខុសធម្មតាក្នុងនោះ។', 'Verre dépoli : voile laissant voir les vaisseaux ; bronches anormalement noires au sein.'],
@@ -231,7 +231,7 @@ window.LESSONS = (() => {
 
     { id: 'ct-black', t: ['Blacker lung: emphysema, cysts, wide airways', 'សួតខ្មៅជាង៖ emphysema, cyst, ទងសួតរីក', 'Poumon plus noir : emphysème, kystes, bronches dilatées'],
       intro: ['Black holes differ by their walls: none in emphysema, thin in cysts, thick in cavities and honeycombing.', 'រន្ធខ្មៅខុសគ្នាដោយជញ្ជាំង៖ emphysema គ្មានជញ្ជាំង cyst ជញ្ជាំងស្តើង cavity និង honeycombing ជញ្ជាំងក្រាស់។', 'Les trous noirs se distinguent par leur paroi : aucune (emphysème), fine (kystes), épaisse (cavités, rayon de miel).'],
-      pics: [{ patch: [['emphC', ['Centrilobular emphysema', 'Centrilobular emphysema', 'Emphysème centrolobulaire']], ['emphP', ['Paraseptal emphysema', 'Paraseptal emphysema', 'Emphysème paraseptal']], ['emphL', ['Panlobular emphysema', 'Panlobular emphysema', 'Emphysème panlobulaire']], ['cysts', ['Thin-walled cysts', 'Cyst ជញ្ជាំងស្តើង', 'Kystes à paroi fine']], ['bronchiect', ['Bronchiectasis: signet rings', 'Bronchiectasis៖ signet ring', 'Bronchectasies : bagues à chaton']]] }, { real: 'real-ct-copd.png' }],
+      pics: [{ patch: [['emphC', ['Centrilobular emphysema', 'Centrilobular emphysema', 'Emphysème centrolobulaire']], ['emphP', ['Paraseptal emphysema', 'Paraseptal emphysema', 'Emphysème paraseptal']], ['emphL', ['Panlobular emphysema', 'Panlobular emphysema', 'Emphysème panlobulaire']], ['cysts', ['Thin-walled cysts', 'Cyst ជញ្ជាំងស្តើង', 'Kystes à paroi fine']], ['bronchiect', ['Bronchiectasis: signet rings', 'Bronchiectasis៖ signet ring', 'Bronchectasies : bagues à chaton']]] }],
       stacks: [['copd', 'lung', 0.5, ['Emphysema with a bulla at the right apex.', 'Emphysema មាន bulla នៅកំពូលសួតស្តាំ។', 'Emphysème avec une bulle à l\'apex droit.']], ['bronchiectasis', 'lung', -0.2, ['Bronchiectasis in both lower lobes: rings wider than the vessels beside them.', 'Bronchiectasis នៅផ្លែក្រោមទាំងពីរ៖ រង្វង់ធំជាងសរសៃឈាមក្បែរ។', 'Bronchectasies des deux lobes inférieurs : anneaux plus larges que les vaisseaux voisins.']]],
       points: [
         ['Centrilobular: holes around the central artery, mainly upper lobes, linked to smoking.', 'Centrilobular៖ រន្ធជុំវិញសរសៃកណ្ដាល ភាគច្រើនផ្លែលើ ទាក់ទងនឹងការជក់បារី។', 'Centrolobulaire : autour de l\'artère, lobes supérieurs, tabac.'],
@@ -271,7 +271,7 @@ window.LESSONS = (() => {
 
     { id: 'ct-follow', t: ['A nodule found by chance: follow-up', 'Nodule រកឃើញដោយចៃដន្យ៖ ការតាមដាន', 'Nodule de découverte fortuite : surveillance'],
       intro: ['The Fleischner Society (2017) advises when to scan again. It is for adults aged 35 or over with a normal immune system and no known cancer, and not for lung cancer screening.', 'Fleischner Society (2017) ណែនាំពេលដែលត្រូវថតឡើងវិញ។ សម្រាប់មនុស្សពេញវ័យអាយុ 35 ឆ្នាំឡើង ប្រព័ន្ធភាពស៊ាំធម្មតា គ្មានមហារីកដែលដឹង ហើយមិនមែនសម្រាប់ការស្រាវជ្រាវរកមហារីកសួតទេ។', 'La société Fleischner (2017) indique quand refaire un scanner : adultes de 35 ans ou plus, immunocompétents, sans cancer connu, hors dépistage.'],
-      pics: [{ real: 'real-ct-mass.jpg' }],
+      pics: [],
       stacks: [['mass', 'lung', 0.5, ['A spiculated mass in the right upper lobe. It appears and disappears as you scroll, unlike a vessel.', 'ដុំមានបន្លានៅផ្លែលើស្តាំ។ វាលេចហើយបាត់ពេលរំកិល មិនដូចសរសៃឈាមទេ។', 'Masse spiculée du lobe supérieur droit : elle apparaît puis disparaît, contrairement à un vaisseau.']]],
       table: { head: [['Single nodule', 'Nodule តែមួយ', 'Nodule unique'], ['Lower risk', 'ហានិភ័យទាប', 'Risque faible'], ['Higher risk', 'ហានិភ័យខ្ពស់', 'Risque élevé']],
         rows: [

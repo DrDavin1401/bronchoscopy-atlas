@@ -25,7 +25,7 @@
 
   function lockCard(text) {
     return h('div', { class: 'card lock' }, h('div', { class: 'lock-mark', 'aria-hidden': 'true' }, '🔒'), h('div', {}, h('h2', {}, 'Premium'), h('p', {}, text),
-      h('div', { class: 'row' }, h('a', { class: 'btn accent', href: '#/account' }, 'Sign in'), h('a', { class: 'btn', href: '#/buy' }, 'Get premium'))));
+      h('div', { class: 'row' }, h('a', { class: 'btn accent', href: '#/account' }, 'Sign in'), h('a', { class: 'btn', href: '#/buy' }, 'Subscribe'))));
   }
 
   /* ---------- question runner ---------- */
@@ -152,8 +152,8 @@
       };
       chips.append(h('button', { class: 'chip', 'data-g': 'all', onclick: () => { group = 'all'; fill(); } }, L(['All', 'ទាំងអស់', 'Tout'])), groups.map(g => h('button', { class: 'chip', 'data-g': g, onclick: () => { group = g; fill(); } }, L(GROUPS[g]))));
       const narrowing = window.figureCard ? window.figureCard('narrowing-types.png', 'Sheet of eight patterns of airway narrowing, each with a line drawing and a picture', 'Airway narrowing patterns', 'Eight patterns of airway narrowing, each with a line drawing and a picture. Unlike the computer-made pictures below, this sheet has real images. No patient name or details are shown.') : null;
-      /* real bronchoscopy views with a free licence (realpics.js); the button opens the matching computer-made picture */
-      const real = window.RealPics ? window.RealPics.section('sc', p => { const it = free().find(x => x.id === p.sim.patho); if (it) detail(it); }) : null;
+      /* links to real bronchoscopy videos (realpics.js) */
+      const real = window.RealPics ? window.RealPics.section('sc') : null;
       host.append(narrowing, chips, grid, real, Auth.premium() ? null : lockCard('More pictures (tumours, infections, rare airway diseases, after-treatment views), clinical cases and a timed practice exam.'));
       fill();
     }
